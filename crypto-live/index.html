@@ -128,7 +128,8 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}
 .log time{color:var(--mut);direction:ltr;font-size:12px;min-width:76px}
 .ai{white-space:pre-line;line-height:1.85;font-size:14.5px}
 #aiTop .hl{color:var(--gold);font-size:17px;font-weight:800;line-height:1.6}#aiTop .tx{white-space:pre-line;line-height:1.85;font-size:14px;max-height:5.6em;overflow:hidden;transition:max-height .3s}#aiTop.open .tx{max-height:none}
-.bias{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.bias span{font-size:12.5px;padding:4px 10px;border-radius:99px;font-weight:700}
+.bias{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#liveC .lr{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13.5px;line-height:1.7}#liveC .lr:last-child{border-bottom:0}#liveC .lp{font-size:16px;font-weight:800}#liveC .ln{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}#liveC .nw{font-size:13px;line-height:1.7;margin-top:8px}
+.bias span{font-size:12.5px;padding:4px 10px;border-radius:99px;font-weight:700}
 .flow{margin-top:8px}.flow .fb{display:flex;height:22px;border-radius:8px;overflow:hidden;font-size:12px;font-weight:800;direction:ltr}.flow .fb i{display:flex;align-items:center;justify-content:center;font-style:normal;color:#06131f}.flow .fb .b{background:var(--up)}.flow .fb .s{background:var(--dn)}.flow small{color:var(--mut);font-size:11.5px}
 .wr60{font-weight:800}
 .tv{height:460px;border-radius:14px;overflow:hidden;background:#fff}.tv iframe{color-scheme:light}
@@ -370,6 +371,12 @@ button:active{transform:scale(.97)}button{transition:background .2s,border-color
  <section class="card" id="aiTop" style="margin-bottom:16px">
   <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6l-4.9 3.6 1.9-5.8L4 8.8h6.1z"/></svg></span>تحليل Claude الآن<span class="r" id="aiTopT">—</span></h2>
   <div id="aiTopB"><div class="empty">جارٍ تحميل قراءة المحلل…</div></div>
+ </section>
+
+ <section class="card" id="liveC" style="margin-bottom:16px" hidden>
+  <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>تحديث مباشر<span class="r" id="liveT">—</span></h2>
+  <div id="liveB"></div>
+  <p class="mu" style="font-size:12px;margin:10px 0 0">يتحدّث تلقائيًا كل ثوانٍ من بيانات المنصة، ويقيس السعر على مستويات تحليل Claude. لا يغيّر تحليل Claude.</p>
  </section>
 
  <section class="card" id="focus" style="margin-bottom:16px">
@@ -638,7 +645,7 @@ function grade(t){const c=D.coins[t.s]||{},i=c.inst||{},ai=AI&&AI.coins&&AI.coin
 function gradeHtml(t){const G=grade(t);return`<div class="grd"><b class="gr g${G.L[0]}">${G.L}</b><span>${G.p.map(x=>`<i class="${x[0]?'up':'dn'}">${x[0]?'✓':'✗'}</i> ${x[1]}`).join(' • ')||'لا توجد بيانات إضافية الآن'}</span></div>`}
 function paintRisk(){const r=AI&&AI.risk,el=$('riskB');if(!el)return;if(!r||!r.level||r.level==='low'){el.classList.add('hid');return}el.classList.remove('hid');el.className='riskb '+(r.level==='high'?'hi':'md');el.innerHTML=`<b>${r.level==='high'?'تنبيه: خبر قوي التأثير قريب':'انتبه: أخبار متوسطة التأثير'}</b><span>${esc(r.note||'')}</span>`}
 /* ===== تبويبات التطبيق ===== */
-const TABS={home:['hero','emaC','feedC','mkts','focus','newsC','aiTop','conf','matrix','world'],trades:['ready','open','perf'],an:['detail','taC','labC','faC','macro','cmd','chart','aiFull','news'],tools:['risk','alertsC','cal','journal'],me:['acct']};
+const TABS={home:['hero','emaC','feedC','mkts','focus','newsC','aiTop','liveC','conf','matrix','world'],trades:['ready','open','perf'],an:['detail','taC','labC','faC','macro','cmd','chart','aiFull','news'],tools:['risk','alertsC','cal','journal'],me:['acct']};
 let TAB='home';
 function setTab(t,keep){if(!TABS[t])t='home';TAB=t;if(t==='me'&&typeof loadUsers==='function')loadUsers();const show=new Set(TABS[t]);document.querySelectorAll('.wrap section').forEach(x=>x.classList.toggle('hid',!show.has(x.id)));
  document.querySelectorAll('.wrap>.grid,.wrap>.g2').forEach(g=>g.classList.toggle('hid',![...g.children].some(c=>!c.classList.contains('hid'))));
@@ -699,6 +706,21 @@ async function load(){try{if(!K&&!store.get('tr',0)&&!store.get('go',0)){$('wel'
  if(r.status===401){let d=await r.json().catch(()=>({}));if(d.reason==='session'){const a=await session(K);if(!a.ok){lock(a.d);return}r=await fetch('/api/signals?'+Q(),{cache:'no-store'});if(r.status===401)d=await r.json().catch(()=>({}))}if(r.status===401){lock(d);return}}if(!r.ok)throw 0;const d=await r.json();if(!d.coins)throw 0;D=shD(honest(d));SUB=d.sub||null;paintSub();hb();if(!$('pay').classList.contains('free'))$('pay').classList.remove('on');
  $('upd').textContent='آخر تحديث للإشارات '+new Date(D.updated).toLocaleTimeString('en-GB',{timeZone:'Asia/Muscat',hour:'2-digit',minute:'2-digit'});
  alerts();paintAll();loadReady()}catch(e){$('upd').textContent='تعذّر تحديث الإشارات — إعادة المحاولة خلال دقيقة'}}
+function liveC(){try{const box=$('liveC');if(!box)return;const L=['BTC','ETH','XAU'].filter(s=>inM(s)&&P[s]&&+P[s].px);if(!L.length){box.hidden=true;return}box.hidden=false;
+ const pc=(a,b)=>((a-b)/b*100);
+ const rows=L.map(s=>{const p=+P[s].px,ch=+P[s].chg||0,c=(D&&D.coins&&D.coins[s])||{},lv=AI&&AI.levels&&AI.levels[s],tags=[];
+  if(lv&&Array.isArray(lv.s)&&Array.isArray(lv.r)){const[s1,s2]=lv.s.map(Number),[r1,r2]=lv.r.map(Number);
+   if(s2&&p<s2)tags.push(['b-dn','كسر الدعم الثاني '+fmt(s2,0)]);else if(s1&&p<s1)tags.push(['b-dn','تحت الدعم الأول '+fmt(s1,0)]);
+   else if(r2&&p>r2)tags.push(['b-up','اختراق المقاومة الثانية '+fmt(r2,0)]);else if(r1&&p>r1)tags.push(['b-up','فوق المقاومة الأولى '+fmt(r1,0)]);
+   else if(s1&&r1)tags.push(['b-gd','بين '+fmt(s1,0)+' و'+fmt(r1,0)+' — الدعم على بُعد '+pc(p,s1).toFixed(1)+'% والمقاومة '+pc(r1,p).toFixed(1)+'%'])}
+  const t=c.inst&&+c.inst.top,cr=(c.inst&&+c.inst.crowd)||(c.sent&&+c.sent.ls);
+  if(t)tags.push([t>=1.05?'b-up':t<=.95?'b-dn':'b-gd','كبار المتداولين '+(t>=1.05?'شراء':t<=.95?'بيع':'متوازنون')+' '+t.toFixed(2)+(cr?' • الأغلبية '+cr.toFixed(2):'')]);
+  const f=c.sent&&c.sent.funding;if(f!=null&&isFinite(+f))tags.push([+f>0?'b-gd':'b-up','التمويل '+(+f*100).toFixed(4)+'%']);
+  const fl=c.tfs&&c.tfs['1h']&&+c.tfs['1h'].flow;if(fl)tags.push([fl>=55?'b-up':fl<=45?'b-dn':'b-gd','حجم الشراء ساعة '+fl.toFixed(0)+'%']);
+  return`<div class="lr"><b>${esc(nameOf(s))} <span class="mu">${s}</span></b><span><span class="lp">${fmt(p)}</span> <span class="${ch>=0?'up':'dn'}">${ch>=0?'+':''}${ch.toFixed(2)}%</span></span><div class="ln">${tags.map(([k,v])=>`<span class="pill ${k}">${esc(v)}</span>`).join('')}</div></div>`}).join('');
+ let nw='';try{const au=AI&&AI.updated?Date.parse(AI.updated):0,F=((D&&D.feed)||[]).filter(n=>!n.coins||!n.coins.length||n.coins.some(x=>L.includes(x)||inM(x))).sort((a,b)=>b.at-a.at),n=F[0];
+  if(n){const m=Math.max(1,Math.round((Date.now()-n.at)/6e4)),hot=au&&F.some(x=>x.at>au&&+x.s>0);nw=`<div class="nw">${hot?'<span class="pill b-dn">خبر مؤثر بعد آخر تحليل Claude</span> ':''}<span class="mu">آخر خبر قبل ${m<60?m+' د':Math.round(m/60)+' س'}:</span> ${esc(n.t)}</div>`}}catch(e){}
+ $('liveB').innerHTML=rows+nw;$('liveT').textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Muscat',hour:'2-digit',minute:'2-digit',second:'2-digit'})+' مسقط'}catch(e){}}
 async function ai(){try{const d=await(await fetch('analysis.json?t='+Date.now(),{cache:'no-store'})).json();try{const CS=new Set(COINS.map(c=>c[0]));if(Array.isArray(d.news))d.news=d.news.filter(n=>!n.coins||!n.coins.length||n.coins.some(c=>CS.has(c)));if(typeof d.text==='string')d.text=d.text.split('\n').filter(l=>!/^(الأسهم)\s*:/.test(l.trim())).join('\n')}catch(e){}AI=d;try{for(const s in d.levels||{}){const o=off(s),L=d.levels[s];if(o&&L)['s','r'].forEach(k=>{if(Array.isArray(L[k]))L[k]=L[k].map(v=>+v+o)})}}catch(e){}if(!d||!d.text)return;
  $('aiT').textContent=d.updated?tStr(Date.parse(d.updated)):'';$('ai').innerHTML='';if(d.headline){const h=document.createElement('div');h.style.cssText='color:var(--gold);font-size:16px;margin-bottom:6px';h.textContent=d.headline;$('ai').appendChild(h)}
  const t=document.createElement('div');t.textContent=d.text;$('ai').appendChild(t);paintAiTop();paintRisk();paintMacro();paintFocus();if(D)paintAll();else{paintDetail();paintConf()}paintNews()}catch(e){}}
@@ -1153,7 +1175,7 @@ function paintNews(){const n=AI&&AI.news;paintNewsC();if(!n||!n.length)return;$(
 
 /* ---------- boot ---------- */
 setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Muscat'})+' مسقط'},1000);
-setInterval(load,60000);setInterval(tape,5000);setInterval(poll,10000);setInterval(ai,300000);setInterval(mood,300000);
+setInterval(load,60000);setInterval(tape,5000);setInterval(poll,10000);setInterval(ai,300000);setInterval(liveC,5000);setTimeout(liveC,1500);setInterval(mood,300000);
 $('cmd').before($('detail'));setTab('home',1);three();c3init();setInterval(paintSess,30000);paintSess();setInterval(paintTimer,15000);connect();setTimeout(poll,3000);paintDetail();tv();load();ai();mood();paintLog();paintJ();paintAlTf();tape();
 widget('calW','https://s3.tradingview.com/external-embedding/embed-widget-events.js',{colorTheme:'light',isTransparent:false,width:'100%',height:'100%',locale:'ar_AE',importanceFilter:'0,1',countryFilter:'us,eu,cn,jp,gb'});
 widget('newsW','https://s3.tradingview.com/external-embedding/embed-widget-timeline.js',{feedMode:'market',market:'crypto',isTransparent:false,displayMode:'regular',width:'100%',height:'100%',colorTheme:'light',locale:'ar_AE'});
