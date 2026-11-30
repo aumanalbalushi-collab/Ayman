@@ -321,6 +321,7 @@ button:active{transform:scale(.97)}button{transition:background .2s,border-color
  <h2 id="payT">الاشتراك في غرفة التداول</h2><p id="payS"></p>
  <div class="steps"><div><b>١</b>اختر الخطة</div><div><b>٢</b>حوّل المبلغ</div><div><b>٣</b>أرسل الإيصال</div><div><b>٤</b>اكتب الكود</div></div>
  <div class="pl" id="payPl"><button data-p="m" class="on"><small>شهري</small><b>$10</b><small>٣٠ يوم</small></button><button data-p="y"><small>سنوي — توفّر $20</small><b>$100</b><small>٣٦٥ يوم</small></button></div>
+ <div id="payCxW" hidden style="margin:12px 0 4px"><button class="go" id="payCx">⚡ ادفع بالكريبتو (USDT وغيرها) — تفعيل فوري</button><p style="margin:8px 0 0;font-size:12.5px;text-align:center">يوصلك الكود ويتفعّل اشتراكك تلقائيًا بعد تأكيد الدفع. أو حوّل بنكيًا 👇</p></div>
  <div class="pr"><div><span>رقم الحساب</span><b>1102098831300</b></div><div><span>أو تحويل برقم الهاتف</span><b>77216139</b></div><div><span>باسم</span><b>أيمن البلوشي</b></div></div>
  <a class="go" id="payTg" href="#" target="_blank" rel="noopener">حوّلت — أرسل الإيصال في مجموعة تلجرام</a>
  <p style="margin:14px 0 0">بعد التأكد من التحويل يوصلك كود التفعيل. اكتبه هنا:</p>
@@ -1175,6 +1176,14 @@ function paintNews(){const n=AI&&AI.news;paintNewsC();if(!n||!n.length)return;$(
 
 /* ---------- boot ---------- */
 setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Muscat'})+' مسقط'},1000);
+/* ---------- الدفع التلقائي بالكريبتو ---------- */
+(async()=>{try{const d=await(await fetch('/api/pay?status=1',{cache:'no-store'})).json();if(d&&d.crypto)$('payCxW').hidden=false}catch(e){}})();
+$('payCx').onclick=async()=>{const b=$('payCx'),t=b.textContent;b.disabled=true;b.textContent='جارٍ تجهيز الفاتورة…';$('payErr').textContent='';
+ try{const d=await(await fetch('/api/pay?plan='+PLAN,{cache:'no-store'})).json();if(!d.url)throw 0;store.set('po',{o:d.order,t:Date.now()});location.href=d.url}catch(e){$('payErr').textContent='تعذّر فتح الدفع بالكريبتو — جرّب مرة ثانية أو حوّل بنكيًا.';b.disabled=false;b.textContent=t}};
+(function payWatch(){let o=null;try{const m=location.search.match(/[?&]pay=([my]-[a-f0-9]{24})/);if(m){o=m[1];store.set('po',{o,t:Date.now()});history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
+ const po=store.get('po',null);if(!o&&po&&Date.now()-po.t<36e5*2)o=po.o;if(!o)return;let n=0;toast('جارٍ تأكيد الدفع بالكريبتو… يوصلك الكود تلقائيًا خلال دقائق');
+ const go=async()=>{n++;try{const d=await(await fetch('/api/pay?check='+o,{cache:'no-store'})).json();if(d&&d.paid&&d.code){store.set('po',null);store.set('lastPaidCode',d.code);showPay(false,'تم الدفع ✓ هذا كود اشتراكك وراح يتفعّل الآن: '+d.code);$('payIn').value=d.code;setTimeout(activate,600);return}}catch(e){}
+  if(n<300)setTimeout(go,n<30?8000:20000);else{store.set('po',null);toast('ما وصل تأكيد الدفع بعد — إذا دفعت راسلنا في مجموعة تلجرام مع رقم العملية')}};setTimeout(go,1500)})();
 setInterval(load,60000);setInterval(tape,5000);setInterval(poll,10000);setInterval(ai,300000);setInterval(liveC,5000);setTimeout(liveC,1500);setInterval(mood,300000);
 $('cmd').before($('detail'));setTab('home',1);three();c3init();setInterval(paintSess,30000);paintSess();setInterval(paintTimer,15000);connect();setTimeout(poll,3000);paintDetail();tv();load();ai();mood();paintLog();paintJ();paintAlTf();tape();
 widget('calW','https://s3.tradingview.com/external-embedding/embed-widget-events.js',{colorTheme:'light',isTransparent:false,width:'100%',height:'100%',locale:'ar_AE',importanceFilter:'0,1',countryFilter:'us,eu,cn,jp,gb'});
