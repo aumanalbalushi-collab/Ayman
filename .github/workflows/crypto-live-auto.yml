@@ -1,0 +1,20 @@
+# تحديث تلقائي مجاني لمنصة غرفة التداول (crypto-live) — بدون أي توكن ذكاء اصطناعي من Claude.
+# كل ٣ ساعات: يطلب من المنصة تحديث «صفقات كل الفريمات» لـBTC وETH والذهب (تُحفظ في سجل أداء المحلل)،
+# ويسخّن بيانات المشتقات وسجل الأداء حتى تفتح الصفحات بسرعة.
+name: crypto-live auto refresh
+on:
+  schedule:
+    - cron: '23 */3 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Refresh analyst trades (BTC, ETH, XAU)
+        run: curl -fsS --max-time 90 "https://crypto-live-xi.vercel.app/api/deriv?mode=warm" || echo "warm failed"
+      - name: Warm derivatives and track record
+        run: |
+          curl -fsS -o /dev/null --max-time 60 "https://crypto-live-xi.vercel.app/api/deriv" || true
+          curl -fsS -o /dev/null --max-time 60 "https://crypto-live-xi.vercel.app/api/rec" || true
