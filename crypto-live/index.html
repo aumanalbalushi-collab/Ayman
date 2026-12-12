@@ -311,7 +311,7 @@ button:active{transform:scale(.97)}button{transition:background .2s,border-color
 <div id="wel" role="dialog" aria-modal="true" aria-labelledby="welT"><div class="pb">
  <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>
  <h2 id="welT">أهلًا بك في غرفة التداول</h2><p>إشارات وتحليل مباشر من أيمن البلوشي</p>
- <ul><li>📈 روبوت تقاطع EMA على ١٥ عملة رقمية (٤ ساعات واليومي)</li><li>🧪 مختبر ١٣ استراتيجية + تحليل فني وأساسي + أخبار لحظية</li><li>🎯 كل صفقة بأرقامها: دخول، وقف، هدف ١، وخروج مع الاتجاه</li><li>🧠 تحليل يومي وتنبيه قبل الأخبار القوية</li></ul>
+ <ul><li>🎯 صفقات جاهزة يختارها أ. أيمن بنفسه كل يوم</li><li>📊 كل صفقة بأرقامها: الوقف والهدف</li><li>📈 أسعار مباشرة وشارت وتقويم اقتصادي وأخبار لحظية</li></ul>
  <div class="iab" id="iab" style="display:none"></div>
  <button class="go" id="welGo">ابدأ تجربتك المجانية — ٧ أيام</button>
  <p style="margin:8px 0 0;font-size:12.5px">التجربة تبدأ من لحظة الضغط، وتشتغل على هذا الجهاز فقط. بدون أي دفع.</p>
@@ -353,10 +353,10 @@ button:active{transform:scale(.97)}button{transition:background .2s,border-color
   <div class="mood" id="mood"></div>
   <div class="tfbar" id="feedF"></div>
   <div id="feedL"><div class="sk"></div><div class="sk"></div></div>
-  <p class="sub" id="feedS" style="margin-top:8px">من Cointelegraph وDecrypt وThe Block وCryptoSlate وCoinDesk، تتحدث كل ٥ دقائق. لون النقطة تقدير آلي لاتجاه الخبر من كلماته، والعملات المذكورة تظهر بجانبه. التحليل العربي للأخبار المهمة في قسم «الأخبار وقوة التأثير».</p>
+  <p class="sub" id="feedS" style="margin-top:8px">من Cointelegraph وDecrypt وThe Block وCryptoSlate وCoinDesk، تتحدث كل ٥ دقائق. لون النقطة تقدير آلي لاتجاه الخبر من كلماته، والعملات المذكورة تظهر بجانبه.</p>
  </section>
 <section class="card" id="mkts">
-  <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></span><span id="mkTt">الأسواق</span><span class="r" id="mkR">السعر • تغير ٢٤س • إشارة الروبوت</span></h2>
+  <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></span><span id="mkTt">الأسواق</span><span class="r" id="mkR">السعر • تغير ٢٤س</span></h2>
   <div class="mkl" id="mkl"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
  </section>
  <section class="card" id="newsC">
@@ -566,12 +566,12 @@ button:active{transform:scale(.97)}button{transition:background .2s,border-color
   <div class="wid" id="newsW"></div>
  </section>
 
- <p class="disc">الصفقات من روبوت تقاطع المتوسطات المتحركة (EMA) مع فلتر متوسط ٢٠٠ واتجاه البيتكوين وقوة الاتجاه، وبجانبه تحليل ٨ استراتيجيات معروفة (اتجاه EMA، سوبرترند، إيشيموكو، MACD، RSI، اختراق دونشيان، VWAP، الحجم) للتأكيد فقط. كل شيء يُحسب على خادم من شموع Binance المغلقة. ليست توصية مالية؛ القرار وإدارة المخاطرة مسؤوليتك.</p>
+ <p class="disc">الصفقات الجاهزة يختارها أ. أيمن البلوشي بنفسه. ليست توصية مالية؛ القرار وإدارة المخاطرة مسؤوليتك.</p>
 </div>
 <nav id="tabbar" aria-label="التنقل">
  <button data-t="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>الرئيسية</span></button>
  <button data-t="trades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>الصفقات</span><i id="tbN"></i></button>
- <button data-t="an"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>التحليل</span></button>
+ <button data-t="an"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>الشارت</span></button>
  <button data-t="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0"/></svg><span>الأدوات</span></button>
  <button data-t="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>حسابي</span></button>
 </nav>
@@ -651,7 +651,7 @@ function grade(t){const c=D.coins[t.s]||{},i=c.inst||{},ai=AI&&AI.coins&&AI.coin
 function gradeHtml(t){const G=grade(t);return`<div class="grd"><b class="gr g${G.L[0]}">${G.L}</b><span>${G.p.map(x=>`<i class="${x[0]?'up':'dn'}">${x[0]?'✓':'✗'}</i> ${x[1]}`).join(' • ')||'لا توجد بيانات إضافية الآن'}</span></div>`}
 function paintRisk(){const r=AI&&AI.risk,el=$('riskB');if(!el)return;if(!r||!r.level||r.level==='low'){el.classList.add('hid');return}el.classList.remove('hid');el.className='riskb '+(r.level==='high'?'hi':'md');el.innerHTML=`<b>${r.level==='high'?'تنبيه: خبر قوي التأثير قريب':'انتبه: أخبار متوسطة التأثير'}</b><span>${esc(r.note||'')}</span>`}
 /* ===== تبويبات التطبيق ===== */
-const TABS={home:['hero','emaC','feedC','mkts','focus','newsC','aiTop','liveC','conf','matrix','world'],trades:['ready','open','perf'],an:['detail','taC','labC','faC','macro','cmd','chart','aiFull','news'],tools:['risk','alertsC','cal','journal'],me:['acct']};
+const TABS={home:['ready','mkts','feedC'],trades:['ready'],an:['chart','cal','news'],tools:['journal'],me:['acct']};
 let TAB='home';
 function setTab(t,keep){if(!TABS[t])t='home';TAB=t;if(t==='me'&&typeof loadUsers==='function')loadUsers();const show=new Set(TABS[t]);document.querySelectorAll('.wrap section').forEach(x=>x.classList.toggle('hid',!show.has(x.id)));
  document.querySelectorAll('.wrap>.grid,.wrap>.g2').forEach(g=>g.classList.toggle('hid',![...g.children].some(c=>!c.classList.contains('hid'))));
@@ -741,7 +741,7 @@ let actx;function beep(){if(!store.get('snd',false))return;try{actx=actx||new(wi
 let tT;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>el.classList.remove('on'),6000)}
 let events=store.get('events',[]);
 function notify(type,title,body){events.unshift({t:Date.now(),type,txt:title+' — '+body});events=events.slice(0,80);store.set('events',events);paintLog();toast(title+' — '+body);beep();try{if(store.get('not',false)&&'Notification'in window&&Notification.permission==='granted')new Notification(title,{body})}catch(e){}}
-function alerts(){const prev=store.get('seen',null),cur={},want=store.get('alTf',['15m','1h','4h']),op=allOpen();
+function alerts(){return;const prev=store.get('seen',null),cur={},want=store.get('alTf',['15m','1h','4h']),op=allOpen();
  op.forEach(t=>cur[t.id]={tp1:t.tp1hit,s:t.s,tf:t.tf,dir:t.dir});
  if(prev){for(const id in cur){const t=cur[id];if(!want.includes(t.tf))continue;const tr=op.find(x=>x.id===id);
    if(!prev[id])notify('open',`صفقة جديدة: ${t.dir>0?'🟢 شراء':'🔴 بيع'} ${t.s} (${TFN[t.tf]})`,`الدخول ${fmt(tr.entry)} • الوقف ${fmt(tr.sl0)} • الهدف ${fmt(tr.tp1)}`);
@@ -910,7 +910,7 @@ const ago=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?'م
 const FNGN={'Extreme Fear':'خوف شديد','Fear':'خوف','Neutral':'محايد','Greed':'طمع','Extreme Greed':'طمع شديد'};
 let feedF=(()=>{try{return JSON.parse(localStorage.getItem('cx_feedF'))||'all'}catch(e){return'all'}})();
 function paintFeed(){const L=$('feedL');if(!L||!D)return;const F=D.fund||{},g=F.global,fg=F.fng,isM=mf==='m',cm=D.cmd||{},mc=cm.macro||{},cf=cm.fund||{};
- $('feedH').textContent=isM?'أخبار الذهب لحظة بلحظة':'أخبار الكريبتو لحظة بلحظة';$('feedS').textContent=isM?'من Investing وأخبار Google (رويترز وكيتكو وغيرها)، تتحدث كل ٥ دقائق. لون النقطة تقدير آلي لاتجاه الخبر من كلماته. التحليل العربي للأخبار المهمة في قسم «الأخبار وقوة التأثير».':'من Cointelegraph وDecrypt وThe Block وCryptoSlate وCoinDesk، تتحدث كل ٥ دقائق. لون النقطة تقدير آلي لاتجاه الخبر من كلماته، والعملات المذكورة تظهر بجانبه. التحليل العربي للأخبار المهمة في قسم «الأخبار وقوة التأثير».';
+ $('feedH').textContent=isM?'أخبار الذهب لحظة بلحظة':'أخبار الكريبتو لحظة بلحظة';$('feedS').textContent=isM?'من Investing وأخبار Google (رويترز وكيتكو وغيرها)، تتحدث كل ٥ دقائق. لون النقطة تقدير آلي لاتجاه الخبر من كلماته.':'من Cointelegraph وDecrypt وThe Block وCryptoSlate وCoinDesk، تتحدث كل ٥ دقائق. لون النقطة تقدير آلي لاتجاه الخبر من كلماته، والعملات المذكورة تظهر بجانبه.';
  if(isM)$('mood').innerHTML=`<div><b>${cf.XAU?fP(cf.XAU.ch1):'—'}</b><span>الذهب اليوم</span></div><div><b>${cf.XAU?fP(cf.XAU.ch7):'—'}</b><span>الذهب أسبوع</span></div><div><b>${mc.dxy?mc.dxy.v.toFixed(2):'—'}</b><span>الدولار DXY ${mc.dxy?fP(mc.dxy.d1):''}</span></div><div><b>${mc.tnx?mc.tnx.v.toFixed(2)+'%':'—'}</b><span>عائد ١٠ سنوات</span></div>`;else $('mood').innerHTML=`<div><b class="${fg&&fg.v<45?'dn':fg&&fg.v>55?'up':''}">${fg?AR(fg.v):'—'}</b><span>الخوف والطمع${fg?' • '+(FNGN[fg.cls]||fg.cls):''}</span></div><div><b>${g?fBig(g.mcap):'—'}</b><span>القيمة السوقية ${g?fP(g.ch24):''}</span></div><div><b>${g?(+g.btcDom).toFixed(1)+'%':'—'}</b><span>هيمنة البيتكوين</span></div><div><b>${g?fBig(g.vol):'—'}</b><span>حجم تداول ٢٤ ساعة</span></div>`;
  const all=(D.feed||[]).filter(n=>isM?n.coins.some(c=>MK(c)==='m'):!n.coins.some(c=>MK(c)==='m'));if(!all.length){L.innerHTML='<p class="mu">الأخبار تتجهز…</p>';return}
  const cs=isM?['all','XAU']:['all','BTC','ETH',...COINS.map(c=>c[0]).filter(s=>s!=='BTC'&&s!=='ETH'&&all.some(n=>n.coins.includes(s)))];if(!cs.includes(feedF))feedF='all';
@@ -997,7 +997,7 @@ document.querySelectorAll('#mkt button').forEach(b=>b.onclick=()=>setMarket(b.da
 function sigOf(s){const C=D&&D.coins[s];if(!C)return null;for(const f of['1d','4h','1h','15m']){const x=C.tfs[f];if(x&&x.trade)return{t:x.trade,f};if(x&&x.pro&&x.pro.trade)return{t:x.pro.trade,f}}const x=C.tfs['1h']||C.tfs['4h'];return x?{score:x.score}:null}
 function paintMkts(){const el=$('mkl');if(!el||!D)return;el.innerHTML=MC().map(([s,n,c])=>{const d=P[s]||{},g=sigOf(s);let sg='<span class="sg mu">—</span>';
   if(g&&g.t)sg=`<span class="sg ${g.t.dir>0?'L':'S'}">${g.t.dir>0?'شراء':'بيع'} <small>${TFN[g.f]}</small></span>`;else if(g&&g.score!=null){const[l,cl]=label(g.score);sg=`<span class="sg ${cl==='nt'?'mu':cl}">${l}</span>`}
-  return`<button class="mkr" data-s="${s}"><span class="cic" style="background:${c}">${s}</span><span class="nm"><b>${s}${mkBadge(s)}</b><small>${esc(n)}</small></span><span class="pxx" id="mk-px-${s}">${fmt(pxOf(s))}</span><span class="pill ${d.chg>=0?'up':'dn'}" id="mk-ch-${s}">${d.px?(d.chg>=0?'+':'')+d.chg.toFixed(2)+'%':'—'}</span>${sg}</button>`}).join('');
+  return`<button class="mkr" data-s="${s}"><span class="cic" style="background:${c}">${s}</span><span class="nm"><b>${s}${mkBadge(s)}</b><small>${esc(n)}</small></span><span class="pxx" id="mk-px-${s}">${fmt(pxOf(s))}</span><span class="pill ${d.chg>=0?'up':'dn'}" id="mk-ch-${s}">${d.px?(d.chg>=0?'+':'')+d.chg.toFixed(2)+'%':'—'}</span><span></span></button>`}).join('');
  el.querySelectorAll('.mkr').forEach(b=>b.onclick=()=>{select(b.dataset.s);setTab('an')})}
 const _onTick=onTick;onTick=function(t){_onTick(t);const s=String(t.s).replace('USDT',''),d=P[s];if(!d)return;const a=$('mk-px-'+s),b=$('mk-ch-'+s);if(a){const o=a.textContent;a.textContent=fmt(d.px);if(o!==a.textContent){a.classList.remove('fl');void a.offsetWidth;a.classList.add('fl')}}if(b){b.textContent=(d.chg>=0?'+':'')+d.chg.toFixed(2)+'%';b.className='pill '+(d.chg>=0?'up':'dn')}};
 /* ===== الأخبار وقوة التأثير ===== */
