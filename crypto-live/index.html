@@ -334,6 +334,19 @@ button:active{transform:scale(.97)}button{transition:background .2s,border-color
 <div class="tape"><div id="tape"></div></div>
 
 <div class="wrap">
+ <section class="card" id="ready">
+  <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span>صفقات جاهزة<span class="r" id="rdN">—</span></h2>
+  <p class="sub">صفقات طويلة المدى يختارها أ. أيمن بنفسه، مرتبة حسب القسم. لكل صفقة الوقف والهدف، والاتجاه يظهر تلقائيًا (الهدف فوق الوقف = شراء). ليست توصية مالية؛ التزم بالوقف وإدارة المخاطرة.</p>
+  <div id="rdAdd" style="display:none"><details class="rdF"><summary>+ إضافة صفقة جاهزة</summary>
+   <label for="rdSym">الأصل</label><select id="rdSym"></select>
+   <div id="rdOth" style="display:none"><label for="rdOs">رمز الأصل</label><input id="rdOs" dir="ltr" placeholder="مثل: AMZN" style="text-transform:uppercase"><label for="rdOc">القسم</label><select id="rdOc"><option value="c">الكريبتو</option></select></div>
+   <div class="rdG"><div><label for="rdSl">الوقف</label><input id="rdSl" inputmode="decimal" dir="ltr"></div><div><label for="rdTp">الهدف</label><input id="rdTp" inputmode="decimal" dir="ltr"></div><div><label for="rdTp2">الهدف ٢ (اختياري)</label><input id="rdTp2" inputmode="decimal" dir="ltr"></div></div>
+   <label for="rdNt">ملاحظة (اختياري)</label><input id="rdNt" maxlength="80">
+   <button id="rdGo" class="rdGo">إضافة</button> <span id="rdE" class="mu" role="status" style="font-size:13px"></span>
+  </details></div>
+  <div class="tfbar" id="rdTf"></div>
+  <div class="trades" id="rdL" style="margin-top:10px"></div>
+ </section>
  <section class="card" id="hero">
   <div class="hh"><div class="who"><span class="hlogo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span><div><small class="en">Ayman Al-Balushi</small><b>غرفة التداول</b></div></div><button class="hchip" id="heroSub">—</button></div>
   <div class="hs"><div><b id="hN">—</b><span>صفقات مفتوحة</span></div><div><b id="hW">—</b><span>متوسط كل صفقة بعد التكاليف</span></div><div><b id="hR">—</b><span>صافي النتيجة بعد التكاليف</span></div></div>
@@ -466,19 +479,7 @@ button:active{transform:scale(.97)}button{transition:background .2s,border-color
   <div id="labB"><div class="sk"></div></div>
   <p class="sub" id="labN" style="margin-top:8px"></p>
  </section>
-<section class="card" id="ready" style="margin-top:16px">
-  <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span>صفقات جاهزة<span class="r" id="rdN">—</span></h2>
-  <p class="sub">صفقات طويلة المدى يختارها أ. أيمن بنفسه، مرتبة حسب القسم. لكل صفقة الوقف والهدف، والاتجاه يظهر تلقائيًا (الهدف فوق الوقف = شراء). ليست توصية مالية؛ التزم بالوقف وإدارة المخاطرة.</p>
-  <div id="rdAdd" style="display:none"><details class="rdF"><summary>+ إضافة صفقة جاهزة</summary>
-   <label for="rdSym">الأصل</label><select id="rdSym"></select>
-   <div id="rdOth" style="display:none"><label for="rdOs">رمز الأصل</label><input id="rdOs" dir="ltr" placeholder="مثل: AMZN" style="text-transform:uppercase"><label for="rdOc">القسم</label><select id="rdOc"><option value="c">الكريبتو</option></select></div>
-   <div class="rdG"><div><label for="rdSl">الوقف</label><input id="rdSl" inputmode="decimal" dir="ltr"></div><div><label for="rdTp">الهدف</label><input id="rdTp" inputmode="decimal" dir="ltr"></div><div><label for="rdTp2">الهدف ٢ (اختياري)</label><input id="rdTp2" inputmode="decimal" dir="ltr"></div></div>
-   <label for="rdNt">ملاحظة (اختياري)</label><input id="rdNt" maxlength="80">
-   <button id="rdGo" class="rdGo">إضافة</button> <span id="rdE" class="mu" role="status" style="font-size:13px"></span>
-  </details></div>
-  <div class="tfbar" id="rdTf"></div>
-  <div class="trades" id="rdL" style="margin-top:10px"></div>
- </section>
+
 
  <section class="card" id="open" style="margin-top:16px">
   <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>كل الصفقات المفتوحة<span class="r" id="openN">—</span></h2>
