@@ -241,6 +241,17 @@ footer{padding:4px 16px 18px;font-size:12px}
 .gpick a.on{border-color:var(--gold);background:#FFF9EA}
 .gpick a:active{transform:scale(.95)}
 @media (min-width:760px){.qa{grid-template-columns:repeat(8,1fr)}.gpick{grid-template-columns:repeat(8,1fr)}.tabbar{inset-inline:auto;left:50%;transform:translateX(-50%);width:min(560px,92vw);bottom:12px;border-radius:22px;border:1px solid var(--line)}}
+
+a.tile{position:relative;padding-inline-end:34px;align-items:center}
+a.tile:after{content:"";position:absolute;inset-inline-end:14px;top:50%;width:8px;height:8px;border-left:2px solid #A8B1C7;border-bottom:2px solid #A8B1C7;transform:translateY(-50%) rotate(45deg)}
+.ic{width:44px;height:44px;border-radius:14px}
+.prof{display:flex;gap:14px;align-items:center}
+.prof .av{width:58px;height:58px;border-radius:18px;background:rgba(255,255,255,.12);border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;flex:none}
+.prof .av svg{width:30px;height:30px}
+.gm{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);text-decoration:none}
+.gm:last-child{border:0}.gm .tt{flex:1;min-width:0}.gm b{color:var(--navy2)}.gm small{color:var(--mut);display:block}
+.gm .ring2{width:48px;height:48px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:flex;align-items:center;justify-content:center;flex:none}
+.gm .ring2 span{width:38px;height:38px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--navy2)}
 </style>
 </head>
 <body>
@@ -753,10 +764,14 @@ function vMe(){
  var qz=S.hist.length,best=S.hist.reduce(function(a,x){return Math.max(a,Math.round(x.s/x.t*100))},0);
  var bm=Object.keys(S.bm).reduce(function(a,k){return a+S.bm[k].length},0);
  var nt=Object.keys(S.notes).length;
- var h=crumb([["تقدّمي"]])+'<h2 class="pt">تقدّمي</h2><p class="sub">محفوظ على جهازك فقط.</p><div class="stat"><div><b>'+AR(S.streak.n||0)+'</b><small>أيام متتالية</small></div><div><b>'+AR(pages)+'</b><small>صفحة قرأتها</small></div><div><b>'+AR(qz)+'</b><small>اختبار أجريته</small></div><div><b>'+AR(best)+'٪</b><small>أعلى نتيجة</small></div><div><b>'+AR(bm)+'</b><small>إشارات مرجعية</small></div><div><b>'+AR(nt)+'</b><small>ملاحظات</small></div></div>';
+ var h='<div class="hello"><div class="prof" style="position:relative;z-index:1"><span class="av">'+svg("user")+'</span><div><small>ملفي الدراسي</small><h2>تقدّمي</h2><small>'+(S.g?'الصف '+GN[S.g]+' · ':'')+'محفوظ على جهازك فقط</small></div></div>'+
+ '<div class="kpis"><div><b>'+AR(S.streak.n||0)+'</b><small>أيام متتالية</small></div><div><b>'+AR(pages)+'</b><small>صفحة قرأتها</small></div><div><b>'+AR(best)+'٪</b><small>أعلى نتيجة</small></div></div></div>';
+ h+='<div class="stat" style="margin-top:12px"><div><b>'+AR(qz)+'</b><small>اختبار أجريته</small></div><div><b>'+AR(bm)+'</b><small>إشارات مرجعية</small></div><div><b>'+AR(nt)+'</b><small>ملاحظات</small></div></div>';
+ var gs=GRADES.filter(function(g){return (D.bank[g]||[]).length&&(g===S.g||(S.ok[g]||[]).length||S.hist.some(function(x){return x.g===g}))});
+ if(gs.length){h+='<div class="sech"><div class="sec">إتقان أسئلة الكتاب</div></div><div class="list">'+gs.map(function(g){var bk=bank(g),m=mastered(g,bk),p=bk.length?Math.round(m/bk.length*100):0;return'<a class="gm" href="#/g/'+g+'"><span class="ring2" style="--p:'+p+'"><span>'+AR(p)+'٪</span></span><div class="tt"><b>الصف '+GN[g]+'</b><small>أتقنت '+AR(m)+' من '+AR(bk.length)+' سؤالاً</small></div></a>'}).join("")+'</div>'}
  var hs=S.hist.slice(-12).reverse();
- h+='<div class="sec">آخر الاختبارات</div>'+(hs.length?'<div class="list">'+hs.map(function(x){return'<div class="doc"><div class="tt"><b>'+esc(x.m)+' · الصف '+GN[x.g]+'</b><small>'+esc(x.d)+'</small></div><span class="pill '+(x.s/x.t>=.8?"green":x.s/x.t<.5?"red":"")+'">'+AR(x.s)+' / '+AR(x.t)+'</span></div>'}).join("")+'</div>':'<div class="card empty">لم تجرِ أي اختبار بعد.</div>');
- h+='<div class="sec">إعدادات</div><div class="row"><button class="btn ghost" onclick="resetAll()">مسح تقدّمي من هذا الجهاز</button></div>';
+ h+='<div class="sech"><div class="sec">آخر الاختبارات</div></div>'+(hs.length?'<div class="list">'+hs.map(function(x){return'<div class="doc"><div class="tt"><b>'+esc(x.m)+' · الصف '+GN[x.g]+'</b><small>'+esc(x.d)+'</small></div><span class="pill '+(x.s/x.t>=.8?"green":x.s/x.t<.5?"red":"")+'">'+AR(x.s)+' / '+AR(x.t)+'</span></div>'}).join("")+'</div>':'<div class="card empty">لم تجرِ أي اختبار بعد.'+(S.g?'<br><a class="btn" style="margin-top:12px" href="#/exam/'+S.g+'">ابدأ أول اختبار</a>':'')+'</div>');
+ h+='<div class="sech"><div class="sec">الإعدادات</div></div><div class="list"><button class="gm" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:right;font:inherit" onclick="gradeSheet()">'+ico("grid","sm")+'<div class="tt"><b>تغيير الصف</b><small>'+(S.g?'الصف '+GN[S.g]:'لم تختر صفك بعد')+'</small></div></button><button class="gm" style="width:100%;background:none;border:0;text-align:right;font:inherit" onclick="resetAll()">'+ico("note","sm")+'<div class="tt"><b>مسح تقدّمي من هذا الجهاز</b><small>يحذف القراءة والاختبارات والملاحظات</small></div></button></div>';
  frame(h);
 }
 function resetAll(){sheet('<h3>مسح كل بياناتك؟</h3><p>سيُحذف تقدّمك وإشاراتك وملاحظاتك من هذا الجهاز. لا يمكن التراجع.</p><div class="row"><button class="btn" style="background:var(--bad)" onclick="doReset()">نعم، امسح</button><button class="btn ghost" onclick="closeSheet()">إلغاء</button></div>')}
