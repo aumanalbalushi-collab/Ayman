@@ -252,6 +252,13 @@ a.tile:after{content:"";position:absolute;inset-inline-end:14px;top:50%;width:8p
 .gm:last-child{border:0}.gm .tt{flex:1;min-width:0}.gm b{color:var(--navy2)}.gm small{color:var(--mut);display:block}
 .gm .ring2{width:48px;height:48px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:flex;align-items:center;justify-content:center;flex:none}
 .gm .ring2 span{width:38px;height:38px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--navy2)}
+
+.bth{width:74px;height:100px;border-radius:10px;background:#E8ECF5 center/cover no-repeat;flex:none;box-shadow:0 6px 16px rgba(20,42,91,.18);border:1px solid var(--line)}
+.bk{border-radius:22px;padding:16px}
+.bk .row .btn{flex:1 1 auto}
+.rdtop,.rdbot{background:rgba(12,27,58,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.rdbot input{width:56px}
+.pchip{border-radius:20px}
 </style>
 </head>
 <body>
@@ -445,7 +452,7 @@ function vBooks(g){
   var units=b.units.map(function(u){return'<li><b>الوحدة '+AR(u.n)+':</b> '+esc(u.t)+'</li>'}).join("");
   var off=S.off[b.id]?'<span class="pill green">محفوظ للقراءة بدون إنترنت</span>':"";
   var first=r&&r.last?r.last:pdfOf(b,b.units[0].l[0].p||1);
-  return'<div class="bk"><div class="row" style="justify-content:space-between"><div><h3>'+esc(b.title)+'</h3><div class="row"><span class="pill">'+(b.sem?semName(b):"كتاب واحد للعام")+'</span> '+off+'</div></div></div><ul class="units">'+units+'</ul><div class="prog" style="margin:10px 0 4px"><i style="width:'+pct+'%"></i></div><small style="color:var(--mut)">قرأت '+AR(seen)+' من '+AR(b.n)+' صفحة</small>'+(function(){var ix=pageIdx(b);if(!ix.all.length)return"";var m=mastered(b.g,ix.all);return'<div class="prog" style="margin:8px 0 4px"><i style="width:'+Math.round(m/ix.all.length*100)+'%;background:var(--ok)"></i></div><small style="color:var(--mut)">أتقنت '+AR(m)+' من '+AR(ix.all.length)+' سؤالاً مرتبطاً بصفحات هذا الكتاب</small>'})()+
+  return'<div class="bk"><div class="row" style="justify-content:flex-start;flex-wrap:nowrap;align-items:flex-start"><span class="bth" style="background-image:url(\''+PAGE(b.id,1)+'\')"></span><div style="flex:1;min-width:0"><h3>'+esc(b.title)+'</h3><div class="row"><span class="pill">'+(b.sem?semName(b):"كتاب واحد للعام")+'</span> '+off+'</div></div></div><ul class="units">'+units+'</ul><div class="prog" style="margin:10px 0 4px"><i style="width:'+pct+'%"></i></div><small style="color:var(--mut)">قرأت '+AR(seen)+' من '+AR(b.n)+' صفحة</small>'+(function(){var ix=pageIdx(b);if(!ix.all.length)return"";var m=mastered(b.g,ix.all);return'<div class="prog" style="margin:8px 0 4px"><i style="width:'+Math.round(m/ix.all.length*100)+'%;background:var(--ok)"></i></div><small style="color:var(--mut)">أتقنت '+AR(m)+' من '+AR(ix.all.length)+' سؤالاً مرتبطاً بصفحات هذا الكتاب</small>'})()+
   '<div class="row" style="margin-top:12px"><a class="btn" href="#/read/'+b.id+'/'+first+'">'+svg("book")+' '+(r&&r.last?"أكمل القراءة":"ابدأ القراءة")+'</a><button class="btn ghost" onclick="saveOffline(\''+b.id+'\')">'+svg("offline")+' احفظ للقراءة بدون نت</button><a class="btn ghost" href="'+srcURL(b)+'" target="_blank" rel="noopener">'+svg("dl")+' الكتاب الأصلي PDF</a></div></div>'}).join("");
  frame(crumb([["الصف "+GN[g],"#/g/"+g],["كتابي"]])+'<h2 class="pt">كتب الصف '+GN[g]+'</h2><p class="sub">اضغط «ابدأ القراءة» وتنقّل بين الدروس من زر الفهرس.</p>'+html+
  '<div class="banner info"><span>ℹ️</span><div>الكتب المعروضة هي نسخ وزارة التعليم للعام الدراسي ٢٠٢٦/٢٠٢٧. وإن صدرت تصويبات للكتاب فتظهر لك أعلى الصفحة المعنية.</div></div>');
