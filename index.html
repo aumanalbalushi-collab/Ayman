@@ -454,34 +454,35 @@ function vExam(g){
  }
  var us=D.units[g]||[];var wr=(S.wrong[g]||[]).length;
  var tiles=[
-  tile("#/quiz/"+g+"/quick","quiz","اختبار قصير","٥ أسئلة اختيار من متعدد كما في الاختبار القصير (الجزء الموضوعي من "+AR(sp.quiz.marks)+" درجة)."),
-  tile("#/quiz/"+g+"/final","clock","محاكاة الاختبار النهائي","١٢ سؤالاً موزعة على الوحدات الثلاث، بمؤقت. تمثّل الجزء الموضوعي من اختبار "+AR(sp.final.marks)+" درجة."),
+  tile("#/quiz/"+g+"/quick","quiz","اختبار قصير",AR(modeOf(g,"quick").n)+" أسئلة اختيار من متعدد كما في الاختبار القصير (الجزء الموضوعي من "+AR(sp.quiz.marks)+" درجة)."),
+  tile("#/quiz/"+g+"/final","clock","محاكاة الاختبار النهائي",AR(modeOf(g,"final").n)+" سؤالاً موزعة على وحدات الكتاب، بمؤقت. تمثّل الجزء الموضوعي من اختبار "+AR(sp.final.marks)+" درجة."),
   tile("#/quiz/"+g+"/daily","trophy","تحدّي اليوم","٥ أسئلة جديدة كل يوم."),
   tile("#/quiz/"+g+"/wrong","flash","مراجعة أخطائي",wr?"لديك "+AR(wr)+" سؤالاً أخطأت فيه":"لا توجد أخطاء محفوظة بعد")
  ].join("");
  var units=us.map(function(u,i){var c=bk.filter(function(q){return q.u===i+1}).length;return'<a class="tile" href="#/quiz/'+g+'/unit/'+(i+1)+'">'+ico("book")+'<div><b>الوحدة '+AR(i+1)+'</b><span class="d">'+esc(u)+'</span><span class="d">'+AR(c)+' سؤالاً</span></div></a>'}).join("");
  var hist=S.hist.filter(function(x){return x.g===g}).slice(-5).reverse();
- h+='<p class="sub">'+AR(bk.length)+' سؤالاً من الكتاب المدرسي (الفصل الأول). التصحيح فوري، وكل سؤال معه رقم الصفحة في الكتاب.</p><div class="grid">'+tiles+'</div><div class="sec">تدرّب حسب الوحدة</div><div class="grid">'+units+'</div>'+
+ h+='<p class="sub">'+AR(bk.length)+' سؤالاً من الكتاب المدرسي'+(g<=10?' (الفصل الأول)':'')+'. التصحيح فوري، وكل سؤال معه رقم الصفحة في الكتاب.</p><div class="grid">'+tiles+'</div><div class="sec">تدرّب حسب الوحدة</div><div class="grid">'+units+'</div>'+
  (hist.length?'<div class="sec">آخر محاولاتك</div><div class="list">'+hist.map(function(x){return'<div class="doc"><div class="tt"><b>'+esc(x.m)+'</b><small>'+esc(x.d)+'</small></div><span class="pill '+(x.s/x.t>=.8?"green":x.s/x.t<.5?"red":"")+'">'+AR(x.s)+' / '+AR(x.t)+'</span></div>'}).join("")+'</div>':"")+
  (g===9?'<div class="banner warn" style="margin-top:14px"><span>ℹ️</span><div>أُخرجت أسئلة الدروس المحذوفة من المقرر في الصف التاسع.</div></div>':"");
  frame(h);
 }
 var Q=null,QT=null;
 var MODES={quick:{n:5,t:"اختبار قصير",min:15,fb:false},final:{n:12,t:"محاكاة الاختبار النهائي (الجزء الموضوعي)",min:27,fb:false},daily:{n:5,t:"تحدّي اليوم",min:0,fb:true},unit:{n:10,t:"تدريب الوحدة",min:0,fb:true},wrong:{n:10,t:"مراجعة الأخطاء",min:0,fb:true}};
+function modeOf(g,mode){var m=Object.assign({},MODES[mode]),sp=D.spec[band(g)];if(mode==="quick"){m.n=sp.quiz.mcq||5;m.min=m.n*3}if(mode==="final"){m.n=sp.final.mcq||12;m.min=Math.round(m.n*2.25)}return m}
 function pickQuestions(g,mode,param){
- var bk=bank(g),m=MODES[mode],r=null,list;
+ var bk=bank(g),m=modeOf(g,mode),r=null,list;
  if(mode==="daily")r=rng(hashStr(today()+g));
  if(mode==="unit")list=bk.filter(function(q){return q.u===+param});
  else if(mode==="wrong"){var ids=S.wrong[g]||[];list=bk.filter(function(q){return ids.indexOf(q.id)>-1})}
- else if(mode==="final"){var us=[1,2,3],per=Math.floor(m.n/3);var out=[];us.forEach(function(u){out=out.concat(shuffle(bk.filter(function(q){return q.u===u}),r).slice(0,per))});var rest=shuffle(bk.filter(function(q){return out.indexOf(q)<0}),r);while(out.length<m.n&&rest.length)out.push(rest.pop());return shuffle(out,r)}
+ else if(mode==="final"){var nu=(D.units[g]||[1,2,3]).length,us=[];for(var k=1;k<=nu;k++)us.push(k);var per=Math.floor(m.n/nu);var out=[];us.forEach(function(u){out=out.concat(shuffle(bk.filter(function(q){return q.u===u}),r).slice(0,per))});var rest=shuffle(bk.filter(function(q){return out.indexOf(q)<0}),r);while(out.length<m.n&&rest.length)out.push(rest.pop());return shuffle(out,r)}
  else list=bk;
  return shuffle(list,r).slice(0,m.n);
 }
 function vQuiz(g,mode,param){
- var m=MODES[mode];if(!m)return vExam(g);
+ if(!MODES[mode])return vExam(g);var m=modeOf(g,mode);
  var list=pickQuestions(g,mode,param);
  if(!list.length){frame(crumb([["الصف "+GN[g],"#/g/"+g],["امتحن نفسك","#/exam/"+g]])+'<div class="card empty">'+(mode==="wrong"?"لا توجد أخطاء محفوظة. أحسنت!":"لا توجد أسئلة متاحة.")+'</div><div class="row" style="justify-content:center;margin-top:12px"><a class="btn" href="#/exam/'+g+'">رجوع</a></div>');return}
- Q={g:g,mode:mode,param:param,list:list.map(function(q){var order=shuffle([0,1,2,3]);return{q:q,order:order,pick:null}}),i:0,fb:m.fb,done:false,start:Date.now(),left:m.min?m.min*60:0};
+ Q={g:g,m:m,mode:mode,param:param,list:list.map(function(q){var order=shuffle([0,1,2,3]);return{q:q,order:order,pick:null}}),i:0,fb:m.fb,done:false,start:Date.now(),left:m.min?m.min*60:0};
  clearInterval(QT);
  if(m.min)QT=setInterval(tick,1000);
  renderQ();
@@ -489,7 +490,7 @@ function vQuiz(g,mode,param){
 function tick(){if(!Q||Q.done){clearInterval(QT);return}Q.left--;var t=$("#qt");if(t)t.textContent=fmt(Q.left);if(Q.left<=0){clearInterval(QT);toast("انتهى الوقت");finishQ()}}
 function fmt(s){s=Math.max(0,s);return AR(("0"+Math.floor(s/60)).slice(-2)+":"+("0"+s%60).slice(-2))}
 function renderQ(){
- var m=MODES[Q.mode],it=Q.list[Q.i],q=it.q,tot=Q.list.length;
+ var m=Q.m,it=Q.list[Q.i],q=it.q,tot=Q.list.length;
  var opts=it.order.map(function(oi,k){var cls="opt",dis="";if(Q.fb&&it.pick!==null){dis=" disabled";if(oi===0)cls+=" ok";else if(it.pick===oi)cls+=" no"}else if(it.pick===oi)cls+=" sel";
   return'<button class="'+cls+'"'+dis+' onclick="pick('+oi+')"><span class="k">'+"أبجد"[k]+'</span><span>'+esc(q.o[oi])+'</span></button>'}).join("");
  var fig=q.f?'<img class="qfig" src="'+CDN+'fig/'+q.f+'.jpg" alt="شكل السؤال" onerror="this.style.display=\'none\'">':"";
@@ -499,7 +500,7 @@ function renderQ(){
  '<div class="qcard"><h3>'+esc(q.q)+'</h3>'+fig+opts+fbk+'</div><div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" '+(Q.i===0?"disabled":"")+' onclick="qnav(-1)">السابق</button>'+
  (Q.i===tot-1?'<button class="btn gold" onclick="finishQ()">إنهاء وعرض النتيجة</button>':'<button class="btn" onclick="qnav(1)">التالي</button>')+'</div></div>',{noBanner:true});
 }
-function bookLink(g,q){var b=booksOf(g).filter(function(x){return x.sem===1})[0]||booksOf(g)[0];var p=parseInt(String(q.p).replace(/[٠-٩]/g,function(d){return"٠١٢٣٤٥٦٧٨٩".indexOf(d)}),10);return"#/read/"+b.id+"/"+(p+b.off)}
+function bookLink(g,q){var b=(q.b&&booksOf(g).filter(function(x){return x.id===q.b})[0])||booksOf(g).filter(function(x){return x.sem===1})[0]||booksOf(g)[0];var p=parseInt(String(q.p).replace(/[٠-٩]/g,function(d){return"٠١٢٣٤٥٦٧٨٩".indexOf(d)}),10);return"#/read/"+b.id+"/"+(p+b.off)}
 function pick(oi){var it=Q.list[Q.i];if(Q.fb&&it.pick!==null)return;it.pick=oi;
  if(Q.fb){var w=S.wrong[Q.g]=S.wrong[Q.g]||[],id=it.q.id,ix=w.indexOf(id);if(oi===0){if(ix>-1)w.splice(ix,1)}else if(ix<0)w.push(id);save()}
  renderQ()}
@@ -507,9 +508,9 @@ function qnav(d){var n=Q.i+d;if(n<0||n>=Q.list.length)return;Q.i=n;renderQ()}
 function finishQ(){
  if(Q.done)return;
  var un=Q.list.filter(function(x){return x.pick===null}).length;
- if(un&&Q.left!==0&&!Q.confirmed&&MODES[Q.mode].min){Q.confirmed=true;sheet('<h3>لم تجب عن '+AR(un)+' سؤال</h3><p>هل تريد إنهاء الاختبار الآن؟</p><div class="row"><button class="btn gold" onclick="closeSheet();finishQ()">نعم، أنهِ الاختبار</button><button class="btn ghost" onclick="Q.confirmed=false;closeSheet()">أكمل الإجابة</button></div>');return}
+ if(un&&Q.left!==0&&!Q.confirmed&&Q.m.min){Q.confirmed=true;sheet('<h3>لم تجب عن '+AR(un)+' سؤال</h3><p>هل تريد إنهاء الاختبار الآن؟</p><div class="row"><button class="btn gold" onclick="closeSheet();finishQ()">نعم، أنهِ الاختبار</button><button class="btn ghost" onclick="Q.confirmed=false;closeSheet()">أكمل الإجابة</button></div>');return}
  Q.done=true;clearInterval(QT);
- var sc=Q.list.filter(function(x){return x.pick===0}).length,tot=Q.list.length,pct=Math.round(sc/tot*100),m=MODES[Q.mode];
+ var sc=Q.list.filter(function(x){return x.pick===0}).length,tot=Q.list.length,pct=Math.round(sc/tot*100),m=Q.m;
  var w=S.wrong[Q.g]=S.wrong[Q.g]||[];
  Q.list.forEach(function(x){var id=x.q.id,ix=w.indexOf(id);if(x.pick===0){if(ix>-1)w.splice(ix,1)}else if(ix<0)w.push(id)});
  var dt=new Date();S.hist.push({g:Q.g,m:m.t,s:sc,t:tot,d:dt.toLocaleDateString("ar-OM-u-nu-latn",{day:"numeric",month:"short"})+" · "+dt.toLocaleTimeString("ar-OM-u-nu-latn",{hour:"2-digit",minute:"2-digit"})});
