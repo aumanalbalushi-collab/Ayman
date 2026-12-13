@@ -293,7 +293,7 @@ button:active{transform:scale(.97)}button{transition:background .2s,border-color
 </style>
 <style>.mkb{font-style:normal;font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:5px;margin-inline-start:5px;vertical-align:middle}.mkb.on{background:rgba(14,203,129,.15);color:#0ecb81}.mkb.off{background:rgba(132,142,156,.18);color:#9aa4b2}.mkc{margin-top:6px;padding:7px 10px;border-radius:9px;background:rgba(240,185,11,.1);border:1px solid rgba(240,185,11,.3);color:#f0b90b;font-size:12px;line-height:1.6;direction:rtl;text-align:right}.mkc small{color:#b7bdc6;font-size:11px}</style>
 <style>.ubtn{all:unset;cursor:pointer;font-size:12px;padding:4px 10px;border-radius:8px;background:rgba(240,185,11,.15);color:#f0b90b;font-weight:700}.ust{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:10px 0 8px}.onl{display:flex;align-items:center;gap:12px}.onl b{display:block;font-size:34px;color:#0ecb81;line-height:1.1}.onl .dot{width:12px;height:12px;border-radius:50%;background:#0ecb81;box-shadow:0 0 0 0 rgba(14,203,129,.6);animation:onp 1.6s infinite}@keyframes onp{70%{box-shadow:0 0 0 10px rgba(14,203,129,0)}100%{box-shadow:0 0 0 0 rgba(14,203,129,0)}}.ust div{background:rgba(255,255,255,.04);border-radius:10px;padding:8px 4px;text-align:center}.ust b{display:block;font-size:18px;color:#f0b90b}.ust span{font-size:10.5px;color:#9aa4b2}.uchs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.uch{all:unset;cursor:pointer;font-size:12px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.05);color:#b7bdc6}.uch.on{background:#f0b90b;color:#111}.ulist{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto}.urow{display:flex;gap:8px;align-items:center;padding:8px;border-radius:10px;background:rgba(255,255,255,.03)}.uic{font-size:20px;width:28px;text-align:center}.ubd{flex:1;min-width:0}.ubd b{font-size:13px}.ubd small{display:block;font-size:11px;color:#b7bdc6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ur{text-align:left;display:flex;flex-direction:column;align-items:flex-end;gap:3px}.ur small{font-size:10.5px;color:#9aa4b2;white-space:nowrap}</style>
-<style id="zt">#aiTop,#aiFull,#newsC,#macro,#news,.hbox:has(#newsH),a[href="#news"],a[href="#macro"]{display:none!important}.g2:has(#aiFull){grid-template-columns:1fr!important}</style></head>
+<style id="zt2">#world #scene,#world #scene+h3,#world #scene+h3+.fund{display:none!important}#world{margin-top:16px}</style><style id="zt">#aiTop,#aiFull,#newsC,#macro,#news,.hbox:has(#newsH),a[href="#news"],a[href="#macro"]{display:none!important}.g2:has(#aiFull){grid-template-columns:1fr!important}</style></head>
 <body>
 <header><div class="in">
  <div class="logo"><img class="av" src="https://cdn.jsdelivr.net/gh/aumanalbalushi-collab/ayman@55b88610e465eca2e050ca853c472f8214891113/crypto-live/ayman-ks.jpg" alt="Ayman Al-Balushi" width="40" height="40"><div><b style="white-space:nowrap">غرفة التداول</b><small class="en">Ayman Al-Balushi • العملات الرقمية</small></div></div>
@@ -414,7 +414,7 @@ button:active{transform:scale(.97)}button{transition:background .2s,border-color
    <div class="scroll"><table class="mx" id="mx"></table></div>
   </section>
   <section class="card" id="world">
-   <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg></span>العالم والأسواق الآن</h2>
+   <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg></span>المشتقات والسيولة<span class="r">بيانات مجانية</span></h2>
    <div id="scene"><div class="hint">المدن المضيئة = جلسات مفتوحة • العملات تدور حسب إشارة الساعة • اضغط عملة</div></div>
    <h3>مزاج السوق</h3>
    <div class="fund"><div><b id="fngN">—</b><span id="fngL">الخوف والطمع</span></div><div><b id="gDom">—</b><span>هيمنة البيتكوين</span></div><div><b id="gCap">—</b><span>القيمة السوقية</span></div><div><b id="gChg">—</b><span>تغير ٢٤س</span></div></div>
@@ -542,6 +542,12 @@ button:active{transform:scale(.97)}button{transition:background .2s,border-color
   </section>
  </div>
 
+ <section class="card" id="sesC">
+  <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>جلسات السوق الآن<span class="r">بتوقيت مسقط</span></h2>
+  <div id="sess2"></div>
+  <p class="sub" style="margin-top:8px">تداخل لندن ونيويورك أقوى وقت لحركة الذهب والفوركس.</p>
+ </section>
+
  <div class="g2">
   <section class="card" id="lotC">
    <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 8h14M7 8l-3 7a3.5 3.5 0 0 0 6 0zM17 8l-3 7a3.5 3.5 0 0 0 6 0z"/></svg></span>حاسبة اللوت والمخاطرة<span class="r">بدون ذكاء اصطناعي</span></h2>
@@ -583,7 +589,7 @@ button:active{transform:scale(.97)}button{transition:background .2s,border-color
    <div><label for="jNote">ملاحظة</label><input id="jNote" type="text" maxlength="80"></div>
    <div class="full"><button class="btn" type="submit">إضافة الصفقة</button></div>
   </form>
-  <div class="stats" style="grid-template-columns:repeat(3,1fr);margin-top:10px"><div><b id="jN">٠</b><span>صفقات</span></div><div><b id="jW">—</b><span>نسبة النجاح</span></div><div><b id="jP">0</b><span>صافي الربح (USDT)</span></div></div>
+  <div class="stats" style="grid-template-columns:repeat(3,1fr);margin-top:10px"><div><b id="jN">٠</b><span>صفقات</span></div><div><b id="jW">—</b><span>نسبة النجاح</span></div><div><b id="jP">0</b><span>صافي الربح ($)</span></div></div>
   <div class="scroll"><table class="t" style="margin-top:8px"><thead><tr><th>التاريخ</th><th>العملة</th><th>الاتجاه</th><th class="num">دخول</th><th class="num">خروج</th><th class="num">الربح</th><th>ملاحظة</th><th></th></tr></thead><tbody id="jBody"></tbody></table></div>
  </section>
 
@@ -591,12 +597,15 @@ button:active{transform:scale(.97)}button{transition:background .2s,border-color
   <section class="card" id="jsC">
    <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>إحصائيات الجورنال<span class="r" id="jsT">من دفتر صفقاتي</span></h2>
    <div class="res" id="jsG"></div>
+   <h3 style="margin-top:12px">اليوم والأسبوع</h3>
+   <div class="res"><div><b id="jsDP">—</b><span>ربح/خسارة اليوم</span></div><div><b id="jsWP">—</b><span>آخر ٧ أيام</span></div><div><b id="jsCap">—</b><span>حد الخسارة اليومي</span></div><div><input id="jsLim" type="number" min="0.5" max="20" step="0.5" inputmode="decimal" aria-label="حد الخسارة اليومي بالنسبة" style="width:70px;text-align:center"><span>الحد (% من الرصيد)</span></div></div>
+   <p class="sub" id="jsWarn" style="margin-top:8px"></p>
    <div class="scroll"><table class="t" style="margin-top:10px"><thead><tr><th>الأصل</th><th class="num">صفقات</th><th class="num">النجاح</th><th class="num">الصافي</th></tr></thead><tbody id="jsA"></tbody></table></div>
   </section>
   <section class="card" id="paC">
    <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>تنبيه سعر</h2>
    <div class="form">
-    <div><label for="paA">الأصل</label><select id="paA"><option value="XAU">الذهب XAU/USD</option><option value="BTC">بيتكوين BTC</option><option value="ETH">إيثريوم ETH</option></select></div>
+    <div><label for="paA">الأصل</label><select id="paA"><option value="XAU">الذهب XAU/USD</option><option value="BTC">بيتكوين BTC</option><option value="ETH">إيثريوم ETH</option><option value="XAG">الفضة XAG/USD</option><option value="WTI">النفط WTI</option></select></div>
     <div><label for="paP">نبّهني عند سعر</label><input id="paP" type="number" step="any" inputmode="decimal"></div>
     <div class="full"><button class="btn" id="paAdd" type="button">إضافة التنبيه</button></div>
    </div>
@@ -703,7 +712,7 @@ function grade(t){const c=D.coins[t.s]||{},i=c.inst||{},ai=AI&&AI.coins&&AI.coin
 function gradeHtml(t){const G=grade(t);return`<div class="grd"><b class="gr g${G.L[0]}">${G.L}</b><span>${G.p.map(x=>`<i class="${x[0]?'up':'dn'}">${x[0]?'✓':'✗'}</i> ${x[1]}`).join(' • ')||'لا توجد بيانات إضافية الآن'}</span></div>`}
 function paintRisk(){const r=AI&&AI.risk,el=$('riskB');if(!el)return;if(!r||!r.level||r.level==='low'){el.classList.add('hid');return}el.classList.remove('hid');el.className='riskb '+(r.level==='high'?'hi':'md');el.innerHTML=`<b>${r.level==='high'?'تنبيه: خبر قوي التأثير قريب':'انتبه: أخبار متوسطة التأثير'}</b><span>${esc(r.note||'')}</span>`}
 /* ===== تبويبات التطبيق ===== */
-const TABS={home:['ready','mkts','feedC'],trades:['ready'],an:['chart','cal','news'],tools:['lotC','rrC','journal','jsC','paC'],me:['acct']};
+const TABS={home:['ready','mkts','feedC'],trades:['ready','journal','jsC'],an:['chart','cal','world'],tools:['sesC','lotC','rrC','paC'],me:['acct']};
 let TAB='home';
 function setTab(t,keep){if(!TABS[t])t='home';TAB=t;if(t==='me'&&typeof loadUsers==='function')loadUsers();const show=new Set(TABS[t]);document.querySelectorAll('.wrap section').forEach(x=>x.classList.toggle('hid',!show.has(x.id)));
  document.querySelectorAll('.wrap>.grid,.wrap>.g2').forEach(g=>g.classList.toggle('hid',![...g.children].some(c=>!c.classList.contains('hid'))));
@@ -1142,6 +1151,33 @@ function paCheck(){let hit=0;pal=pal.filter(x=>{const px=paPx(x.s);if(!px)return
  if(hit)store.set('palerts',pal);if(TAB==='tools')paintPA()}
 setInterval(paCheck,3000);
 setTimeout(()=>{try{paintJS();paintPA();lotCalc();rrCalc()}catch(e){}},0);
+/* ---------- إضافات ١٣ ديسمبر: جلسات، جورنال باللوت، حد الخسارة اليومي، تنبيهات الفضة والنفط ---------- */
+['XAG','WTI'].forEach(s=>{if(!P[s])P[s]={px:0,chg:0,hi:0,lo:0,qv:0}});
+Object.assign(PAN,{XAG:'الفضة',WTI:'النفط WTI'});
+/* جلسات السوق في تبويب الأدوات (نفس حساب جلسات الغرفة) */
+function paintSes2(){const a=$('sess'),b=$('sess2');if(a&&b)b.innerHTML=a.innerHTML}
+{const _ps=paintSess;paintSess=function(){_ps();try{paintSes2()}catch(e){}}}
+/* نقل قسم المشتقات والسيولة تحت التقويم في تبويب الشارت */
+try{const w=$('world'),c=$('cal');if(w&&c)(c.closest('.g2')||c).after(w)}catch(e){}
+/* الجورنال: أصولك بالفوركس والسلع باللوت وربح بالدولار */
+$('jSym').innerHTML='<optgroup label="فوركس وسلع (الكمية باللوت)">'+Object.keys(LSP).map(k=>`<option value="${k}">${k}</option>`).join('')+'</optgroup><optgroup label="كريبتو (الكمية بالعملة)">'+COINS.map(([s])=>`<option>${s}</option>`).join('')+'</optgroup>';
+const jLot=()=>{const l=document.querySelector('label[for="jQty"]');if(l)l.textContent=LSP[$('jSym').value]?'اللوت':'الكمية'};
+$('jSym').addEventListener('change',jLot);jLot();
+$('jForm').onsubmit=e=>{e.preventDefault();const s=$('jSym').value,i=+$('jIn').value,o=+$('jOut').value,q=+$('jQty').value,d=+$('jDir').value;if(!i||!o||!q)return;
+ const lot=!!LSP[s],pl=d*(o-i)*q*(lot?lsVal(s,o):1);jr.unshift({t:Date.now(),s,d,i,o,q,pl,lot,n:$('jNote').value.trim()});store.set('journal',jr);paintJ();const k=$('jSym').value;$('jForm').reset();$('jSym').value=k;jLot()};
+/* ربح اليوم والأسبوع وحد الخسارة اليومي */
+const mDay=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'Asia/Muscat'});
+function paintDay(){const el=$('jsDay');if(!el)return;const today=mDay(Date.now()),wk=Date.now()-7*864e5,dp=jr.filter(x=>mDay(x.t)===today).reduce((a,x)=>a+x.pl,0),wp=jr.filter(x=>x.t>=wk).reduce((a,x)=>a+x.pl,0);
+ const lim=+$('jsLim').value||0,bal=(store.get('lc',{})||{}).bal||+$('lcB').value||0,cap=bal*lim/100;store.set('jsLim',lim);
+ const sg=v=>v?(v>0?'+':'-')+'$'+fmt(Math.abs(v),2):'$0';
+ $('jsDP').textContent=sg(dp);$('jsDP').className=dp>0?'up':dp<0?'dn':'';$('jsWP').textContent=sg(wp);$('jsWP').className=wp>0?'up':wp<0?'dn':'';
+ $('jsCap').textContent=cap?'$'+fmt(cap,2):'—';
+ const w=$('jsWarn');if(cap&&dp<0&&-dp>=cap){w.className='sub dn';w.textContent='وصلت حد الخسارة اليومي. الأفضل توقف تداول اليوم وترجع بكرة.'}
+ else if(cap&&dp<0&&-dp>=cap*.7){w.className='sub';w.style.color='var(--gold)';w.textContent=`باقي لك ${'$'+fmt(cap+dp,2)} قبل حد الخسارة اليومي.`}
+ else{w.className='sub';w.style.color='';w.textContent=cap?'الحد محسوب من رصيدك في حاسبة اللوت.':'اكتب رصيدك في حاسبة اللوت عشان ينحسب الحد.'}}
+{const _pj2=paintJ;paintJ=function(){_pj2();try{paintDay()}catch(e){}}}
+$('jsLim').value=store.get('jsLim',3);$('jsLim').addEventListener('input',paintDay);$('lcB').addEventListener('input',paintDay);
+setTimeout(()=>{try{paintJ();paintSes2();paintPA()}catch(e){}},0);
 
 /* ---------- settings ---------- */
 $('alSnd').checked=store.get('snd',false);$('alNot').checked=store.get('not',false)&&'Notification'in window&&Notification.permission==='granted';
@@ -1300,7 +1336,7 @@ $('payCx').onclick=async()=>{const b=$('payCx'),t=b.textContent;b.disabled=true;
 setInterval(load,60000);setInterval(tape,5000);setInterval(poll,10000);setInterval(ai,300000);setInterval(liveC,5000);setTimeout(liveC,1500);setInterval(mood,300000);
 $('cmd').before($('detail'));setTab('home',1);three();c3init();setInterval(paintSess,30000);paintSess();setInterval(paintTimer,15000);connect();setTimeout(poll,3000);paintDetail();tv();load();ai();mood();drv();paintLog();paintJ();paintAlTf();tape();
 widget('calW','https://s3.tradingview.com/external-embedding/embed-widget-events.js',{colorTheme:'light',isTransparent:false,width:'100%',height:'100%',locale:'ar_AE',importanceFilter:'0,1',countryFilter:'us,eu,cn,jp,gb'});
-widget('newsW','https://s3.tradingview.com/external-embedding/embed-widget-timeline.js',{feedMode:'market',market:'crypto',isTransparent:false,displayMode:'regular',width:'100%',height:'100%',colorTheme:'light',locale:'ar_AE'});
+/* news widget removed: duplicate of the live news feed */
 </script>
 </body>
 </html>
