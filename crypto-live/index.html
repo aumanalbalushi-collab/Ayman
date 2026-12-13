@@ -539,6 +539,36 @@ button:active{transform:scale(.97)}button{transition:background .2s,border-color
   </section>
  </div>
 
+ <div class="g2">
+  <section class="card" id="lotC">
+   <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 8h14M7 8l-3 7a3.5 3.5 0 0 0 6 0zM17 8l-3 7a3.5 3.5 0 0 0 6 0z"/></svg></span>حاسبة اللوت والمخاطرة<span class="r">بدون ذكاء اصطناعي</span></h2>
+   <div class="form">
+    <div><label for="lcA">الأصل</label><select id="lcA"></select></div>
+    <div><label for="lcB">رصيد الحساب ($)</label><input id="lcB" type="number" min="0" step="any" inputmode="decimal" value="1000"></div>
+    <div><label for="lcR">المخاطرة (%)</label><input id="lcR" type="number" min="0.1" max="20" step="0.1" inputmode="decimal" value="1"></div>
+    <div><label for="lcCs">حجم العقد (لوت واحد)</label><input id="lcCs" type="number" min="0" step="any" inputmode="decimal"></div>
+    <div><label for="lcE">سعر الدخول</label><input id="lcE" type="number" step="any" inputmode="decimal" placeholder="مثال 2650"></div>
+    <div><label for="lcS">سعر الستوب</label><input id="lcS" type="number" step="any" inputmode="decimal" placeholder="مثال 2640"></div>
+   </div>
+   <div class="res"><div><b id="lcLot">—</b><span>حجم اللوت المناسب</span></div><div><b id="lcAmt">—</b><span>المبلغ المعرّض للخسارة</span></div><div><b id="lcD">—</b><span>مسافة الستوب</span></div><div><b id="lcPv">—</b><span>قيمة النقطة للّوت المحسوب</span></div></div>
+   <p class="sub" id="lcN" style="margin-top:8px">حجم العقد يختلف بين الوسطاء (خاصة النفط والكريبتو)، تأكد منه من مواصفات الرمز في MT5 وعدّله هنا.</p>
+  </section>
+  <section class="card" id="rrC">
+   <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l5-5 4 4 7-8"/><path d="M15 9h5v5"/></svg></span>حاسبة العائد للمخاطرة</h2>
+   <div class="form">
+    <div><label for="rrA">الأصل</label><select id="rrA"></select></div>
+    <div><label for="rrDir">الاتجاه</label><select id="rrDir"><option value="1">شراء</option><option value="-1">بيع</option></select></div>
+    <div><label for="rrE">سعر الدخول</label><input id="rrE" type="number" step="any" inputmode="decimal"></div>
+    <div><label for="rrL">اللوت</label><input id="rrL" type="number" min="0" step="0.01" inputmode="decimal" value="0.1"></div>
+    <div><label for="rrS">الستوب</label><input id="rrS" type="number" step="any" inputmode="decimal"></div>
+    <div><label for="rrT">الهدف</label><input id="rrT" type="number" step="any" inputmode="decimal"></div>
+   </div>
+   <div style="margin-top:8px"><button class="btn gh" id="rrFrom" type="button" style="padding:5px 10px;font-size:12.5px">خذ الأرقام من حاسبة اللوت</button></div>
+   <div class="res"><div><b id="rrR">—</b><span>نسبة العائد للمخاطرة</span></div><div><b id="rrW" class="up">—</b><span>الربح عند الهدف</span></div><div><b id="rrLs" class="dn">—</b><span>الخسارة عند الستوب</span></div><div><b id="rrBe">—</b><span>أقل نسبة نجاح تحتاجها</span></div></div>
+   <p class="sub" id="rrN" style="margin-top:8px"></p>
+  </section>
+ </div>
+
  <section class="card" id="journal" style="margin-top:16px">
   <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"><path d="M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M8 8h7M8 12h7M8 16h4"/></svg></span>دفتر صفقاتي<span class="r"><button class="btn gh" id="jCsv" style="padding:4px 10px;font-size:12px">تصدير Excel</button></span></h2>
   <form class="form" id="jForm" style="grid-template-columns:repeat(6,1fr)">
@@ -553,6 +583,24 @@ button:active{transform:scale(.97)}button{transition:background .2s,border-color
   <div class="stats" style="grid-template-columns:repeat(3,1fr);margin-top:10px"><div><b id="jN">٠</b><span>صفقات</span></div><div><b id="jW">—</b><span>نسبة النجاح</span></div><div><b id="jP">0</b><span>صافي الربح (USDT)</span></div></div>
   <div class="scroll"><table class="t" style="margin-top:8px"><thead><tr><th>التاريخ</th><th>العملة</th><th>الاتجاه</th><th class="num">دخول</th><th class="num">خروج</th><th class="num">الربح</th><th>ملاحظة</th><th></th></tr></thead><tbody id="jBody"></tbody></table></div>
  </section>
+
+ <div class="g2">
+  <section class="card" id="jsC">
+   <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>إحصائيات الجورنال<span class="r" id="jsT">من دفتر صفقاتي</span></h2>
+   <div class="res" id="jsG"></div>
+   <div class="scroll"><table class="t" style="margin-top:10px"><thead><tr><th>الأصل</th><th class="num">صفقات</th><th class="num">النجاح</th><th class="num">الصافي</th></tr></thead><tbody id="jsA"></tbody></table></div>
+  </section>
+  <section class="card" id="paC">
+   <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>تنبيه سعر</h2>
+   <div class="form">
+    <div><label for="paA">الأصل</label><select id="paA"><option value="XAU">الذهب XAU/USD</option><option value="BTC">بيتكوين BTC</option><option value="ETH">إيثريوم ETH</option></select></div>
+    <div><label for="paP">نبّهني عند سعر</label><input id="paP" type="number" step="any" inputmode="decimal"></div>
+    <div class="full"><button class="btn" id="paAdd" type="button">إضافة التنبيه</button></div>
+   </div>
+   <p class="sub" style="margin-top:8px">السعر الحالي: <b id="paNow" style="direction:ltr;display:inline-block">—</b>. التنبيه يشتغل والتطبيق مفتوح (حتى لو بتبويب ثاني)، ويطلع صوت وإشعار متصفح.</p>
+   <div id="paL"></div>
+  </section>
+ </div>
 
  <section class="card" id="macro" style="margin-top:16px">
   <h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></span>البنوك المركزية والمؤسسات<span class="r" id="mcT">—</span></h2>
@@ -652,7 +700,7 @@ function grade(t){const c=D.coins[t.s]||{},i=c.inst||{},ai=AI&&AI.coins&&AI.coin
 function gradeHtml(t){const G=grade(t);return`<div class="grd"><b class="gr g${G.L[0]}">${G.L}</b><span>${G.p.map(x=>`<i class="${x[0]?'up':'dn'}">${x[0]?'✓':'✗'}</i> ${x[1]}`).join(' • ')||'لا توجد بيانات إضافية الآن'}</span></div>`}
 function paintRisk(){const r=AI&&AI.risk,el=$('riskB');if(!el)return;if(!r||!r.level||r.level==='low'){el.classList.add('hid');return}el.classList.remove('hid');el.className='riskb '+(r.level==='high'?'hi':'md');el.innerHTML=`<b>${r.level==='high'?'تنبيه: خبر قوي التأثير قريب':'انتبه: أخبار متوسطة التأثير'}</b><span>${esc(r.note||'')}</span>`}
 /* ===== تبويبات التطبيق ===== */
-const TABS={home:['ready','mkts','feedC'],trades:['ready'],an:['chart','cal','news'],tools:['journal'],me:['acct']};
+const TABS={home:['ready','mkts','feedC'],trades:['ready'],an:['chart','cal','news'],tools:['lotC','rrC','journal','jsC','paC'],me:['acct']};
 let TAB='home';
 function setTab(t,keep){if(!TABS[t])t='home';TAB=t;if(t==='me'&&typeof loadUsers==='function')loadUsers();const show=new Set(TABS[t]);document.querySelectorAll('.wrap section').forEach(x=>x.classList.toggle('hid',!show.has(x.id)));
  document.querySelectorAll('.wrap>.grid,.wrap>.g2').forEach(g=>g.classList.toggle('hid',![...g.children].some(c=>!c.classList.contains('hid'))));
@@ -749,7 +797,7 @@ function alerts(){return;const prev=store.get('seen',null),cur={},want=store.get
    else if(t.tp1&&!prev[id].tp1)notify('tp1',`🎯 ${t.s} (${TFN[t.tf]}): تحقق الهدف ١`,'أغلق '+pctF(t)+'٪ وانقل الوقف للدخول')}
   for(const id in prev){if(cur[id]||!want.includes(prev[id].tf))continue;const p=prev[id],x=D.coins[p.s]&&D.coins[p.s].tfs[p.tf],c=x&&(/p\d+$/.test(id)&&x.pro?x.pro.recent[0]:x.recent[0]);if(c)notify(c.r>0?'win':'loss',`${c.r>0?'✅':'⛔'} ${p.s} (${TFN[p.tf]}): أُغلقت الصفقة`,`النتيجة ${fR(c.r)}`)}}
  store.set('seen',cur)}
-function paintLog(){$('log').innerHTML=events.length?events.map(e=>`<div><time>${tStr(e.t)}</time><span class="pill ${e.type==='win'||e.type==='tp1'?'b-up':e.type==='loss'?'b-dn':'b-gd'}">${{open:'صفقة',tp1:'هدف ١',win:'ربح',loss:'خسارة'}[e.type]}</span><span>${esc(e.txt)}</span></div>`).join(''):'<div class="empty">ستظهر هنا الأحداث تلقائيًا.</div>'}
+function paintLog(){$('log').innerHTML=events.length?events.map(e=>`<div><time>${tStr(e.t)}</time><span class="pill ${e.type==='win'||e.type==='tp1'?'b-up':e.type==='loss'?'b-dn':'b-gd'}">${{open:'صفقة',tp1:'هدف ١',win:'ربح',loss:'خسارة',alert:'تنبيه سعر'}[e.type]}</span><span>${esc(e.txt)}</span></div>`).join(''):'<div class="empty">ستظهر هنا الأحداث تلقائيًا.</div>'}
 
 /* ---------- trade text ---------- */
 function tradeText(t){const px=pxOf(t.s),r=liveR(t,px);
@@ -1037,6 +1085,60 @@ $('jForm').onsubmit=e=>{e.preventDefault();const i=+$('jIn').value,o=+$('jOut').
 $('jBody').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;jr.splice(+b.dataset.del,1);store.set('journal',jr);paintJ()};
 $('jCsv').onclick=()=>{const rows=[['التاريخ','العملة','الاتجاه','الدخول','الخروج','الكمية','الربح','ملاحظة']].concat(jr.map(x=>[tStr(x.t),x.s,x.d>0?'شراء':'بيع',x.i,x.o,x.q,x.pl.toFixed(2),x.n]));
  const csv='﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='دفتر_صفقاتي.csv';a.click()};
+/* ---------- أدوات بدون ذكاء اصطناعي: لوت، عائد/مخاطرة، إحصائيات، تنبيه سعر ---------- */
+const LSP={XAUUSD:{n:'الذهب XAU/USD',cs:100,pip:0.1,lv:'XAU'},XAGUSD:{n:'الفضة XAG/USD',cs:5000,pip:0.01},EURUSD:{n:'EUR/USD',cs:100000,pip:0.0001},GBPUSD:{n:'GBP/USD',cs:100000,pip:0.0001},USDCAD:{n:'USD/CAD',cs:100000,pip:0.0001,inv:1},USOIL:{n:'النفط WTI',cs:1000,pip:0.01},BTCUSD:{n:'بيتكوين BTC/USD',cs:1,pip:1,lv:'BTC'},ETHUSD:{n:'إيثريوم ETH/USD',cs:1,pip:0.1,lv:'ETH'}};
+const lsOpts=Object.keys(LSP).map(k=>`<option value="${k}">${LSP[k].n}</option>`).join('');
+$('lcA').innerHTML=lsOpts;$('rrA').innerHTML=lsOpts;
+const lsS=a=>LSP[a]||LSP.XAUUSD,lsCs=a=>{const o=store.get('lcCs',{});return +o[a]>0?+o[a]:lsS(a).cs};
+/* قيمة تحرّك السعر بمقدار ١ للّوت الواحد بالدولار */
+const lsVal=(a,px)=>{const c=lsCs(a);return lsS(a).inv?(px>0?c/px:0):c};
+const usd=v=>(v<0?'-':'')+'$'+fmt(Math.abs(v),2);
+const pipTxt=(a,d)=>{const p=lsS(a).pip;return fmt(d,d>=100?2:d>=1?2:5)+' • '+AR(Math.round(d/p*10)/10)+' نقطة'};
+function lotCalc(){const a=$('lcA').value,bal=+$('lcB').value||0,pct=+$('lcR').value||0,e=+$('lcE').value,st=+$('lcS').value;
+ store.set('lc',{a,bal,pct});const risk=bal*pct/100;$('lcAmt').textContent=risk?usd(risk):'—';
+ const N=$('lcN');N.className='sub';N.textContent='حجم العقد يختلف بين الوسطاء (خاصة النفط والكريبتو)، تأكد منه من مواصفات الرمز في MT5 وعدّله هنا.';
+ const d=Math.abs(e-st);if(!e||!st||!d){['lcLot','lcD','lcPv'].forEach(i=>$(i).textContent='—');return}
+ const v=lsVal(a,e),raw=risk/(d*v),lot=Math.floor(raw*100+1e-9)/100;
+ $('lcD').textContent=pipTxt(a,d);$('lcLot').textContent=lot>=0.01?lot.toFixed(2):'أقل من 0.01';
+ $('lcPv').textContent=lot>=0.01?usd(lsS(a).pip*v*lot):'—';
+ if(lot<0.01){N.className='sub dn';N.textContent=`الستوب بعيد على هذا الرصيد: أقل لوت (0.01) يخاطر بـ ${usd(0.01*d*v)} أي ${fmt(0.01*d*v/bal*100,1)}% من الرصيد.`}
+ else{const real=lot*d*v;N.textContent=`باللوت ${lot.toFixed(2)} تخسر ${usd(real)} إذا ضرب الستوب (${fmt(real/bal*100,2)}% من الرصيد). `+N.textContent}}
+$('lcA').onchange=()=>{$('lcCs').value=lsCs($('lcA').value);lotCalc()};
+$('lcCs').addEventListener('input',()=>{const o=store.get('lcCs',{}),v=+$('lcCs').value;if(v>0)o[$('lcA').value]=v;else delete o[$('lcA').value];store.set('lcCs',o);lotCalc();rrCalc()});
+['lcB','lcR','lcE','lcS'].forEach(i=>$(i).addEventListener('input',lotCalc));
+(()=>{const c=store.get('lc',null);if(c){if(LSP[c.a])$('lcA').value=c.a;$('lcB').value=c.bal;$('lcR').value=c.pct}$('lcCs').value=lsCs($('lcA').value)})();
+function rrCalc(){const a=$('rrA').value,dir=+$('rrDir').value,e=+$('rrE').value,st=+$('rrS').value,tg=+$('rrT').value,lot=+$('rrL').value||0,N=$('rrN');N.className='sub';N.textContent='';
+ if(!e||!st||!tg){['rrR','rrW','rrLs','rrBe'].forEach(i=>$(i).textContent='—');return}
+ const rk=(e-st)*dir,rw=(tg-e)*dir;
+ if(rk<=0||rw<=0){['rrR','rrW','rrLs','rrBe'].forEach(i=>$(i).textContent='—');N.className='sub dn';N.textContent=dir>0?'في الشراء: الستوب تحت سعر الدخول والهدف فوقه.':'في البيع: الستوب فوق سعر الدخول والهدف تحته.';return}
+ const r=rw/rk,v=lsVal(a,e);$('rrR').textContent='1 : '+fmt(r,2);$('rrR').className=r>=2?'up':r<1?'dn':'';
+ $('rrW').textContent=lot?'+'+usd(rw*v*lot):'—';$('rrLs').textContent=lot?'-'+usd(rk*v*lot):'—';$('rrBe').textContent=Math.round(100/(1+r))+'%';
+ N.textContent=`الستوب ${pipTxt(a,rk)}، والهدف ${pipTxt(a,rw)}.`+(r<1?' الهدف أقرب من الستوب، تحتاج نسبة نجاح عالية.':'')}
+['rrA','rrDir','rrE','rrS','rrT','rrL'].forEach(i=>$(i).addEventListener('input',rrCalc));
+$('rrFrom').onclick=()=>{$('rrA').value=$('lcA').value;if($('lcE').value)$('rrE').value=$('lcE').value;if($('lcS').value)$('rrS').value=$('lcS').value;
+ const e=+$('rrE').value,s=+$('rrS').value;if(e&&s)$('rrDir').value=s<e?'1':'-1';const l=parseFloat($('lcLot').textContent);if(l>=0.01)$('rrL').value=l.toFixed(2);rrCalc();$('rrT').focus()};
+function paintJS(){const n=jr.length,W=jr.filter(x=>x.pl>0),L=jr.filter(x=>x.pl<0),gw=W.reduce((a,x)=>a+x.pl,0),gl=-L.reduce((a,x)=>a+x.pl,0);
+ if(!n){$('jsG').innerHTML='<div style="grid-column:1/-1"><span>سجّل صفقاتك في دفتر صفقاتي وتطلع الإحصائيات هنا تلقائيًا.</span></div>';$('jsA').innerHTML='';$('jsT').textContent='من دفتر صفقاتي';return}
+ const by={};jr.forEach(x=>{const o=by[x.s]=by[x.s]||{n:0,w:0,p:0};o.n++;if(x.pl>0)o.w++;o.p+=x.pl});const ks=Object.keys(by).sort((a,b)=>by[b].p-by[a].p);
+ let st=0,mx=0;jr.slice().reverse().forEach(x=>{st=x.pl<0?st+1:0;mx=Math.max(mx,st)});
+ const pf=gl?gw/gl:(gw?Infinity:0),sg=v=>v?(v>0?'+':'')+fmt(v,2):'0',cl=v=>v>=0?'up':'dn';
+ const c=[[AR(Math.round(W.length/n*100))+'%','نسبة الصفقات الرابحة',''],[W.length?'+'+fmt(gw/W.length,2):'—','متوسط الربح','up'],[L.length?'-'+fmt(gl/L.length,2):'—','متوسط الخسارة','dn'],[pf===Infinity?'∞':pf?fmt(pf,2):'—','معامل الربح (الأرباح ÷ الخسائر)',pf>=1?'up':'dn'],[sg(jr.reduce((a,x)=>a+x.pl,0)/n),'متوسط نتيجة الصفقة',cl(jr.reduce((a,x)=>a+x.pl,0))],[esc(ks[0]),'أفضل أصل ('+sg(by[ks[0]].p)+')','up'],[ks.length>1?esc(ks[ks.length-1]):'—','أضعف أصل'+(ks.length>1?' ('+sg(by[ks[ks.length-1]].p)+')':''),'dn'],[AR(mx),'أطول سلسلة خسائر متتالية','']];
+ $('jsG').innerHTML=c.map(([b,s,k])=>`<div><b class="${k}">${b}</b><span>${s}</span></div>`).join('');$('jsT').textContent=AR(n)+' صفقة';
+ $('jsA').innerHTML=ks.map(k=>`<tr><td>${esc(k)}</td><td class="num">${AR(by[k].n)}</td><td class="num">${Math.round(by[k].w/by[k].n*100)}%</td><td class="num ${cl(by[k].p)}">${sg(by[k].p)}</td></tr>`).join('')}
+{const _pj=paintJ;paintJ=function(){_pj();try{paintJS()}catch(e){}}}
+let pal=store.get('palerts',[]);const PAN={XAU:'الذهب',BTC:'بيتكوين',ETH:'إيثريوم'};
+const paPx=s=>P[s]&&+P[s].px||0;
+function paintPA(){const s=$('paA').value,px=paPx(s);$('paNow').textContent=px?fmt(px,s==='BTC'?0:2):'—';
+ $('paL').innerHTML=pal.length?pal.map((x,i)=>`<div class="sw"><div>${PAN[x.s]} ${x.up?'يوصل فوق':'ينزل تحت'} <b style="direction:ltr;display:inline-block">${fmt(x.p,x.s==='BTC'?0:2)}</b><small>الحالي ${paPx(x.s)?fmt(paPx(x.s),x.s==='BTC'?0:2):'—'}</small></div><button class="btn gh" data-pa="${i}" style="padding:2px 10px;font-size:12px" aria-label="حذف التنبيه">✕</button></div>`).join(''):'<div class="mu" style="font-size:13px">ما فيه تنبيهات نشطة.</div>'}
+$('paA').onchange=paintPA;
+$('paAdd').onclick=async()=>{const s=$('paA').value,p=+$('paP').value,px=paPx(s);if(!p){toast('اكتب السعر أولًا');return}if(!px){toast('السعر الحالي ما وصل بعد، جرّب بعد ثواني');return}
+ pal.push({s,p,up:p>px,t:Date.now()});store.set('palerts',pal);$('paP').value='';paintPA();toast(`تمام، بنبّهك إذا ${PAN[s]} ${p>px?'وصل':'نزل إلى'} ${fmt(p,s==='BTC'?0:2)}`);
+ try{if('Notification'in window&&Notification.permission==='default'){const r=await Notification.requestPermission();if(r==='granted'){store.set('not',true);$('alNot').checked=true}}else if('Notification'in window&&Notification.permission==='granted'&&!store.get('not',false)){store.set('not',true);$('alNot').checked=true}}catch(e){}};
+$('paL').onclick=e=>{const b=e.target.closest('[data-pa]');if(!b)return;pal.splice(+b.dataset.pa,1);store.set('palerts',pal);paintPA()};
+function paCheck(){let hit=0;pal=pal.filter(x=>{const px=paPx(x.s);if(!px)return true;if(x.up?px>=x.p:px<=x.p){const sd=store.get('snd',false);store.set('snd',true);notify('alert','تنبيه سعر: '+PAN[x.s],`${x.up?'وصل':'نزل إلى'} ${fmt(x.p,x.s==='BTC'?0:2)} • السعر الحالي ${fmt(px,x.s==='BTC'?0:2)}`);store.set('snd',sd);hit=1;return false}return true});
+ if(hit)store.set('palerts',pal);if(TAB==='tools')paintPA()}
+setInterval(paCheck,3000);
+setTimeout(()=>{try{paintJS();paintPA();lotCalc();rrCalc()}catch(e){}},0);
 
 /* ---------- settings ---------- */
 $('alSnd').checked=store.get('snd',false);$('alNot').checked=store.get('not',false)&&'Notification'in window&&Notification.permission==='granted';
