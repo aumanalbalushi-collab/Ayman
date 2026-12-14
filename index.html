@@ -153,6 +153,7 @@ a.tile:hover,button.tile:hover{box-shadow:0 2px 4px rgba(20,42,91,.08),0 10px 24
 .tpop .x{position:absolute;top:8px;left:10px;border:0;background:none;font-size:20px;color:var(--mut)}
 .terms button.on{background:var(--gold);color:var(--navy2)}
 .ixl{position:absolute;inset:0;z-index:2;pointer-events:none}
+.pgw:not(.ok) .ixl{display:none}
 .ixl>*{pointer-events:auto}
 .hs{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:0;background:var(--gold);color:var(--navy2);font-weight:900;font-size:18px;display:grid;place-items:center;box-shadow:0 0 0 4px rgba(215,166,73,.35),0 6px 14px rgba(0,0,0,.35);animation:hp 2.2s infinite}
 .hs.seen{background:#fff;color:var(--gold);box-shadow:0 0 0 3px var(--gold),0 6px 14px rgba(0,0,0,.3);animation:none}
@@ -188,7 +189,7 @@ a.tile:hover,button.tile:hover{box-shadow:0 2px 4px rgba(20,42,91,.08),0 10px 24
 .ord ol{margin:8px 0;padding-inline-start:22px;line-height:2;font-weight:800;color:var(--ok)}
 .ixdone{text-align:center;padding:8px 0}.ixdone .big{font-size:42px}
 .rdwrap.ht .pchip{bottom:calc(128px + env(safe-area-inset-bottom))}
-.zhint{position:absolute;top:10px;inset-inline-start:50%;transform:translateX(50%);background:rgba(12,27,58,.85);color:#fff;font-size:12.5px;padding:6px 12px;border-radius:999px;z-index:5;pointer-events:none;transition:opacity .4s}
+.zhint{position:fixed;top:auto;bottom:calc(140px + env(safe-area-inset-bottom));inset-inline-start:50%;transform:translateX(50%);background:rgba(12,27,58,.85);color:#fff;font-size:12.5px;padding:6px 12px;border-radius:999px;z-index:5;pointer-events:none;transition:opacity .4s}
 .tdef h3{margin:0 0 8px;color:var(--navy2)}.tdef p{font-size:16px;line-height:1.9;margin:0 0 10px}.tdef small{color:var(--mut)}
 .rd .ld{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;pointer-events:none}
 .rdbot{background:var(--navy2);color:#fff;padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;justify-content:center;border-top:2px solid var(--gold)}
@@ -881,7 +882,7 @@ function vRead(id,n){
  lessonCheck(b,prevN,inf);
  var img=$("#pimg"),ld=$("#ld");
  var dir=prevN===null?0:(n>prevN?1:-1);
- img.onload=function(){ld.style.display="none";if(!oldSrc)img.classList.add("fadein")};
+ img.onload=function(){ld.style.display="none";var pw=$("#pgw");if(pw)pw.classList.add("ok");if(!oldSrc)img.classList.add("fadein")};
  if(oldSrc&&dir){var tw=document.createElement("div");tw.className="turn "+(dir>0?"n":"p");tw.innerHTML='<img alt="" src="'+oldSrc+'">';$("#pgw").appendChild(tw);ld.style.display="none";setTimeout(function(){tw.remove()},680)}
  setTimeout(function(){var pi=$("#rpi");if(pi)pi.style.width=Math.round(n/b.n*100)+"%"},30);
  renderIX();
