@@ -789,7 +789,7 @@ function renderPQ(){
  var it=PQ.list[PQ.i],q=it.q,tot=PQ.list.length;
  var opts=it.order.map(function(oi,k){var c="opt",d="";if(it.pick!==null){d=" disabled";if(oi===0)c+=" ok";else if(it.pick===oi)c+=" no"}return'<button class="'+c+'"'+d+' onclick="pickPQ('+oi+')"><span class="k">'+"أبجد"[k]+'</span><span>'+esc(q.o[oi])+'</span></button>'}).join("");
  var fig=q.f?'<img class="qfig" src="'+CDN+'fig/'+q.f+'.jpg" alt="شكل السؤال" onerror="this.style.display=\'none\'">':"";
- if(!q.f&&q.p&&/(الشكل|الجدول|الخريطة|النشاط \()/.test(q.q))fig='<button class="btn ghost sm figb" onclick="showFig()">'+svg("book")+'اعرض الشكل من الكتاب (ص '+esc(q.p)+')</button>';
+ if(!q.f&&q.p&&/(الشكل|الجدول|الخريطة|النشاط \()/.test(q.q))fig='<p class="figb" style="color:var(--mut,#667)">الشكل في صفحة '+esc(q.p)+' من الكتاب.</p>';
  var fb="";if(it.pick!==null){var ok=it.pick===0;fb='<div class="banner '+(ok?'info':'warn')+'" style="margin:4px 0 8px"><span>'+(ok?"✅":"❌")+'</span><div><b>'+(ok?"أحسنت! إجابة صحيحة":"الإجابة الصحيحة: "+esc(q.o[0]))+'</b>'+(ok?"":'<br>المرجع: صفحة '+AR(q.pn)+' من الكتاب.')+'</div></div>'}
  sheet('<div class="pq"><button class="btn ghost sm x" onclick="closeSheet()">إغلاق</button><h3>'+esc(PQ.title)+'</h3><div class="stp"><b>'+AR(PQ.i+1)+'/'+AR(tot)+'</b><div class="prog"><i style="width:'+((PQ.i+(it.pick!==null?1:0))/tot*100)+'%"></i></div></div><p style="font-size:17px;font-weight:700;line-height:1.7;margin:6px 0 12px">'+esc(q.q)+'</p>'+fig+opts+fb+(it.pick!==null?'<div class="row" style="justify-content:flex-end"><button class="btn gold" onclick="nextPQ()">'+(PQ.i===tot-1?"عرض النتيجة":"التالي")+'</button></div>':'')+'</div>');
 }
@@ -1119,7 +1119,7 @@ function vGame(g,kind){
  if(kind==="flash"){var d=shuffle(D.concepts[g]||[]);GM={d:d,i:0,f:false};return renderFlash(g,back)}
  if(kind==="match"){var d2=shuffle(D.concepts[g]||[]).slice(0,6);GM={g:g,pairs:d2,l:shuffle(d2.map(function(x,i){return i})),r:shuffle(d2.map(function(x,i){return i})),sl:null,done:0,miss:0};return renderMatch(back)}
  if(kind==="classify"){GM={g:g,a:shuffle(D.acts[g]||[]),ai:0,ii:0,sc:0,tot:0,items:null};return renderClass(back)}
- if(kind==="speed"){var l=shuffle(bank(g));GM={g:g,l:l,i:0,sc:0,left:60,order:null,over:false,started:false};return renderSpeed(back)}
+ if(kind==="speed"){var l=shuffle(bank(g).filter(function(q){return!q.f&&!/(الشكل|الجدول|الخريطة|الصورة|النشاط \()/.test(q.q)}));GM={g:g,l:l,i:0,sc:0,left:60,order:null,over:false,started:false};return renderSpeed(back)}
  vPlay(g);
 }
 function renderFlash(g,back){
