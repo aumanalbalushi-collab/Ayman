@@ -100,7 +100,18 @@ a.tile:hover,button.tile:hover{box-shadow:0 2px 4px rgba(20,42,91,.08),0 10px 24
 .rdtop .ti small{display:block;font-weight:400;opacity:.75;font-size:12px}
 .rd{flex:1;overflow:auto;background:#2a3042;display:block;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;position:relative}
 .rd img{display:block;width:min(100%,900px);height:auto;background:#fff;margin:0 auto}
-.rd.z img{width:230%;max-width:none;margin:0}
+.rd.z img{width:250%;max-width:none;margin:0}
+.rd img.fl-n{animation:flN .5s cubic-bezier(.3,.7,.3,1)}
+.rd img.fl-p{animation:flP .5s cubic-bezier(.3,.7,.3,1)}
+@keyframes flN{0%{transform:perspective(1600px) rotateY(-70deg);transform-origin:right center;opacity:.2;box-shadow:-30px 0 40px rgba(0,0,0,.5)}100%{transform:perspective(1600px) rotateY(0);transform-origin:right center;opacity:1}}
+@keyframes flP{0%{transform:perspective(1600px) rotateY(70deg);transform-origin:left center;opacity:.2;box-shadow:30px 0 40px rgba(0,0,0,.5)}100%{transform:perspective(1600px) rotateY(0);transform-origin:left center;opacity:1}}
+.rd.z img{animation:none}
+.terms{background:#0F1E40;border-top:1px solid rgba(215,166,73,.5);display:flex;gap:8px;align-items:center;padding:8px 10px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.terms::-webkit-scrollbar{display:none}
+.terms .tl{color:#D7A649;font-size:12.5px;font-weight:800;flex:none}
+.terms button{flex:none;border:1px solid rgba(215,166,73,.7);background:rgba(215,166,73,.12);color:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;font-weight:700}
+.zhint{position:absolute;top:10px;inset-inline-start:50%;transform:translateX(50%);background:rgba(12,27,58,.85);color:#fff;font-size:12.5px;padding:6px 12px;border-radius:999px;z-index:5;pointer-events:none;transition:opacity .4s}
+.tdef h3{margin:0 0 8px;color:var(--navy2)}.tdef p{font-size:16px;line-height:1.9;margin:0 0 10px}.tdef small{color:var(--mut)}
 .rd .ld{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;pointer-events:none}
 .rdbot{background:var(--navy2);color:#fff;padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;justify-content:center;border-top:2px solid var(--gold)}
 .rdbot input{width:64px;text-align:center;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;padding:7px 4px;font-size:16px}
@@ -328,6 +339,12 @@ a.tile:active,button.tile:active{transform:translateY(2px);box-shadow:0 1px 0 va
 .goal .gl{color:var(--gold)}
 .gring{width:86px;height:86px;border-radius:50%;flex:none;background:conic-gradient(var(--gold) calc(var(--p)*1%),rgba(255,255,255,.16) 0);display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
 .gring span{width:68px;height:68px;border-radius:50%;background:#132C66;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:19px;line-height:1.1}.gring small{font-size:10px;font-weight:600}
+.ibk{display:flex;align-items:center;gap:14px;margin-top:14px;padding:16px;border-radius:24px;color:#fff;text-decoration:none;background:linear-gradient(135deg,#1E3F8A,#0C1B3A);box-shadow:0 4px 0 #081430}
+.ibk .ii{width:54px;height:54px;border-radius:16px;background:#D7A649;display:grid;place-items:center;flex:none}
+.ibk .ii svg{width:30px;height:30px;stroke:#0C1B3A}
+.ibk div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.ibk b{font-size:19px}.ibk small{color:#C9D4EE;font-size:13px;line-height:1.5}
+.ibk .ia svg{width:22px;height:22px;stroke:#D7A649;transform:scaleX(-1)}
 .cont2{display:flex;gap:14px;background:#fff;border:1.5px solid var(--line);box-shadow:0 3px 0 var(--line);border-radius:24px;padding:14px;margin-top:14px}
 .cont2 .cv2{width:82px;height:112px;border-radius:12px;background:#E8ECF5 center/cover no-repeat;flex:none;box-shadow:0 6px 14px rgba(20,42,91,.2)}
 .cont2 .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
@@ -517,7 +534,7 @@ function frame(inner,opts){
  var g=S.g,t=tabOf();
  var bn=(INAPP&&!opts.noBanner)?'<div class="banner warn"><span>⚠️</span><div>أنت داخل متصفح تطبيق آخر (مثل انستقرام). للتحميل والتثبيت بدون مشاكل افتح الرابط في Chrome أو Safari.</div><button class="btn sm gold" onclick="copyLink()">نسخ الرابط</button></div>':"";
  var gl=function(r){return g?"#/"+r+"/"+g:"#/pick"};
- var tabs=[["home","#/home","home","الرئيسية"],["books",gl("books"),"book","كتبي"],["exam",gl("exam"),"quiz","التدريب"],["lib",gl("lib"),"dl","المكتبة"],["me","#/me","user","حسابي"]];
+ var tabs=[["home","#/home","home","الرئيسية"],["books",gl("books"),"book","الكتاب"],["exam",gl("exam"),"quiz","التدريب"],["lib",gl("lib"),"dl","المكتبة"],["me","#/me","user","حسابي"]];
  var dx=(S.day&&S.day.d===today())?S.day.xp:0;
  app.innerHTML='<div class="top"><div class="ab"><a class="brand" href="#/home" aria-label="منهج"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+IC.logo+'</svg></span><span class="wm">منهج<i>.</i></span></a><div class="sp"></div>'+
  (g?'<span class="chipx fire" title="أيام متتالية">'+svg("fire")+AR(S.streak.n||0)+'</span><span class="chipx xp" title="نقاطك">'+svg("xp")+AR(S.xp||0)+'</span><button class="chipx gr" onclick="gradeSheet()" aria-label="تغيير الصف">'+AR(g)+'</button>':(!STANDALONE?'<button class="btn sm gold" onclick="doInstall()">تثبيت</button>':''))+
@@ -582,8 +599,9 @@ function vHome(){
  var pb=bks.filter(function(b){return b.id===S.pb})[0];
  var chips=bks.length>1?'<div class="bchips">'+bks.map(function(b){return'<button class="'+(b.id===S.pb?"on":"")+'" onclick="S.pb=\''+b.id+'\';save();vHome()">'+esc(b.sem?semName(b):b.title.split("—")[0].trim())+'</button>'}).join("")+'</div>':'';
  frame('<div class="goal"><div class="gt"><small>'+greet()+' · الصف '+GN[g]+'</small><h3>هدف اليوم: <span class="gl">'+AR(goal)+' نقطة</span></h3><small>كل صفحة جديدة ٢ نقطة، وكل إجابة صحيحة ١٠ نقاط</small></div><div class="gring" style="--p:'+gp+'"><span>'+AR(dx)+'<small>من '+AR(goal)+'</small></span></div></div>'+
+ '<a class="ibk" href="#/books/'+g+'"><span class="ii">'+svg("book")+'</span><div><b>الكتاب التفاعلي</b><small>اقرأ كتابك المدرسي، وبعد كل صفحة أسئلة تختبر فهمك</small></div><span class="ia">'+svg("play")+'</span></a>'+
  cont+prac+
- '<div class="sech"><div class="sec">مسار التعلّم</div><a href="#/books/'+g+'">كتبي</a></div>'+chips+(pb?lessonPath(pb):'')+
+ '<div class="sech"><div class="sec">مسار التعلّم</div><a href="#/books/'+g+'">الكتاب التفاعلي</a></div>'+chips+(pb?lessonPath(pb):'')+
  '<div class="sech"><div class="sec">استكشف</div></div><div class="explore">'+
  '<a class="ex" href="#/notes/'+g+'">'+ico("note")+'ملخصات الدروس</a><a class="ex" href="#/play/'+g+'">'+ico("game")+'ألعاب وتحديات</a><a class="ex" href="#/lib/'+g+'">'+ico("dl")+'المكتبة</a><a class="ex" href="#/spec/'+band(g)+'">'+ico("spec")+'مواصفات الامتحان</a></div>'+
  (!STANDALONE?'<div class="card row" style="margin-top:16px">'+ico("inst")+'<div style="flex:1;min-width:160px"><b style="color:var(--navy2)">ثبّت «منهج» على جوالك</b><div style="font-size:13.5px;color:var(--mut)">يفتح كأي تطبيق ويحفظ كتبك بدون إنترنت.</div></div><button class="btn gold sm" onclick="doInstall()">تثبيت</button></div>':''));
@@ -600,7 +618,7 @@ function vBooks(g){
   var first=r&&r.last?r.last:pdfOf(b,b.units[0].l[0].p||1);
   return'<div class="bk"><div class="row" style="justify-content:flex-start;flex-wrap:nowrap;align-items:flex-start"><span class="bth" style="background-image:url(\''+PAGE(b.id,1)+'\')"></span><div style="flex:1;min-width:0"><h3>'+esc(b.title)+'</h3><div class="row"><span class="pill">'+(b.sem?semName(b):"كتاب واحد للعام")+'</span> '+off+'</div></div></div><ul class="units">'+units+'</ul><div class="prog" style="margin:10px 0 4px"><i style="width:'+pct+'%"></i></div><small style="color:var(--mut)">قرأت '+AR(seen)+' من '+AR(b.n)+' صفحة</small>'+(function(){var ix=pageIdx(b);if(!ix.all.length)return"";var m=mastered(b.g,ix.all);return'<div class="prog" style="margin:8px 0 4px"><i style="width:'+Math.round(m/ix.all.length*100)+'%;background:var(--ok)"></i></div><small style="color:var(--mut)">أتقنت '+AR(m)+' من '+AR(ix.all.length)+' سؤالاً مرتبطاً بصفحات هذا الكتاب</small>'})()+
   '<div class="row" style="margin-top:12px"><a class="btn" href="#/read/'+b.id+'/'+first+'">'+svg("book")+' '+(r&&r.last?"أكمل القراءة":"ابدأ القراءة")+'</a><button class="btn ghost" onclick="saveOffline(\''+b.id+'\')">'+svg("offline")+' احفظ للقراءة بدون نت</button><a class="btn ghost" href="'+srcURL(b)+'" target="_blank" rel="noopener">'+svg("dl")+' الكتاب الأصلي PDF</a></div></div>'}).join("");
- frame(crumb([["الصف "+GN[g],"#/g/"+g],["كتابي"]])+'<h2 class="pt">كتب الصف '+GN[g]+'</h2><p class="sub">اضغط «ابدأ القراءة» وتنقّل بين الدروس من زر الفهرس.</p>'+html+
+ frame(crumb([["الصف "+GN[g],"#/g/"+g],["الكتاب التفاعلي"]])+'<h2 class="pt">الكتاب التفاعلي · الصف '+GN[g]+'</h2><p class="sub">اضغط «ابدأ القراءة»، وبعد كل صفحة يظهر لك زر «اختبر فهمك» بأسئلة من نفس الصفحة.</p>'+html+
  '<div class="banner info"><span>ℹ️</span><div>الكتب المعروضة هي نسخ وزارة التعليم للعام الدراسي ٢٠٢٦/٢٠٢٧. وإن صدرت تصويبات للكتاب فتظهر لك أعلى الصفحة المعنية.</div></div>');
 }
 async function saveOffline(id){
@@ -683,6 +701,18 @@ function pageInfo(b,n){
  b.units.forEach(function(u){u.l.forEach(function(l){if(l.p&&pr>=l.p){info.u=u;info.l=l}})});
  return info;
 }
+function lessonTerms(b,pr){
+ var g=b.g,ns=D.notes[g]||[],un=b.units.map(function(u){return u.n}),out=[],seen={};
+ ns.forEach(function(x){
+  if(un.indexOf(x.u)<0||!x.p||(x.b?x.b!==b.id:(b.sem&&b.sem!==1)))return;
+  var ab=String(x.p).split(/[–-]/).map(p2n);var a=ab[0],z=ab[1]||ab[0];if(!(pr>=a&&pr<=z))return;
+  (x.pts||[]).forEach(function(t){var m=/^([^:：]{2,40})[:：]\s*(.+)$/.exec(t);if(!m)return;var k=m[1].trim();if(k.split(/\s+/).length>4||seen[k]||/^(من |مراحل|مكو|يشمل|عرفوا|نسب |أكثر|نوفمبر)/.test(k))return;seen[k]=1;out.push([k,m[2].trim(),x.t])});
+ });
+ (D.concepts[g]||[]).forEach(function(c){if(seen[c[0]])return;var hit=out.some(function(o){return o[1].indexOf(c[0])>-1});if(hit){seen[c[0]]=1;out.push([c[0],c[1],""])}});
+ return out;
+}
+function showTerm(i){var t=RD.terms&&RD.terms[i];if(!t)return;sheet('<div class="tdef"><button class="btn ghost sm x" onclick="closeSheet()">إغلاق</button><h3>'+esc(t[0])+'</h3><p>'+esc(t[1])+'</p>'+(t[2]?'<small>من درس «'+esc(t[2])+'» في كتابك</small>':'')+'</div>')}
+function zoomTo(w,cx,cy){var rd=$("#rd"),img=$("#pimg");if(!rd||!img)return;var ow=img.offsetWidth||1;w=Math.max(100,Math.min(400,w));var z=w>105;RD.z=z;rd.classList.toggle("z",z);img.style.width=z?w+"%":"";if(z&&cx!=null){var k=img.offsetWidth/ow,r=rd.getBoundingClientRect();var px=cx-r.left+rd.scrollLeft,py=cy-r.top+rd.scrollTop;rd.scrollLeft=px*k-(cx-r.left);rd.scrollTop=py*k-(cy-r.top)}RD.zw=z?w:100}
 function vRead(id,n){
  var b=BOOKS[id];if(!b){return vHome()}
  n=parseInt(n,10);if(!(n>=1&&n<=b.n))n=Math.min(Math.max(1,(S.read[id]&&S.read[id].last)||pdfOf(b,(b.units[0].l[0]&&b.units[0].l[0].p)||1)),b.n);
@@ -695,27 +725,32 @@ function vRead(id,n){
  save();
  var bm=(S.bm[id]||[]).indexOf(n)>-1;
  var hasNote=!!S.notes[id+":"+n];
+ RD.terms=lessonTerms(b,inf.printed);
  document.body.style.overflow="hidden";
  app.innerHTML='<div class="rdwrap" id="rdw"><div class="rdtop"><a class="hb" href="#/books/'+b.g+'" aria-label="رجوع" onclick="document.body.style.overflow=\'\'">'+svg("back")+'</a><div class="ti">'+(b.sem?"الصف "+GN[b.g]+" · "+semName(b):esc(b.title.split("—")[0].trim())+" · ص"+GN[b.g])+'<small>'+(inf.l?esc(inf.l.t):"")+'</small></div><button class="hb" aria-label="الفهرس" onclick="openIndex()">'+svg("menu")+'</button><button class="hb" aria-label="تكبير" onclick="toggleZoom()">'+svg("zoom")+'</button></div>'+
  '<div class="rd" id="rd">'+(inf.d?'<div class="ban d">⚠️ هذا الدرس محذوف من المقرر ولا يُختبر فيه الطالب.</div>':"")+(inf.c?'<div class="ban c">✏️ '+esc(inf.c)+'</div>':"")+
- '<div class="ld" id="ld">جارٍ تحميل الصفحة…</div><img id="pimg" alt="صفحة '+AR(inf.printed)+' من '+esc(b.title)+'" decoding="async"></div>'+
- (pqs.length?'<button class="pchip'+(pdone?' done':'')+'" id="pchip" onclick="pageQuiz()"><span>'+(pdone?'✅':'✨')+'</span><span>'+(pdone?'أتقنت هذه الصفحة':'اختبر فهمك لهذه الصفحة')+'<small>'+AR(pqs.length)+' '+(pqs.length>2?'أسئلة':pqs.length===2?'سؤالان':'سؤال')+' من الكتاب، بتصحيح فوري</small></span><span class="x" onclick="event.stopPropagation();this.parentNode.classList.remove(\'show\')">×</span></button>':'')+'<div class="rdbot"><button class="hb" aria-label="الصفحة السابقة" onclick="go(-1)">'+svg("back")+'</button><input id="pin" type="number" inputmode="numeric" min="1" max="'+b.n+'" value="'+n+'" aria-label="رقم الصفحة"><span style="font-size:13px;opacity:.85;min-width:84px;text-align:center">'+(inf.printed>0?"ص "+AR(inf.printed)+" ·":"")+" "+AR(n)+"/"+AR(b.n)+'</span><button class="hb" aria-label="الصفحة التالية" onclick="go(1)">'+svg("next")+'</button><button class="hb'+(bm?" on":"")+'" aria-label="إشارة مرجعية" onclick="toggleBm()">'+svg("star")+'</button><button class="hb'+(hasNote?" on":"")+'" aria-label="ملاحظة" onclick="openNote()">'+svg("note")+'</button></div></div>';
+ '<div class="zhint" id="zhint">قرّب بإصبعين أو اضغط مرتين للتكبير</div><div class="ld" id="ld">جارٍ تحميل الصفحة…</div><img id="pimg" alt="صفحة '+AR(inf.printed)+' من '+esc(b.title)+'" decoding="async"></div>'+
+ (pqs.length?'<button class="pchip'+(pdone?' done':'')+'" id="pchip" onclick="pageQuiz()"><span>'+(pdone?'✅':'✨')+'</span><span>'+(pdone?'أتقنت هذه الصفحة':'اختبر فهمك لهذه الصفحة')+'<small>'+AR(pqs.length)+' '+(pqs.length>2?'أسئلة':pqs.length===2?'سؤالان':'سؤال')+' من الكتاب، بتصحيح فوري</small></span><span class="x" onclick="event.stopPropagation();this.parentNode.classList.remove(\'show\')">×</span></button>':'')+(RD.terms.length?'<div class="terms"><span class="tl">مصطلحات الدرس:</span>'+RD.terms.map(function(t,i){return'<button onclick="showTerm('+i+')">'+esc(t[0])+'</button>'}).join('')+'</div>':'')+'<div class="rdbot"><button class="hb" aria-label="الصفحة السابقة" onclick="go(-1)">'+svg("back")+'</button><input id="pin" type="number" inputmode="numeric" min="1" max="'+b.n+'" value="'+n+'" aria-label="رقم الصفحة"><span style="font-size:13px;opacity:.85;min-width:84px;text-align:center">'+(inf.printed>0?"ص "+AR(inf.printed)+" ·":"")+" "+AR(n)+"/"+AR(b.n)+'</span><button class="hb" aria-label="الصفحة التالية" onclick="go(1)">'+svg("next")+'</button><button class="hb'+(bm?" on":"")+'" aria-label="إشارة مرجعية" onclick="toggleBm()">'+svg("star")+'</button><button class="hb'+(hasNote?" on":"")+'" aria-label="ملاحظة" onclick="openNote()">'+svg("note")+'</button></div></div>';
  if(pqs.length)RD.tm=setTimeout(showChip,2200);
  lessonCheck(b,prevN,inf);
  var img=$("#pimg"),ld=$("#ld");
- img.onload=function(){ld.style.display="none"};
+ var dir=prevN===null?0:(n>prevN?1:-1);
+ img.onload=function(){ld.style.display="none";if(dir&&!RD.z){img.classList.add(dir>0?"fl-n":"fl-p")}};
+ setTimeout(function(){var zh=$("#zhint");if(zh)zh.style.opacity=0},2600);
  img.onerror=function(){ld.innerHTML='تعذّر تحميل الصفحة. تأكد من الاتصال.<br><button class="btn gold sm" style="margin-top:8px;pointer-events:auto" onclick="retryImg()">إعادة المحاولة</button>'};
  img.src=PAGE(id,n);
  [n+1,n-1,n+2].forEach(function(m){if(m>=1&&m<=b.n){var p=new Image();p.src=PAGE(id,m)}});
  var pin=$("#pin");pin.addEventListener("change",function(){var v=parseInt(pin.value,10);if(v>=1&&v<=b.n)location.hash="#/read/"+id+"/"+v;else{pin.value=n;toast("أدخل رقماً بين ١ و"+AR(b.n))}});
  var sx=0,sy=0;var rd=$("#rd");
- rd.addEventListener("touchstart",function(e){if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY}},{passive:true});
- rd.addEventListener("touchend",function(e){if(RD.z||!e.changedTouches.length)return;var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.8){go(dx<0?1:-1)}},{passive:true});
- var lastTap=0;rd.addEventListener("click",function(e){if(e.target.id!=="pimg")return;var t=Date.now();if(t-lastTap<320)toggleZoom();lastTap=t});
+ var pd=0,pw=100,pinch=false;function td(e){var a=e.touches[0],b2=e.touches[1];return Math.hypot(a.clientX-b2.clientX,a.clientY-b2.clientY)}
+ rd.addEventListener("touchstart",function(e){if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY}else if(e.touches.length===2){pinch=true;pd=td(e);pw=RD.zw||100}},{passive:true});
+ rd.addEventListener("touchmove",function(e){if(e.touches.length===2&&pd){e.preventDefault();var cx=(e.touches[0].clientX+e.touches[1].clientX)/2,cy=(e.touches[0].clientY+e.touches[1].clientY)/2;zoomTo(pw*td(e)/pd,cx,cy)}},{passive:false});
+ rd.addEventListener("touchend",function(e){if(e.touches.length<2)pd=0;if(pinch){if(!e.touches.length)pinch=false;return}if(RD.z||!e.changedTouches.length)return;var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.8){go(dx<0?1:-1)}},{passive:true});
+ var lastTap=0;rd.addEventListener("click",function(e){if(e.target.id!=="pimg")return;var t=Date.now();if(t-lastTap<320){if(RD.z)zoomTo(100);else zoomTo(250,e.clientX,e.clientY)}lastTap=t});
 }
 function retryImg(){var i=$("#pimg");if(i){$("#ld").textContent="جارٍ تحميل الصفحة…";i.src=PAGE(RD.b.id,RD.n)+"?r="+Date.now()}}
 function go(d){var m=RD.n+d;if(m<1||m>RD.b.n){toast(m<1?"هذه أول صفحة":"هذه آخر صفحة");return}location.hash="#/read/"+RD.b.id+"/"+m}
-function toggleZoom(){RD.z=!RD.z;$("#rd").classList.toggle("z",RD.z)}
+function toggleZoom(){if(RD.z)zoomTo(100);else{var r=$("#rd").getBoundingClientRect();zoomTo(250,r.left+r.width/2,r.top+r.height/3)}}
 function toggleBm(){var id=RD.b.id,a=S.bm[id]=S.bm[id]||[],i=a.indexOf(RD.n);if(i>-1){a.splice(i,1);toast("أُزيلت الإشارة المرجعية")}else{a.push(RD.n);toast("أُضيفت إشارة مرجعية")}save();vRead(id,RD.n)}
 function openNote(){var k=RD.b.id+":"+RD.n;sheet('<button class="btn ghost sm x" onclick="closeSheet()">إغلاق</button><h3>ملاحظتي على الصفحة '+AR(RD.n-RD.b.off)+'</h3><textarea class="nt" id="nt" placeholder="اكتب ملاحظتك هنا…">'+esc(S.notes[k]||"")+'</textarea><div class="row" style="margin-top:10px"><button class="btn" onclick="saveNote()">حفظ الملاحظة</button></div>')}
 function saveNote(){var k=RD.b.id+":"+RD.n,v=$("#nt").value.trim();if(v)S.notes[k]=v;else delete S.notes[k];save();closeSheet();toast("تم الحفظ");vRead(RD.b.id,RD.n)}
@@ -740,7 +775,7 @@ var KINDS=[["test","الامتحانات والاختبارات"],["rev","الم
 function vLib(g){
  var docs=D.docs.filter(function(d){return d.g===g});
  var h=crumb([["الصف "+GN[g],"#/g/"+g],["المكتبة"]])+'<h2 class="pt">مكتبة الصف '+GN[g]+'</h2><p class="sub">كل الملفات بصيغة PDF. اضغط «تحميل» لتنزل مباشرة على جهازك، أو «فتح» لتعرضها.</p>';
- if(!docs.length){h+='<div class="card empty">لا توجد ملفات في المكتبة لهذا الصف حالياً. ستجد كتابه المدرسي في «كتابي التفاعلي».</div>'}
+ if(!docs.length){h+='<div class="card empty">لا توجد ملفات في المكتبة لهذا الصف حالياً. ستجد كتابه المدرسي في «الكتاب التفاعلي».</div>'}
  KINDS.forEach(function(k){var a=docs.filter(function(d){return d.k===k[0]});if(!a.length)return;
   h+='<div class="sec">'+k[1]+'</div><div class="list">'+a.map(function(d){var nm=d.t+" - الصف "+GN[g];
    return'<div class="doc">'+ico("file","sm")+'<div class="tt"><b>'+esc(d.t)+'</b><small>'+AR(d.pp)+' صفحات'+(d.mb?' · '+AR(d.mb)+' ميغا':'')+'</small></div><a class="btn ghost sm" href="'+fileURL(d.id)+'" target="_blank" rel="noopener">فتح</a><button class="btn sm" data-id="'+esc(d.id)+'" data-n="'+esc(nm)+'" onclick="dlBtn(this)">'+svg("dl")+' تحميل</button></div>'}).join("")+'</div>'});
@@ -755,7 +790,7 @@ function vLib(g){
 /* ================= ملخصات الدروس ================= */
 function vNotes(g){
  var n=D.notes[g];var h=crumb([["الصف "+GN[g],"#/g/"+g],["ملخصات الدروس"]])+'<h2 class="pt">ملخصات الدروس</h2><p class="sub">نقاط مختصرة من الكتاب المدرسي. راجعها قبل أن تمتحن نفسك.</p>';
- if(!n||!n.length){h+='<div class="card empty">ستُضاف ملخصات هذا الصف قريباً. يمكنك قراءة دروس الكتاب من «كتابي التفاعلي».</div>'}
+ if(!n||!n.length){h+='<div class="card empty">ستُضاف ملخصات هذا الصف قريباً. يمكنك قراءة دروس الكتاب من «الكتاب التفاعلي».</div>'}
  else{var us=D.units[g]||[];var last=0;n.forEach(function(x){if(x.u!==last){h+='<div class="sec">'+esc(us[x.u-1]||("الوحدة "+AR(x.u)))+'</div>';last=x.u}
   h+='<details class="acc"><summary>'+esc(x.t)+' <span class="pill" style="margin-inline-start:auto">ص '+esc(x.p)+'</span></summary><ul>'+x.pts.map(function(p){return'<li>'+esc(p)+'</li>'}).join("")+'</ul></details>'})}
  frame(h);
