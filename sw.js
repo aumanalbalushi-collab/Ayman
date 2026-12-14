@@ -11,7 +11,7 @@ self.addEventListener("fetch",e=>{
   e.respondWith(fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(V).then(c=>c.put(r,cp))}return res}).catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||caches.match("index.html"))));
   return;
  }
- if(u.hostname==="cdn.jsdelivr.net"){
+ if(u.hostname==="cdn.jsdelivr.net"||u.hostname==="raw.githubusercontent.com"){
   if(r.destination==="document")return;
   // صور الكتب والأشكال: الكاش أولاً
   e.respondWith((async()=>{
@@ -19,7 +19,7 @@ self.addEventListener("fetch",e=>{
    if(hit)return hit;
    try{
     const res=await fetch(u.href,{mode:"cors"});
-    if(res.ok&&/\.(webp|jpg|png)$/.test(u.pathname)){const cp=res.clone();caches.open(RT).then(c=>c.put(u.href,cp).then(()=>trim(RT,260)))}
+    if(res.ok&&/\.(webp|jpg|png|ttf)$/.test(u.pathname)){const cp=res.clone();caches.open(RT).then(c=>c.put(u.href,cp).then(()=>trim(RT,260)))}
     return res;
    }catch(err){return Response.error()}
   })());
