@@ -501,6 +501,10 @@ body{background-color:#EDF0F7;background-image:var(--patn);background-attachment
 .gpick a b{background:linear-gradient(180deg,#24479A,#0C1B3A);-webkit-background-clip:text;background-clip:text;color:transparent}
 .card{background-image:linear-gradient(180deg,rgba(255,255,255,1),rgba(250,251,255,1))}
 .tabbar{box-shadow:0 -1px 0 rgba(215,166,73,.3),0 -8px 24px rgba(12,27,58,.06)}
+
+.ixl .rv{border:0;border-radius:10px;margin:0;padding:0 6px;background:repeating-linear-gradient(135deg,#1E3F8A 0 10px,#24489a 10px 20px);color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.ixl .rv.open{background:#FFF6E3;color:var(--navy2);border:2px solid var(--gold)}
+.ixl .rv.open.clear{background:transparent;border:2px dashed var(--gold);color:transparent;box-shadow:none}
 </style>
 </head>
 <body>
@@ -820,7 +824,7 @@ function renderIX(){var it=ixItems(),w=$("#pgw");RD.ixi=-1;if(!w||!it.length)ret
  it.forEach(function(o,i){var k=ixKey(i),done=st[k];
   if(o.t==="i"){hs++;h+='<button class="hs'+(done?" seen":"")+'" style="left:'+o.x+'%;top:'+o.y+'%" aria-label="'+esc(o.ti)+'" onclick="event.stopPropagation();ixOpen('+i+')">i</button>'}
   else if(o.t==="q"){hs++;h+='<button class="hs qz'+(done?" ok":"")+'" style="left:'+o.x+'%;top:'+o.y+'%" aria-label="سؤال" onclick="event.stopPropagation();ixOpen('+i+')">؟</button>'}
-  else if(o.t==="r"){hs++;h+='<button class="rv'+(done?" open"+(o.tx?"":" clear"):"")+'" style="left:'+o.x+'%;top:'+o.y+'%;width:'+o.w+'%;height:'+o.h+'%" onclick="event.stopPropagation();ixReveal(this,'+i+')">'+(done?esc(o.tx||""):'👁 فكّر ثم اكشف')+'</button>'}
+  else if(o.t==="r"){hs++;h+='<button class="rv'+(done?" open clear":"")+'" style="left:'+o.x+'%;top:'+o.y+'%;width:'+o.w+'%;height:'+o.h+'%" onclick="event.stopPropagation();ixReveal(this,'+i+')">'+(done?"":'👁 فكّر ثم اكشف')+'</button>'}
   else if(o.t==="l"){acts++;var got=(done&&done.g)||{};o.s.forEach(function(sl,j){var ok=got[j];h+='<button class="sl'+(ok?" ok":"")+'" id="sl'+i+'_'+j+'" style="left:'+sl.x+'%;top:'+sl.y+'%" onclick="event.stopPropagation();ixSlot('+i+','+j+')">'+(ok?esc(sl.a):AR(j+1))+'</button>'})}
   else acts++;
  });
@@ -845,7 +849,7 @@ function ixOpen(i,tour){var o=ixItems()[i];if(!o)return;RD.ixi=i;ixPoint(o.t==="
 }
 function refreshHS(){var it=ixItems(),st=ixSt(),b=document.querySelectorAll("#ixl .hs"),k=0;it.forEach(function(o,i){if(o.t==="i"||o.t==="q"){var el=b[k++];if(el&&st[ixKey(i)])el.classList.add(o.t==="q"?"ok":"seen")}})}
 function ixAns(i,k,el){var o=ixItems()[i],bs=el.parentNode.children;for(var m=0;m<bs.length;m++)bs[m].disabled=true;if(k===o.a){el.classList.add("ok");if(!ixSt()[ixKey(i)]){dayT("q",10)}ixMark(i);refreshHS();toast("إجابة صحيحة! +١٠ نقاط")}else{el.classList.add("no");bs[o.a].classList.add("ok")}}
-function ixReveal(el,i){var o=ixItems()[i];if(el.classList.contains("open"))return;el.classList.add("open");if(!o.tx)el.classList.add("clear");el.textContent=o.tx||"";if(!ixSt()[ixKey(i)])dayT("q",2);ixMark(i)}
+function ixReveal(el,i){var o=ixItems()[i];if(el.classList.contains("open"))return;el.classList.add("open","clear");el.textContent="";if(o.tx)ixCard('<h4>✓ تحقّق من إجابتك</h4><p>'+esc(o.tx)+'</p>');if(!ixSt()[ixKey(i)])dayT("q",2);ixMark(i)}
 function ixSlot(i,j){var o=ixItems()[i],d=ixSt()[ixKey(i)],g=(d&&d.g)||{};if(g[j])return;ixPoint(o.s[j]);
  ixCard('<h4>'+esc(o.ti)+'</h4><p>ما الاسم المناسب للرقم '+AR(j+1)+'؟</p><div class="ixo">'+shuffle(o.op.map(function(t,k){return k})).map(function(k){return'<button onclick="ixPick('+i+','+j+','+k+',this)">'+esc(o.op[k])+'</button>'}).join("")+'</div>')}
 function ixPick(i,j,k,el){var o=ixItems()[i],sl=$("#sl"+i+"_"+j);if(o.op[k]===o.s[j].a){var st=ixSt(),key=ixKey(i),d=st[key]||{g:{}};d.g=d.g||{};d.g[j]=1;st[key]=d;save();dayT("q",5);if(sl){sl.classList.add("ok");sl.textContent=o.s[j].a}
@@ -893,7 +897,7 @@ function vRead(id,n){
  RD.terms=lessonTerms(b,inf.printed);
  document.body.style.overflow="hidden";
  var oldImg=$("#pimg"),oldSrc=(prevN!==null&&oldImg&&oldImg.complete&&!RD0z)?oldImg.src:null;
- app.innerHTML='<div class="rdwrap m-'+S.rm+(RD.terms.length?' ht':'')+'" id="rdw"><div class="rdtop"><a class="hb" href="#/books/'+b.g+'" aria-label="رجوع" onclick="document.body.style.overflow=\'\'">'+svg("back")+'</a><div class="ti">'+(b.sem?"الصف "+GN[b.g]+" · "+semName(b):esc(b.title.split("—")[0].trim())+" · ص"+GN[b.g])+'<small>'+(inf.l?esc(inf.l.t):"")+'</small></div><button class="hb" aria-label="إعدادات القراءة" onclick="openRSet()">'+svg("aa")+'</button><button class="hb" aria-label="صفحات الدرس" onclick="openThumbs()">'+svg("pages")+'</button><button class="hb" aria-label="الفهرس" onclick="openIndex()">'+svg("menu")+'</button></div>'+
+ app.innerHTML='<div class="rdwrap m-'+S.rm+(RD.terms.length?' ht':'')+'" id="rdw"><div class="rdtop"><a class="hb" href="#/books/'+b.g+'" aria-label="رجوع" onclick="document.body.style.overflow=\'\'">'+svg("back")+'</a><div class="ti">'+(b.sem?"الصف "+GN[b.g]+" · "+semName(b):esc(b.title.split("—")[0].trim())+" · الصف "+GN[b.g])+'<small>'+(inf.l?esc(inf.l.t):"")+'</small></div><button class="hb" aria-label="إعدادات القراءة" onclick="openRSet()">'+svg("aa")+'</button><button class="hb" aria-label="صفحات الدرس" onclick="openThumbs()">'+svg("pages")+'</button><button class="hb" aria-label="الفهرس" onclick="openIndex()">'+svg("menu")+'</button></div>'+
  '<div class="rd" id="rd"><div class="rprog"><i id="rpi"></i></div>'+(inf.d?'<div class="ban d">⚠️ هذا الدرس محذوف من المقرر ولا يُختبر فيه الطالب.</div>':"")+(inf.c?'<div class="ban c">✏️ '+esc(inf.c)+'</div>':"")+
  '<div class="zhint" id="zhint">قرّب بإصبعين أو اضغط مرتين للتكبير</div><div class="ld" id="ld">جارٍ تحميل الصفحة…</div><div class="pgw" id="pgw"><img id="pimg" alt="صفحة '+AR(inf.printed)+' من '+esc(b.title)+'" decoding="async"></div></div>'+
  (pqs.length?'<button class="pchip'+(pdone?' done':'')+'" id="pchip" onclick="pageQuiz()"><span>'+(pdone?'✅':'✨')+'</span><span>'+(pdone?'أتقنت هذه الصفحة':'اختبر فهمك لهذه الصفحة')+'<small>'+AR(pqs.length)+' '+(pqs.length>2?'أسئلة':pqs.length===2?'سؤالان':'سؤال')+' من الكتاب، بتصحيح فوري</small></span><span class="x" onclick="event.stopPropagation();this.parentNode.classList.remove(\'show\')">×</span></button>':'')+(RD.terms.length?'<div class="terms"><span class="tl">مصطلحات الدرس:</span>'+RD.terms.map(function(t,i){return'<button id="tb'+i+'" onclick="event.stopPropagation();showTerm('+i+')">'+esc(t[0])+'</button>'}).join('')+'</div>':'')+'<div class="rdbot"><button class="hb" aria-label="الصفحة السابقة" onclick="go(-1)">'+svg("back")+'</button><input id="pin" type="number" inputmode="numeric" min="1" max="'+b.n+'" value="'+n+'" aria-label="رقم الصفحة"><span style="font-size:13px;opacity:.85;min-width:84px;text-align:center">'+(inf.printed>0?"ص "+AR(inf.printed)+" ·":"")+" "+AR(n)+"/"+AR(b.n)+'</span><button class="hb" aria-label="الصفحة التالية" onclick="go(1)">'+svg("next")+'</button><button class="hb'+(bm?" on":"")+'" aria-label="إشارة مرجعية" onclick="toggleBm()">'+svg("star")+'</button><button class="hb'+(hasNote?" on":"")+'" aria-label="ملاحظة" onclick="openNote()">'+svg("note")+'</button></div></div>';
