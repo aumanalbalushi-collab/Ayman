@@ -356,6 +356,7 @@ a.tile:active,button.tile:active{transform:translateY(2px);box-shadow:0 1px 0 va
 .node.new .nb span{background:#fff;color:var(--nc);border:3px solid var(--nc);box-shadow:0 4px 0 #E3E7F1}
 .node.done .nb span{background:var(--gold);box-shadow:inset 0 -5px 0 #A87C25}
 .node.del{opacity:.45}
+.node.new .nb svg{stroke:var(--nc)}
 .node em{font-style:normal;font-size:13px;font-weight:800;color:var(--ink);margin-top:6px;line-height:1.35}
 .node small{font-size:11.5px;color:var(--mut);font-weight:700}
 .node.cur .nb:before{content:"ابدأ هنا";position:absolute;top:-30px;background:var(--navy);color:#fff;font-size:12px;font-weight:800;border-radius:10px;padding:3px 9px;white-space:nowrap;box-shadow:0 2px 0 #08142e}
@@ -580,7 +581,7 @@ function vHome(){
  if(!S.pb||!bks.some(function(b){return b.id===S.pb}))S.pb=(cb||bks[0]).id;
  var pb=bks.filter(function(b){return b.id===S.pb})[0];
  var chips=bks.length>1?'<div class="bchips">'+bks.map(function(b){return'<button class="'+(b.id===S.pb?"on":"")+'" onclick="S.pb=\''+b.id+'\';save();vHome()">'+esc(b.sem?semName(b):b.title.split("—")[0].trim())+'</button>'}).join("")+'</div>':'';
- frame('<div class="goal"><div class="gt"><small>'+greet()+' · الصف '+GN[g]+'</small><h3>هدف اليوم: <span class="gl">'+AR(goal)+' نقطة</span></h3><small>اقرأ صفحة جديدة (+٢) وأجب صحيحاً (+١٠)</small></div><div class="gring" style="--p:'+gp+'"><span>'+AR(dx)+'<small>من '+AR(goal)+'</small></span></div></div>'+
+ frame('<div class="goal"><div class="gt"><small>'+greet()+' · الصف '+GN[g]+'</small><h3>هدف اليوم: <span class="gl">'+AR(goal)+' نقطة</span></h3><small>كل صفحة جديدة ٢ نقطة، وكل إجابة صحيحة ١٠ نقاط</small></div><div class="gring" style="--p:'+gp+'"><span>'+AR(dx)+'<small>من '+AR(goal)+'</small></span></div></div>'+
  cont+prac+
  '<div class="sech"><div class="sec">مسار التعلّم</div><a href="#/books/'+g+'">كتبي</a></div>'+chips+(pb?lessonPath(pb):'')+
  '<div class="sech"><div class="sec">استكشف</div></div><div class="explore">'+
