@@ -807,7 +807,7 @@ function renderIX(){var it=ixItems(),w=$("#pgw");RD.ixi=-1;if(!w||!it.length)ret
  });
  h+='</div>';w.insertAdjacentHTML("beforeend",h);
  var tot=it.length,dn=it.filter(function(o,i){var d=st[ixKey(i)];return o.t==="l"?(d&&d.g&&Object.keys(d.g).length===o.s.length):!!d}).length;
- $("#rd").insertAdjacentHTML("beforeend",'<button class="ixbar" id="ixbar" onclick="event.stopPropagation();ixTour(0)"><b>'+AR(tot)+'</b>صفحة تفاعلية'+(dn?' · أنجزت '+AR(dn):'')+'</button>');
+ $("#rd").insertAdjacentHTML("beforeend",'<button class="ixbar" id="ixbar" onclick="event.stopPropagation();ixTour(0)"><b>'+(dn===tot?'✓':AR(tot-dn))+'</b>'+(dn===tot?'أنجزت تفاعلات الصفحة':'استكشف الصفحة')+'</button>');
 }
 function ixClose(){var c=$("#ixc");if(c)c.remove()}
 function ixCard(html){ixClose();closeTerm();var d=document.createElement("div");d.className="ixc";d.id="ixc";d.innerHTML='<button class="x" aria-label="إغلاق" onclick="ixClose()">×</button>'+html;d.addEventListener("click",function(e){e.stopPropagation()});$("#rdw").appendChild(d)}
@@ -828,7 +828,7 @@ function refreshHS(){var it=ixItems(),st=ixSt(),b=document.querySelectorAll("#ix
 function ixAns(i,k,el){var o=ixItems()[i],bs=el.parentNode.children;for(var m=0;m<bs.length;m++)bs[m].disabled=true;if(k===o.a){el.classList.add("ok");if(!ixSt()[ixKey(i)]){dayT("q",10)}ixMark(i);refreshHS();toast("إجابة صحيحة! +١٠ نقاط")}else{el.classList.add("no");bs[o.a].classList.add("ok")}}
 function ixReveal(el,i){var o=ixItems()[i];if(el.classList.contains("open"))return;el.classList.add("open");if(!o.tx)el.classList.add("clear");el.textContent=o.tx||"";if(!ixSt()[ixKey(i)])dayT("q",2);ixMark(i)}
 function ixSlot(i,j){var o=ixItems()[i],d=ixSt()[ixKey(i)],g=(d&&d.g)||{};if(g[j])return;ixPoint(o.s[j]);
- ixCard('<h4>'+esc(o.ti)+'</h4><p>ما الاسم المناسب للرقم '+AR(j+1)+'؟</p><div class="ixo">'+o.op.map(function(t,k){return'<button onclick="ixPick('+i+','+j+','+k+',this)">'+esc(t)+'</button>'}).join("")+'</div>')}
+ ixCard('<h4>'+esc(o.ti)+'</h4><p>ما الاسم المناسب للرقم '+AR(j+1)+'؟</p><div class="ixo">'+shuffle(o.op.map(function(t,k){return k})).map(function(k){return'<button onclick="ixPick('+i+','+j+','+k+',this)">'+esc(o.op[k])+'</button>'}).join("")+'</div>')}
 function ixPick(i,j,k,el){var o=ixItems()[i],sl=$("#sl"+i+"_"+j);if(o.op[k]===o.s[j].a){var st=ixSt(),key=ixKey(i),d=st[key]||{g:{}};d.g=d.g||{};d.g[j]=1;st[key]=d;save();dayT("q",5);if(sl){sl.classList.add("ok");sl.textContent=o.s[j].a}
   var n=Object.keys(d.g).length;if(n===o.s.length){ixCard('<div class="ixdone"><div class="big">🎉</div><h4>أحسنت! أكملت النشاط</h4><p>'+esc(o.ti)+'</p></div>'+ixNav(i))}else{ixClose();toast("صحيح! بقي "+AR(o.s.length-n))}}
  else{el.classList.add("no");el.disabled=true;if(sl){sl.classList.remove("bad");void sl.offsetWidth;sl.classList.add("bad")}}}
