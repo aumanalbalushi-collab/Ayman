@@ -505,6 +505,38 @@ body{background-color:#EDF0F7;background-image:var(--patn);background-attachment
 .ixl .rv{border:0;border-radius:10px;margin:0;padding:0 6px;background:repeating-linear-gradient(135deg,#1E3F8A 0 10px,#24489a 10px 20px);color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.25)}
 .ixl .rv.open{background:#FFF6E3;color:var(--navy2);border:2px solid var(--gold)}
 .ixl .rv.open.clear{background:transparent;border:2px dashed var(--gold);color:transparent;box-shadow:none}
+
+/* v6 section colours & shapes */
+.t-book{--c:#2F6FE4;--cb:#EAF1FF;--cd:#C9DAFB;--sh:16px}
+.t-quiz{--c:#12A893;--cb:#E3F7F3;--cd:#BDEBE2;--sh:50%}
+.t-clock{--c:#6E58E0;--cb:#EFEBFF;--cd:#D6CDFB;--sh:30% 70% 70% 30%/30% 30% 70% 70%}
+.t-trophy{--c:#F08A00;--cb:#FFF2DF;--cd:#FBD9A8;--sh:14px 14px 50% 50%}
+.t-flash{--c:#E8503F;--cb:#FDECEA;--cd:#F7C9C3;--sh:50% 50% 50% 14px}
+.t-game{--c:#D9418F;--cb:#FDEAF4;--cd:#F5C6DE;--sh:18px}
+.t-check{--c:#1F9D55;--cb:#E5F6EC;--cd:#BFE6CF;--sh:50%}
+.t-spec{--c:#0B8FD1;--cb:#E4F4FC;--cd:#BCE2F5;--sh:12px}
+.t-note{--c:#7B4FE0;--cb:#F0EAFF;--cd:#D8CBFA;--sh:50% 14px 50% 14px}
+.t-dl{--c:#EA6A12;--cb:#FFEFE3;--cd:#F9D0B1;--sh:14px}
+.t-chart,.t-pages{--c:#0F9C8C;--cb:#E2F6F3;--cd:#BCE8E1;--sh:14px}
+.t-star,.t-xp,.t-fire{--c:#E0A100;--cb:#FFF6DA;--cd:#F6E1A0;--sh:50%}
+a.tile[class*=" t-"]{border:1.5px solid var(--cd);border-inline-start:6px solid var(--c);background:linear-gradient(120deg,var(--cb),#fff 70%);box-shadow:0 4px 0 var(--cd)}
+a.tile[class*=" t-"] .ic,.ex[class*=" t-"] .ic{background:var(--c)!important;color:#fff!important;border:0;border-radius:var(--sh);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+a.tile[class*=" t-"] .ic svg,.ex[class*=" t-"] .ic svg{stroke:#fff}
+a.tile[class*=" t-"] b{color:var(--c);filter:brightness(.7)}
+.ex[class*=" t-"]{border-color:var(--cd);box-shadow:0 4px 0 var(--cd);background:linear-gradient(120deg,var(--cb),#fff 75%)}
+.figb{margin:4px 0 10px;width:100%}
+.gpick a{border:0!important;box-shadow:0 5px 0 rgba(0,0,0,.2)!important}.gpick a:before{display:none}
+.gpick a:after{content:"";position:absolute;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.16);top:-18px;left:-16px}
+.gpick a b{background:none!important;-webkit-text-fill-color:#fff;color:#fff!important}.gpick a small{color:rgba(255,255,255,.92)!important;font-weight:800}
+.gpick a.on{outline:3px solid var(--gold);outline-offset:2px}
+.gpick a:nth-child(1){background:linear-gradient(140deg,#FFB43A,#F08A00)!important}
+.gpick a:nth-child(2){background:linear-gradient(140deg,#19BFA9,#0E8F80)!important}
+.gpick a:nth-child(3){background:linear-gradient(140deg,#7F6BEA,#5A45C6)!important}
+.gpick a:nth-child(4){background:linear-gradient(140deg,#FF7A6E,#E04E43)!important}
+.gpick a:nth-child(5){background:linear-gradient(140deg,#3E8BF5,#1E5FCF)!important}
+.gpick a:nth-child(6){background:linear-gradient(140deg,#E863AE,#C2367F)!important}
+.gpick a:nth-child(7){background:linear-gradient(140deg,#35C26E,#1E9050)!important}
+.gpick a:nth-child(8){background:linear-gradient(140deg,#2A4FA8,#0C1B3A)!important}
 </style>
 </head>
 <body>
@@ -618,7 +650,7 @@ function srcURL(b){return b.src.indexOf("drive:")===0?"https://drive.google.com/
 /* ================= البيانات ================= */
 var BOOKS={};D.books.forEach(function(b){BOOKS[b.id]=b});
 function booksOf(g){return D.books.filter(function(b){return b.g===g}).sort(function(a,b){return a.sem-b.sem})}
-function bank(g){var a=D.bank[g]||[];return a.map(function(q,i){return Object.assign({},q,{id:g+":"+i})})}
+function bank(g){var a=D.bank[g]||[];return a.map(function(q,i){return Object.assign({},q,{id:g+":"+i})}).filter(function(q){return!q.x})}
 function bankById(g){var m={};bank(g).forEach(function(q){m[q.id]=q});return m}
 function pdfOf(b,printed){return printed+b.off}
 function semName(b){return b.sem===1?"الفصل الأول":b.sem===2?"الفصل الثاني":""}
@@ -652,7 +684,7 @@ function frame(inner,opts){
 function libSegs(){var m=$("main .view");if(!m)return;var ss=m.querySelectorAll(".sec");if(ss.length<3)return;var bar=document.createElement("div");bar.className="segs";ss.forEach(function(e,k){e.id="sec"+k;var b=document.createElement("button");b.textContent=e.textContent;b.onclick=function(){var y=e.getBoundingClientRect().top+window.scrollY-130;window.scrollTo({top:y,behavior:"smooth"})};bar.appendChild(b)});var sub=m.querySelector("p.sub");(sub||ss[0]).insertAdjacentElement(sub?"afterend":"beforebegin",bar)}
 
 function crumb(parts){var bk=parts.length>1?parts[parts.length-2]:["الرئيسية","#/home"];if(!bk[1])bk=["الرئيسية","#/home"];return'<nav class="crumb"><a class="bk2" href="'+bk[1]+'">'+svg("back")+esc(bk[0])+'</a></nav>'}
-function tile(href,icon,title,desc,extra){return'<a class="tile" href="'+href+'">'+ico(icon)+'<div><b>'+title+'</b><span class="d">'+desc+'</span>'+(extra||"")+'</div></a>'}
+function tile(href,icon,title,desc,extra){return'<a class="tile t-'+icon+'" href="'+href+'">'+ico(icon)+'<div><b>'+title+'</b><span class="d">'+desc+'</span>'+(extra||"")+'</div></a>'}
 
 /* ================= الصفحة الرئيسية ================= */
 function greet(){var h=new Date().getHours();return h<12?"صباح الخير":"مساء الخير"}
@@ -708,7 +740,7 @@ function vHome(){
  cont+prac+
  '<div class="sech"><div class="sec">مسار التعلّم</div><a href="#/books/'+g+'">الكتاب التفاعلي</a></div>'+chips+(pb?lessonPath(pb):'')+
  '<div class="sech"><div class="sec">استكشف</div></div><div class="explore">'+
- '<a class="ex" href="#/notes/'+g+'">'+ico("note")+'ملخصات الدروس</a><a class="ex" href="#/play/'+g+'">'+ico("game")+'ألعاب وتحديات</a><a class="ex" href="#/lib/'+g+'">'+ico("dl")+'المكتبة</a><a class="ex" href="#/spec/'+band(g)+'">'+ico("spec")+'مواصفات الامتحان</a></div>'+
+ '<a class="ex t-note" href="#/notes/'+g+'">'+ico("note")+'ملخصات الدروس</a><a class="ex" href="#/play/'+g+'">'+ico("game")+'ألعاب وتحديات</a><a class="ex" href="#/lib/'+g+'">'+ico("dl")+'المكتبة</a><a class="ex" href="#/spec/'+band(g)+'">'+ico("spec")+'مواصفات الامتحان</a></div>'+
  (!STANDALONE?'<div class="card row" style="margin-top:16px">'+ico("inst")+'<div style="flex:1;min-width:160px"><b style="color:var(--navy2)">ثبّت «منهج» على جوالك</b><div style="font-size:13.5px;color:var(--mut)">يفتح كأي تطبيق ويحفظ كتبك بدون إنترنت.</div></div><button class="btn gold sm" onclick="doInstall()">تثبيت</button></div>':''));
 }
 function vGrade(g){if(!GN[g])return vPick();S.g=g;save();if(location.hash!=="#/home"){history.replaceState(null,"","#/home")}vHome()}
@@ -757,6 +789,7 @@ function renderPQ(){
  var it=PQ.list[PQ.i],q=it.q,tot=PQ.list.length;
  var opts=it.order.map(function(oi,k){var c="opt",d="";if(it.pick!==null){d=" disabled";if(oi===0)c+=" ok";else if(it.pick===oi)c+=" no"}return'<button class="'+c+'"'+d+' onclick="pickPQ('+oi+')"><span class="k">'+"أبجد"[k]+'</span><span>'+esc(q.o[oi])+'</span></button>'}).join("");
  var fig=q.f?'<img class="qfig" src="'+CDN+'fig/'+q.f+'.jpg" alt="شكل السؤال" onerror="this.style.display=\'none\'">':"";
+ if(!q.f&&q.p&&/(الشكل|الجدول|الخريطة|النشاط \()/.test(q.q))fig='<button class="btn ghost sm figb" onclick="showFig()">'+svg("book")+'اعرض الشكل من الكتاب (ص '+esc(q.p)+')</button>';
  var fb="";if(it.pick!==null){var ok=it.pick===0;fb='<div class="banner '+(ok?'info':'warn')+'" style="margin:4px 0 8px"><span>'+(ok?"✅":"❌")+'</span><div><b>'+(ok?"أحسنت! إجابة صحيحة":"الإجابة الصحيحة: "+esc(q.o[0]))+'</b>'+(ok?"":'<br>المرجع: صفحة '+AR(q.pn)+' من الكتاب.')+'</div></div>'}
  sheet('<div class="pq"><button class="btn ghost sm x" onclick="closeSheet()">إغلاق</button><h3>'+esc(PQ.title)+'</h3><div class="stp"><b>'+AR(PQ.i+1)+'/'+AR(tot)+'</b><div class="prog"><i style="width:'+((PQ.i+(it.pick!==null?1:0))/tot*100)+'%"></i></div></div><p style="font-size:17px;font-weight:700;line-height:1.7;margin:6px 0 12px">'+esc(q.q)+'</p>'+fig+opts+fb+(it.pick!==null?'<div class="row" style="justify-content:flex-end"><button class="btn gold" onclick="nextPQ()">'+(PQ.i===tot-1?"عرض النتيجة":"التالي")+'</button></div>':'')+'</div>');
 }
@@ -1040,12 +1073,14 @@ function renderQ(){
  var opts=it.order.map(function(oi,k){var cls="opt",dis="";if(Q.fb&&it.pick!==null){dis=" disabled";if(oi===0)cls+=" ok";else if(it.pick===oi)cls+=" no"}else if(it.pick===oi)cls+=" sel";
   return'<button class="'+cls+'"'+dis+' onclick="pick('+oi+')"><span class="k">'+"أبجد"[k]+'</span><span>'+esc(q.o[oi])+'</span></button>'}).join("");
  var fig=q.f?'<img class="qfig" src="'+CDN+'fig/'+q.f+'.jpg" alt="شكل السؤال" onerror="this.style.display=\'none\'">':"";
+ if(!q.f&&q.p&&/(الشكل|الجدول|الخريطة|النشاط \()/.test(q.q))fig='<button class="btn ghost sm figb" onclick="showFig()">'+svg("book")+'اعرض الشكل من الكتاب (ص '+esc(q.p)+')</button>';
  var fbk="";
  if(Q.fb&&it.pick!==null){var ok=it.pick===0;fbk='<div class="banner '+(ok?'info':'warn')+'" style="margin-top:6px"><span>'+(ok?"✅":"❌")+'</span><div><b>'+(ok?"إجابة صحيحة":"الإجابة الصحيحة: "+esc(q.o[0]))+'</b>'+(q.p?'<br>المرجع: صفحة '+esc(q.p)+' في الكتاب. <a href="'+bookLink(Q.g,q)+'" style="color:var(--navy);font-weight:700">افتح الصفحة</a>':"")+'</div></div>'}
  frame(crumb([["الصف "+GN[Q.g],"#/g/"+Q.g],["امتحن نفسك","#/exam/"+Q.g],[m.t]])+'<div class="qwrap"><div class="qhead"><b>'+AR(Q.i+1)+'/'+AR(tot)+'</b><div class="prog"><i style="width:'+((Q.i+(it.pick!==null?1:0))/tot*100)+'%"></i></div>'+(m.min?'<span class="qtimer" id="qt">'+fmt(Q.left)+'</span>':"")+'</div>'+
  '<div class="qcard"><h3>'+esc(q.q)+'</h3>'+fig+opts+fbk+'</div><div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" '+(Q.i===0?"disabled":"")+' onclick="qnav(-1)">السابق</button>'+
  (Q.i===tot-1?'<button class="btn gold" onclick="finishQ()">إنهاء وعرض النتيجة</button>':'<button class="btn" onclick="qnav(1)">التالي</button>')+'</div></div>',{noBanner:true});
 }
+function showFig(){var q=Q.list[Q.i].q,h=bookLink(Q.g,q).split("/");sheet('<h3 style="margin:0 0 8px">صفحة '+esc(q.p)+' من الكتاب</h3><img src="'+PAGE(h[2],h[3])+'" alt="صفحة الكتاب" style="width:100%;border-radius:12px;border:1px solid var(--line)"><div class="row" style="margin-top:10px"><button class="btn" onclick="closeSheet()">رجوع للسؤال</button></div>')}
 function bookLink(g,q){var b=(q.b&&booksOf(g).filter(function(x){return x.id===q.b})[0])||booksOf(g).filter(function(x){return x.sem===1})[0]||booksOf(g)[0];var p=parseInt(String(q.p).replace(/[٠-٩]/g,function(d){return"٠١٢٣٤٥٦٧٨٩".indexOf(d)}),10);return"#/read/"+b.id+"/"+(p+b.off)}
 function pick(oi){var it=Q.list[Q.i];if(Q.fb&&it.pick!==null)return;it.pick=oi;
  if(Q.fb){markQ(Q.g,it.q.id,oi===0);save()}
