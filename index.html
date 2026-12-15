@@ -6,6 +6,12 @@
 <title>منهج | كتب كل المواد للطالب العُماني</title>
 <meta name="description" content="كتب جميع المواد للصفوف ١–١٢ من مكتبة وزارة التعليم بسلطنة عُمان، وكتاب دراسات اجتماعية تفاعلي بأسئلة بعد كل صفحة، ومكتبة امتحانات وملخصات. إعداد أ. أيمن البلوشي.">
 <meta name="theme-color" content="#142A5B">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_OM">
+<meta property="og:title" content="منهج | كتب كل المواد للطالب العُماني">
+<meta property="og:description" content="كتب جميع المواد للصفوف ١–١٢ من مكتبة وزارة التعليم بسلطنة عُمان، وكتاب تفاعلي بأسئلة وتدريب فوري.">
+<meta property="og:image" content="icon-512.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -612,9 +618,35 @@ html[data-theme="dark"] .subgrid a b{color:#EAF0FF}
 .hs:after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2.5px dashed rgba(215,166,73,.85);animation:hp 2.2s infinite;pointer-events:none}
 .hs.qz:after{border-color:rgba(124,92,224,.8)}
 .hs.seen:after,.hs.qz.ok:after{animation:none;opacity:.35}
+
+/* ===== معايير عالمية (مرحلة ٤): وصول/لمس/تباين — كتلة إضافية قابلة للدمج ===== */
+:focus-visible{outline:3px solid var(--navy);outline-offset:2px;box-shadow:0 0 0 5px var(--gold)}
+html[data-theme="dark"] :focus-visible{outline-color:#F2C96B;box-shadow:0 0 0 5px var(--navy2)}
+.skip{position:fixed;top:-60px;inset-inline-start:12px;z-index:300;background:var(--navy2);color:#fff;border:2px solid var(--gold);border-radius:12px;padding:12px 18px;font-weight:800;transition:top .15s}
+.skip:focus{top:calc(10px + env(safe-area-inset-top))}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.btn.sm,.bk2,.fchips button,.bchips button,.segs button,.terms button{min-height:44px}
+.chipx{min-height:44px;padding-inline:14px}
+.hb{width:44px;height:44px;min-width:44px}
+.favbtn{width:44px;height:44px}
+.task .cb{width:44px;height:44px}
+.task .del{min-width:44px;min-height:44px}
+.sl{min-width:44px;min-height:44px}
+.tabbar a{min-height:52px;color:#5B6785}
+html[data-theme="dark"] .tabbar a{color:#A9B6D3}
+.chipx.fire{color:#C2410C}.chipx.xp{color:#8A5A00}
+html[data-theme="dark"] .chipx.fire{color:#FFB27A}html[data-theme="dark"] .chipx.xp{color:#F2C96B}
+.cnt{color:#C62828}
+input,textarea,select{min-height:44px}
+.updb{position:fixed;inset-inline:14px;bottom:calc(var(--tab,64px) + 16px + env(safe-area-inset-bottom));z-index:210;background:var(--navy2);color:#fff;border:1.5px solid var(--gold);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35);font-weight:700}
+.updb .sp{flex:1}
+@media (prefers-contrast:more){.tile span.d,p.sub,.crumb{color:var(--ink)}.tabbar a{color:var(--ink)}}
+@media (forced-colors:active){:focus-visible{outline:3px solid Highlight;box-shadow:none}.prog i{forced-color-adjust:none;background:Highlight}}
 </style>
 </head>
 <body>
+<button class="skip" onclick="skipToMain()">تخطَّ إلى المحتوى</button>
+<noscript><div style="padding:24px;text-align:center;font-family:sans-serif">يحتاج تطبيق «منهج» إلى تفعيل JavaScript لعرض الكتب والأسئلة. فعّله من إعدادات المتصفح ثم حدّث الصفحة.</div></noscript>
 <div id="app"></div>
 <script src="data.js"></script>
 <script src="ix.js"></script>
@@ -665,8 +697,8 @@ var IC={
  full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
  pages:'<rect x="3" y="3" width="7.5" height="10" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="10" rx="1.5"/><path d="M3 17h18M3 21h12"/>'
 };
-var ico=function(n,c){return'<span class="ic '+(c||"")+'"><svg viewBox="0 0 24 24">'+IC[n]+'</svg></span>'};
-var svg=function(n){return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</svg>'};
+var ico=function(n,c){return'<span class="ic '+(c||"")+'" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+IC[n]+'</svg></span>'};
+var svg=function(n){return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+IC[n]+'</svg>'};
 
 /* ================= الحالة المحفوظة ================= */
 var KEY="manhaj.v1";
@@ -674,14 +706,18 @@ var S;
 function load(){try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
  if(!S||typeof S!=="object")S={};
  S.read=S.read||{};S.bm=S.bm||{};S.notes=S.notes||{};S.hist=S.hist||[];S.wrong=S.wrong||{};S.streak=S.streak||{last:"",n:0};S.off=S.off||{};S.ok=S.ok||{};S.cp=S.cp||{};S.pm=S.pm||{};S.rm=S.rm||"day";S.rz=S.rz||100;S.fav=S.fav||[];S.recent=S.recent||[];S.tasks=S.tasks||[];S.theme=S.theme||"";S.iq=S.iq||{};}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var SAVE_WARNED=false;function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!SAVE_WARNED){SAVE_WARNED=true;try{toast("تنبيه: تعذّر حفظ تقدّمك على هذا الجهاز (مساحة ممتلئة أو وضع خاص). أكمل، لكن قد لا يُحفظ التقدم بعد إغلاق الصفحة.")}catch(x){}}}}
 load();
 function applyTheme(){if(S.theme==="dark")document.documentElement.setAttribute("data-theme","dark");else document.documentElement.removeAttribute("data-theme")}
 applyTheme();
 function toggleTheme(){S.theme=S.theme==="dark"?"":"dark";save();applyTheme();route()}
 function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function touchStreak(){var t=today();if(S.streak.last===t)return;var y=new Date();y.setDate(y.getDate()-1);var ys=y.getFullYear()+"-"+("0"+(y.getMonth()+1)).slice(-2)+"-"+("0"+y.getDate()).slice(-2);S.streak.n=(S.streak.last===ys)?S.streak.n+1:1;S.streak.last=t;save()}
-function toast(m){var t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2600)}
+function toast(m){var t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.setAttribute("aria-live","polite");t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},3600)}
+function skipToMain(){var m=document.querySelector("main")||document.querySelector("#rdw")||$("#app");if(m){m.setAttribute("tabindex","-1");m.focus();m.scrollIntoView()}}
+function enhanceA11y(root){try{(root||document).querySelectorAll(".prog").forEach(function(el){if(el.getAttribute("role"))return;var i=el.querySelector("i");var w=i?parseFloat(i.style.width):NaN;el.setAttribute("role","progressbar");el.setAttribute("aria-label","التقدم");el.setAttribute("aria-valuemin","0");el.setAttribute("aria-valuemax","100");if(!isNaN(w))el.setAttribute("aria-valuenow",String(Math.max(0,Math.min(100,Math.round(w)))))});(root||document).querySelectorAll("img:not([loading])").forEach(function(im){if(im.id!=="pimg"){im.setAttribute("loading","lazy")}im.setAttribute("decoding","async")})}catch(e){}}
+window.addEventListener("offline",function(){toast("انقطع الاتصال. ما حفظته من قبل ما زال متاحاً، وسنكمل عند عودة النت.")});
+window.addEventListener("online",function(){toast("عاد الاتصال بالإنترنت ✓")});
 
 /* ================= أدوات ================= */
 var INAPP=/Instagram|FBAN|FBAV|FB_IAB|Line\/|Snapchat|TikTok|musical_ly|Telegram|WhatsApp/i.test(navigator.userAgent);
@@ -697,8 +733,9 @@ function doInstall(){
   '<p>على أندرويد (متصفح Chrome): اضغط القائمة <b>⋮</b> ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p><p>على الكمبيوتر: اضغط أيقونة التثبيت في شريط العنوان.</p>')+
   (INAPP?'<p class="banner warn">أنت داخل متصفح تطبيق آخر. افتح الرابط في Chrome أو Safari أولاً ثم ثبّت التطبيق.</p>':'')+'<button class="btn" onclick="closeSheet()">حسناً</button>');
 }
-function sheet(html){closeSheet();var s=document.createElement("div");s.className="sheet";s.id="sheet";s.innerHTML='<div class="box">'+html+'</div>';s.addEventListener("click",function(e){if(e.target===s)closeSheet()});document.body.appendChild(s)}
-function closeSheet(){var s=$("#sheet");if(s)s.remove()}
+var SHEET_RETURN=null;
+function sheet(html){closeSheet();SHEET_RETURN=document.activeElement;var s=document.createElement("div");s.className="sheet";s.id="sheet";s.innerHTML='<div class="box" role="dialog" aria-modal="true" aria-label="نافذة">'+html+'</div>';s.addEventListener("click",function(e){if(e.target===s)closeSheet()});s.addEventListener("keydown",function(e){if(e.key==="Escape"){e.preventDefault();closeSheet()}else if(e.key==="Tab"){var f=s.querySelectorAll("button,a[href],input,textarea,select,[tabindex]");f=Array.prototype.filter.call(f,function(x){return!x.disabled&&x.offsetParent!==null});if(!f.length)return;var first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});document.body.appendChild(s);enhanceA11y(s);var hd=s.querySelector("h3");if(hd){if(!hd.id)hd.id="sheet-title";s.querySelector(".box").setAttribute("aria-labelledby","sheet-title");s.querySelector(".box").removeAttribute("aria-label")}var foc=s.querySelector("input,textarea")||s.querySelector("button:not(.x),a[href]")||s.querySelector(".box");if(foc){if(foc.className==="box")foc.setAttribute("tabindex","-1");try{foc.focus()}catch(e){}}}
+function closeSheet(){var s=$("#sheet");if(s)s.remove();if(SHEET_RETURN&&SHEET_RETURN.focus){try{SHEET_RETURN.focus()}catch(e){}SHEET_RETURN=null}}
 function copyLink(){var u=location.href.split("#")[0];if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(function(){toast("تم نسخ الرابط")},function(){prompt("انسخ الرابط",u)})}else{try{prompt("انسخ الرابط",u)}catch(e){}}}
 function shareApp(){var d={title:"منهج",text:"منهج: كتب كل المواد للصفوف ١–١٢ من مكتبة وزارة التعليم، وكتاب دراسات تفاعلي بأسئلة",url:location.href.split("#")[0]};if(navigator.share)navigator.share(d).catch(function(){});else copyLink()}
 
@@ -719,7 +756,7 @@ async function downloadFile(id,name){
   setTimeout(function(){URL.revokeObjectURL(u)},60000);
   toast("تم تحميل الملف");
  }catch(e){
-  var w=null;try{w=window.open(url,"_blank")}catch(x){}
+  var w=null;try{w=window.open(url,"_blank","noopener")}catch(x){}
   if(!w){location.href=url}
   toast("فُتح الملف في صفحة جديدة، احفظه من هناك");
  }finally{dlBusy[id]=0}
@@ -753,12 +790,12 @@ function frame(inner,opts){
  var gl=function(r){return g?"#/"+r+"/"+g:"#/pick"};
  var tabs=[["home","#/home","home","الرئيسية"],["books",gl("books"),"book","الكتاب"],["exam",gl("exam"),"quiz","التدريب"],["lib",gl("lib"),"dl","المكتبة"],["me","#/me","user","حسابي"]];
  var dx=(S.day&&S.day.d===today())?S.day.xp:0;
- app.innerHTML='<div class="top"><div class="ab"><a class="brand" href="#/home" aria-label="منهج"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+IC.logo+'</svg></span><span class="wm">منهج<i>.</i></span></a><div class="sp"></div>'+
- '<button class="chipx themebtn" onclick="toggleTheme()" aria-label="الوضع الليلي">'+(S.theme==="dark"?"☀️":"🌙")+'</button>'+(g?'<span class="chipx fire" title="أيام متتالية">'+svg("fire")+AR(S.streak.n||0)+'</span><span class="chipx xp" title="نقاطك">'+svg("xp")+AR(S.xp||0)+'</span><button class="chipx gr" onclick="gradeSheet()" aria-label="تغيير الصف">'+AR(g)+'</button>':(!STANDALONE?'<button class="btn sm gold" onclick="doInstall()">تثبيت</button>':''))+
+ app.innerHTML='<div class="top"><div class="ab"><a class="brand" href="#/home" aria-label="منهج"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+IC.logo+'</svg></span><h1 class="wm" style="margin:0">منهج<i>.</i></h1></a><div class="sp"></div>'+
+ '<button class="chipx themebtn" onclick="toggleTheme()" aria-label="الوضع الليلي" aria-pressed="'+(S.theme==="dark")+'">'+(S.theme==="dark"?"☀️":"🌙")+'</button>'+(g?'<span class="chipx fire" title="أيام متتالية" role="img" aria-label="أيام متتالية: '+AR(S.streak.n||0)+'">'+svg("fire")+AR(S.streak.n||0)+'</span><span class="chipx xp" title="نقاطك" role="img" aria-label="نقاطك: '+AR(S.xp||0)+'">'+svg("xp")+AR(S.xp||0)+'</span><button class="chipx gr" onclick="gradeSheet()" aria-label="تغيير الصف" aria-haspopup="dialog">'+AR(g)+'</button>':(!STANDALONE?'<button class="btn sm gold" onclick="doInstall()">تثبيت</button>':''))+
  '</div></div>'+
- '<main><div class="view">'+bn+inner+'</div></main>'+
+ '<main id="main" tabindex="-1"><div class="view">'+bn+inner+'</div></main>'+
  '<nav class="tabbar" aria-label="التنقل">'+tabs.map(function(x){return'<a href="'+x[1]+'" class="'+(t===x[0]?"on":"")+'"'+(t===x[0]?' aria-current="page"':'')+'><i>'+svg(x[2])+'</i>'+x[3]+'</a>'}).join("")+'</nav>';
- window.scrollTo(0,0);
+ window.scrollTo(0,0);enhanceA11y(app);
  if(t==="lib")setTimeout(libSegs,0);
 }
 function libSegs(){var m=$("main .view");if(!m)return;var ss=m.querySelectorAll(".sec");if(ss.length<3)return;var bar=document.createElement("div");bar.className="segs";ss.forEach(function(e,k){e.id="sec"+k;var b=document.createElement("button");b.textContent=e.textContent;b.onclick=function(){var y=e.getBoundingClientRect().top+window.scrollY-130;window.scrollTo({top:y,behavior:"smooth"})};bar.appendChild(b)});var sub=m.querySelector("p.sub");(sub||ss[0]).insertAdjacentElement(sub?"afterend":"beforebegin",bar)}
@@ -775,7 +812,7 @@ function vPick(){
  '<div class="sech"><div class="sec">اختر صفك للبدء</div></div><div class="gpick">'+GRADES.map(function(x){return'<a class="'+(x===S.g?"on":"")+'" href="#/g/'+x+'"><b>'+AR(x)+'</b><small>'+GN[x]+'</small></a>'}).join("")+'</div>'+
  '<div class="credit"><img src="emblem.png" alt=""><div>وفق مناهج وزارة التعليم · سلطنة عُمان<br>إعداد المعلم <b>أ. أيمن البلوشي</b></div></div>');
 }
-var UCOL=[["#2F7CF6","#1E5BD0","#1846A3"],["#12A594","#0E8577","#0A6B60"],["#6E59D9","#5642BC","#3F2F96"],["#FF9A1F","#E57C00","#B86400"],["#F2665A","#D9493D","#A8342B"],["#22B26B","#178F55","#0F6C3F"]];
+var UCOL=[["#1D6FD1","#1E5BD0","#1846A3"],["#0B7A6B","#0E8577","#0A6B60"],["#6E59D9","#5642BC","#3F2F96"],["#C75109","#9E5500","#8F4C00"],["#D63A2F","#C23327","#A8342B"],["#12703E","#147A45","#0F6C3F"]]; /* محطات أغمق: نص أبيض ≥4.5:1 */
 function lessonPath(b){
  var fl=flatLessons(b),seen=(S.read[b.id]&&S.read[b.id].seen)||[],h='',curSet=false,k=0;
  b.units.forEach(function(u,ui){
@@ -1123,7 +1160,7 @@ function retryImg(){var i=$("#pimg");if(i){$("#ld").textContent="جارٍ تحم
 function go(d){var m=RD.n+d;if(m<1||m>RD.b.n){toast(m<1?"هذه أول صفحة":"هذه آخر صفحة");return}location.hash="#/read/"+RD.b.id+"/"+m}
 function toggleZoom(){if(RD.z)zoomTo(100);else{var r=$("#rd").getBoundingClientRect();zoomTo(250,r.left+r.width/2,r.top+r.height/3)}}
 function toggleBm(){var id=RD.b.id,a=S.bm[id]=S.bm[id]||[],i=a.indexOf(RD.n);if(i>-1){a.splice(i,1);toast("أُزيلت الإشارة المرجعية")}else{a.push(RD.n);toast("أُضيفت إشارة مرجعية")}save();vRead(id,RD.n)}
-function openNote(){var k=RD.b.id+":"+RD.n;sheet('<button class="btn ghost sm x" onclick="closeSheet()">إغلاق</button><h3>ملاحظتي على الصفحة '+AR(RD.n-RD.b.off)+'</h3><textarea class="nt" id="nt" placeholder="اكتب ملاحظتك هنا…">'+esc(S.notes[k]||"")+'</textarea><div class="row" style="margin-top:10px"><button class="btn" onclick="saveNote()">حفظ الملاحظة</button></div>')}
+function openNote(){var k=RD.b.id+":"+RD.n;sheet('<button class="btn ghost sm x" onclick="closeSheet()">إغلاق</button><h3>ملاحظتي على الصفحة '+AR(RD.n-RD.b.off)+'</h3><textarea class="nt" id="nt" aria-label="ملاحظتك على هذه الصفحة" placeholder="اكتب ملاحظتك هنا…">'+esc(S.notes[k]||"")+'</textarea><div class="row" style="margin-top:10px"><button class="btn" onclick="saveNote()">حفظ الملاحظة</button></div>')}
 function saveNote(){var k=RD.b.id+":"+RD.n,v=$("#nt").value.trim();if(v)S.notes[k]=v;else delete S.notes[k];save();closeSheet();toast("تم الحفظ");vRead(RD.b.id,RD.n)}
 function openIndex(){
  var b=RD.b;var h='<button class="btn ghost sm x" onclick="closeSheet()">إغلاق</button><h3>فهرس الكتاب</h3>';
@@ -1832,7 +1869,7 @@ function route(){
 }
 window.addEventListener("hashchange",route);
 route();
-if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){var had=!!navigator.serviceWorker.controller,reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(had&&!reloaded){reloaded=true;location.reload()}});navigator.serviceWorker.register("sw.js").then(function(r){r.update();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")r.update()})}).catch(function(){})})}
+if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){var had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(!had||document.querySelector(".updb"))return;var d=document.createElement("div");d.className="updb";d.setAttribute("role","status");d.innerHTML="<span>وصل تحديث جديد لمنهج. حدّث متى ما ناسبك — تقدّمك محفوظ.</span><span class=\"sp\"></span>";var b=document.createElement("button");b.className="btn sm gold";b.textContent="تحديث الآن";b.onclick=function(){location.reload()};var x=document.createElement("button");x.className="btn sm ghost";x.textContent="لاحقاً";x.onclick=function(){d.remove()};d.appendChild(b);d.appendChild(x);document.body.appendChild(d)});navigator.serviceWorker.register("sw.js").then(function(r){r.update();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")r.update()})}).catch(function(){})})}
 </script>
 </body>
 </html>

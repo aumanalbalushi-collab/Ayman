@@ -12,7 +12,8 @@
   "background_color": "#0C1B3A",
   "theme_color": "#142A5B",
   "categories": [
-    "education"
+    "education",
+    "books"
   ],
   "icons": [
     {
@@ -32,6 +33,39 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "prefer_related_applications": false,
+  "shortcuts": [
+    {
+      "name": "الرئيسية",
+      "short_name": "الرئيسية",
+      "description": "الصفحة الرئيسية وتقدّمي اليوم",
+      "url": "./index.html#/home",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "اختيار الصف",
+      "short_name": "صفّي",
+      "description": "اختر صفك الدراسي",
+      "url": "./index.html#/pick",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }
