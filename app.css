@@ -347,7 +347,7 @@ a.tile[class*=" t-"] .ic,.ex[class*=" t-"] .ic{background:var(--cb);color:var(--
 .mring span{width:60px;height:60px;border-radius:50%;background:var(--navy-800);
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   font-weight:800;font-size:var(--fs-md);line-height:1.1;color:#fff}
-.mring small{font-size:9.5px;font-weight:600;opacity:.85}
+.mring small{font-size:11px;font-weight:600;opacity:.85}
 .ring2{width:50px;height:50px;border-radius:50%;flex:none;display:flex;align-items:center;
   justify-content:center;background:conic-gradient(var(--ok) calc(var(--p,0)*1%),var(--surface-3) 0)}
 .ring2 span{width:40px;height:40px;border-radius:50%;background:var(--surface);
@@ -473,7 +473,7 @@ input[type="range"]{accent-color:var(--brand)}
 .gring span{width:70px;height:70px;border-radius:50%;background:var(--navy-800);
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   font-weight:800;font-size:19px;line-height:1.1;color:#fff}
-.gring small{font-size:10px;font-weight:600;color:var(--hero-mut)}
+.gring small{font-size:11px;font-weight:600;color:var(--hero-mut)}
 .ibk{display:flex;align-items:center;gap:14px;margin-top:14px;padding:17px;
   border-radius:var(--r-lg);text-decoration:none;
   transition:transform var(--d-fast) var(--ease)}
