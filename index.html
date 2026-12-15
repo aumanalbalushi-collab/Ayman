@@ -225,6 +225,12 @@ textarea.nt{width:100%;min-height:130px;border:1.5px solid var(--line);border-ra
 .opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .k{background:var(--ok);color:#fff}
 .opt.no{border-color:var(--bad);background:var(--badbg)}.opt.no .k{background:var(--bad);color:#fff}
 .opt[disabled]{cursor:default}
+.pill.lvk{background:#EAF0FD;color:#1E5BD0}.pill.lva{background:#FFF3D6;color:#8A5D00}.pill.lvh{background:#E8F7EE;color:#0F6C3F}
+.iqunit{margin-bottom:12px}.iqunit .uh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.iqunit .uh b{flex:1;min-width:160px;font-size:17px;color:var(--navy2)}
+html[data-theme="dark"] .iqunit .uh b{color:#EAF0FF}
+.crumb button.bk2{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:5px 12px 5px 10px;font-weight:700;color:var(--navy);font-size:14px;cursor:pointer}
+.crumb button.bk2 svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme="dark"] .crumb button.bk2{background:#141E33;color:#DCE7FF}
 .res{text-align:center;padding:24px 16px}
 .ring{width:150px;height:150px;border-radius:50%;margin:8px auto 14px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:var(--navy2);background:conic-gradient(var(--gold) calc(var(--p)*1%),var(--line) 0)}
 .ring span{background:var(--card);width:118px;height:118px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1.2}
@@ -667,7 +673,7 @@ var KEY="manhaj.v1";
 var S;
 function load(){try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
  if(!S||typeof S!=="object")S={};
- S.read=S.read||{};S.bm=S.bm||{};S.notes=S.notes||{};S.hist=S.hist||[];S.wrong=S.wrong||{};S.streak=S.streak||{last:"",n:0};S.off=S.off||{};S.ok=S.ok||{};S.cp=S.cp||{};S.pm=S.pm||{};S.rm=S.rm||"day";S.rz=S.rz||100;S.fav=S.fav||[];S.recent=S.recent||[];S.tasks=S.tasks||[];S.theme=S.theme||"";}
+ S.read=S.read||{};S.bm=S.bm||{};S.notes=S.notes||{};S.hist=S.hist||[];S.wrong=S.wrong||{};S.streak=S.streak||{last:"",n:0};S.off=S.off||{};S.ok=S.ok||{};S.cp=S.cp||{};S.pm=S.pm||{};S.rm=S.rm||"day";S.rz=S.rz||100;S.fav=S.fav||[];S.recent=S.recent||[];S.tasks=S.tasks||[];S.theme=S.theme||"";S.iq=S.iq||{};}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 load();
 function applyTheme(){if(S.theme==="dark")document.documentElement.setAttribute("data-theme","dark");else document.documentElement.removeAttribute("data-theme")}
@@ -735,7 +741,7 @@ function hashStr(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt
 /* ================= الهيكل العام ================= */
 var app=$("#app");
 function tabOf(){var k=(location.hash||"#/home").replace(/^#\/?/,"").split("/")[0]||"home";
- if(k==="books"||k==="read")return"books";
+ if(k==="books"||k==="read"||k==="ibook")return"books";
  if(k==="exam"||k==="quiz"||k==="smart"||k==="play"||k==="game"||k==="spec"||k==="assess")return"exam";
  if(k==="lib"||k==="notes"||k==="moe"||k==="subject")return"lib";
  if(k==="me")return"me";return"home"}
@@ -810,7 +816,7 @@ function vHome(){
  var pb=bks.filter(function(b){return b.id===S.pb})[0];
  var chips=bks.length>1?'<div class="bchips">'+bks.map(function(b){return'<button class="'+(b.id===S.pb?"on":"")+'" onclick="S.pb=\''+b.id+'\';save();vHome()">'+esc(b.sem?semName(b):b.title.split("—")[0].trim())+'</button>'}).join("")+'</div>':'';
  frame('<div class="goal"><div class="gt"><small>'+greet()+' · الصف '+GN[g]+'</small><h3>هدف اليوم: <span class="gl">'+AR(goal)+' نقطة</span></h3><small>كل صفحة جديدة ٢ نقطة، وكل إجابة صحيحة ١٠ نقاط</small></div><div class="gring" style="--p:'+gp+'"><span>'+AR(dx)+'<small>من '+AR(goal)+'</small></span></div></div>'+
- (bks.length?'<a class="ibk" href="#/books/'+g+'"><span class="ii">'+svg("book")+'</span><div><b>الكتاب التفاعلي · الدراسات الاجتماعية</b><small>اقرأ كتابك المدرسي، وبعد كل صفحة أسئلة تختبر فهمك</small></div><span class="ia">'+svg("play")+'</span></a>':'<div class="banner info" style="margin-top:14px"><span>ℹ️</span><div>كتب صفك الرسمية كلها هنا من مكتبة الوزارة. الكتاب التفاعلي بأسئلة بعد كل صفحة متوفر حالياً للدراسات الاجتماعية للصفوف ٥–١٢.</div></div>')+
+ (bks.length?'<a class="ibk" href="#/books/'+g+'"><span class="ii">'+svg("book")+'</span><div><b>الكتاب التفاعلي · الدراسات الاجتماعية</b><small>اقرأ كتابك المدرسي، وبعد كل صفحة أسئلة تختبر فهمك</small></div><span class="ia">'+svg("play")+'</span></a>':'<a class="ibk" href="#/books/'+g+'"><span class="ii">'+svg("book")+'</span><div><b>الكتاب التفاعلي · مواد الصف '+GN[g]+'</b><small>اختر مادة: كتبها الرسمية من مكتبة الوزارة، وأسئلتها التفاعلية حسب ما يتوفر لصفك</small></div><span class="ia">'+svg("play")+'</span></a>')+
  cont+'<a class="abk" href="#/moe/'+g+'"><span class="ii">'+svg("grid")+'</span><div><b>كتب كل المواد</b><small>كتب الصف '+GN[g]+' الرسمية من مكتبة وزارة التعليم — ابحث وفلتر حسب المادة</small></div><span class="ia">'+svg("play")+'</span></a>'+recentHome()+'<div class="sech"><div class="sec">مواد الصف '+GN[g]+'</div><a href="#/moe/'+g+'">كل الكتب</a></div><div id="homesubs"><div class="skel"></div></div>'+prac+tasksHome()+
  (bks.length?'<div class="sech"><div class="sec">مسار التعلّم · الدراسات الاجتماعية</div><a href="#/books/'+g+'">الكتاب التفاعلي</a></div>'+chips+(pb?lessonPath(pb):''):'')+
  '<div class="sech"><div class="sec">استكشف</div></div><div class="explore">'+
@@ -821,9 +827,29 @@ function vHome(){
 function vGrade(g){if(!GN[g])return vPick();S.g=g;save();if(location.hash!=="#/home"){history.replaceState(null,"","#/home")}vHome()}
 
 /* ================= اختيار الكتاب ================= */
+/* شبكة مواد الكتاب التفاعلي: ١–٤ كل المواد، و٥–١٢ بقية المواد عدا الدراسات المعروضة أعلى الصفحة */
+function ibookGrid(g,skipSocial){
+ var subs=abSubjects(g).filter(function(s){return!(skipSocial&&s==="الدراسات الاجتماعية")});
+ if(!subs.length)return'<div class="card empty">لا مواد مسجلة لهذا الصف بعد.</div>';
+ return'<div class="grid">'+subs.map(function(s){
+  var units=iqUnits(g,s),tq=units.reduce(function(a,u){return a+u.q.length},0);
+  var sum=iqSummary(g,s,units);
+  return tile(ibookHref(g,s),"book",esc(s),units.length?("كتاب تفاعلي: "+AR(units.length)+" وحدة · "+QN(tq)+(sum.attempts?" · تقدّمك "+AR(sum.pct)+"٪":"")):"الكتب الرسمية للمادة · الأسئلة التفاعلية تُبنى مرحلياً وستظهر هنا");
+ }).join("")+'</div>';
+}
 function vBooks(g){
  var bks=booksOf(g);
- if(!bks.length){frame(crumb([["الصف "+GN[g],"#/g/"+g],["الكتاب التفاعلي"]])+'<h2 class="pt">الكتاب التفاعلي</h2><div class="card empty">الكتاب التفاعلي بأسئلة بعد كل صفحة متوفر حالياً للدراسات الاجتماعية للصفوف ٥–١٢ فقط.<br><a class="btn" style="margin-top:12px" href="#/moe/'+g+'">كتب صفك الرسمية كلها</a></div>');return}
+ if(!bks.length){
+  frame(crumb([["الصف "+GN[g],"#/g/"+g],["الكتاب التفاعلي"]])+'<h2 class="pt">الكتاب التفاعلي · الصف '+GN[g]+'</h2><p class="sub">اختر مادة لفتح كتابها التفاعلي: كتبها الرسمية من الوزارة، ووحدات أسئلتها إن توفرت لصفك.</p><div id="ibsubs"><div class="skel"></div><div class="skel"></div></div>');
+  Promise.all([loadCatalog().catch(function(){return null}),loadInteractive().catch(function(){return null})]).then(function(){
+   var w=$("#ibsubs");if(!w||location.hash!=="#/books/"+g)return;
+   if(!MOE){w.innerHTML='<div class="card empty">تعذّر تحميل مواد الصف. تأكد من الاتصال.<br><button class="btn" style="margin-top:12px" onclick="route()">إعادة المحاولة</button></div>';return}
+   w.innerHTML=ibookGrid(g,false)+
+   '<div class="banner info" style="margin-top:14px"><span>ℹ️</span><div>المواد التي لم تصلها الأسئلة بعد تعرض كتبها الرسمية من مكتبة الوزارة، وتُبنى أسئلتها مرحلياً لتظهر في كتابها التفاعلي هنا.</div></div>'+
+   '<div class="row"><a class="btn ghost sm" href="#/moe/'+g+'">كتب كل المواد</a></div>';
+  });
+  return;
+ }
  var html=bks.map(function(b){
   var r=S.read[b.id],seen=r&&r.seen?r.seen.length:0,pct=Math.round(seen/b.n*100);
   var units=b.units.map(function(u){return'<li><b>الوحدة '+AR(u.n)+':</b> '+esc(u.t)+'</li>'}).join("");
@@ -831,8 +857,15 @@ function vBooks(g){
   var first=r&&r.last?r.last:pdfOf(b,b.units[0].l[0].p||1);
   return'<div class="bk"><div class="row" style="justify-content:flex-start;flex-wrap:nowrap;align-items:flex-start"><span class="bth" style="background-image:url(\''+PAGE(b.id,1)+'\')"></span><div style="flex:1;min-width:0"><h3>'+esc(b.title)+'</h3><div class="row"><span class="pill">'+(b.sem?semName(b):"كتاب واحد للعام")+'</span> '+off+'</div></div></div><ul class="units">'+units+'</ul><div class="prog" style="margin:10px 0 4px"><i style="width:'+pct+'%"></i></div><small style="color:var(--mut)">قرأت '+AR(seen)+' من '+PN(b.n)+'</small>'+(function(){var ix=pageIdx(b);if(!ix.all.length)return"";var m=mastered(b.g,ix.all);return'<div class="prog" style="margin:8px 0 4px"><i style="width:'+Math.round(m/ix.all.length*100)+'%;background:var(--ok)"></i></div><small style="color:var(--mut)">أتقنت '+AR(m)+' من '+QN(ix.all.length)+' على صفحات هذا الكتاب</small>'})()+
   '<div class="row" style="margin-top:12px"><a class="btn" href="#/read/'+b.id+'/'+first+'">'+svg("book")+' '+(r&&r.last?"أكمل القراءة":"ابدأ القراءة")+'</a><button class="btn ghost" onclick="saveOffline(\''+b.id+'\')">'+svg("offline")+' احفظ للقراءة بدون نت</button><a class="btn ghost" href="'+srcURL(b)+'" target="_blank" rel="noopener">'+svg("dl")+' الكتاب الأصلي PDF</a></div></div>'}).join("");
- frame(crumb([["الصف "+GN[g],"#/g/"+g],["الكتاب التفاعلي"]])+'<h2 class="pt">الكتاب التفاعلي · الصف '+GN[g]+'</h2><p class="sub">اضغط «ابدأ القراءة»، وبعد كل صفحة يظهر لك زر «اختبر فهمك» بأسئلة من نفس الصفحة.</p>'+html+
+ frame(crumb([["الصف "+GN[g],"#/g/"+g],["الكتاب التفاعلي"]])+'<h2 class="pt">الكتاب التفاعلي · الصف '+GN[g]+'</h2><p class="sub">اضغط «ابدأ القراءة»، وبعد كل صفحة يظهر لك زر «اختبر فهمك» بأسئلة من نفس الصفحة. وبقية مواد صفك تجد كتبها التفاعلية أسفل بطاقتي الدراسات.</p>'+html+
+ '<div class="sec">بقية مواد الصف '+GN[g]+'</div><div id="ibsubs"><div class="skel"></div><div class="skel"></div></div>'+
  '<div class="banner info"><span>ℹ️</span><div>الكتب المعروضة هي نسخ وزارة التعليم للعام الدراسي ٢٠٢٦/٢٠٢٧. وإن صدرت تصويبات للكتاب فتظهر لك أعلى الصفحة المعنية.</div></div>');
+ Promise.all([loadCatalog().catch(function(){return null}),loadInteractive().catch(function(){return null})]).then(function(){
+  var w=$("#ibsubs");if(!w||location.hash!=="#/books/"+g)return;
+  if(!MOE){w.innerHTML='<div class="card empty">تعذّر تحميل مواد الصف. تأكد من الاتصال.<br><button class="btn" style="margin-top:12px" onclick="route()">إعادة المحاولة</button></div>';return}
+  w.innerHTML=ibookGrid(g,true)+
+  '<div class="row"><a class="btn ghost sm" href="#/moe/'+g+'">كتب كل المواد</a></div>';
+ });
 }
 async function saveOffline(id){
  if(!("caches" in window)){toast("جهازك لا يدعم الحفظ بدون إنترنت");return}
@@ -1373,7 +1406,7 @@ function loadAssess(){
  });
  return ASSESS_P;
 }
-var SUBJ_MAP={"لغتي الجميلة":"اللغة العربية","المؤنس":"اللغة العربية","المفيد":"اللغة العربية","الأحياء":"مواد العلوم","الكيمياء":"مواد العلوم","الفيزياء":"مواد العلوم","العلوم والبيئة":"مواد العلوم","الرياضيات الأساسية":"الرياضيات","الرياضيات المتقدمة":"الرياضيات","الرياضيات البحتة":"الرياضيات","الرياضيات التطبيقية":"الرياضيات","جغرافيا اقتصادية":"الدراسات الاجتماعية","الحضارة الإسلامية":"الدراسات الاجتماعية","الجغرافيا والتقنيات الحديثة":"الدراسات الاجتماعية","العالم من حولي":"الدراسات الاجتماعية","هذا وطني":"الدراسات الاجتماعية","ديني حياتي":"التربية الإسلامية","كراسة المهارات الموسيقية":"المهارات الموسيقية / الفنون - المهارات الموسيقية","كراسة نشاط مهارات موسيقية":"المهارات الموسيقية / الفنون - المهارات الموسيقية","كراسة الفنون التشكيلية":"الفنون التشكيلية / الفنون البصرية"};
+var SUBJ_MAP={"لغتي الجميلة":"اللغة العربية","المؤنس":"اللغة العربية","المفيد":"اللغة العربية","الأحياء":"مواد العلوم","الكيمياء":"مواد العلوم","الفيزياء":"مواد العلوم","العلوم":"مواد العلوم","العلوم والبيئة":"مواد العلوم","الرياضيات الأساسية":"الرياضيات","الرياضيات المتقدمة":"الرياضيات","الرياضيات البحتة":"الرياضيات","الرياضيات التطبيقية":"الرياضيات","جغرافيا اقتصادية":"الدراسات الاجتماعية","الحضارة الإسلامية":"الدراسات الاجتماعية","الجغرافيا والتقنيات الحديثة":"الدراسات الاجتماعية","العالم من حولي":"الدراسات الاجتماعية","هذا وطني":"الدراسات الاجتماعية","ديني حياتي":"التربية الإسلامية","كراسة المهارات الموسيقية":"المهارات الموسيقية / الفنون - المهارات الموسيقية","كراسة نشاط مهارات موسيقية":"المهارات الموسيقية / الفنون - المهارات الموسيقية","كراسة الفنون التشكيلية":"الفنون التشكيلية / الفنون البصرية"};
 function assessFor(subject,g){
  if(!ASSESS)return null;
  var name=SUBJ_MAP[subject]||subject;
@@ -1383,7 +1416,7 @@ function assessFor(subject,g){
   if(m&&g>=+m[1]&&g<=+m[2])return cands[i];
   if(cands[i].g===String(g))return cands[i];
  }
- return cands[0]||null;
+ return null; /* لا وثيقة لهذا الصف: يعرض المستدعي النص العام بدل جدول صفوف أخرى */
 }
 function distTable(doc){
  if(!doc||!doc.table)return "";
@@ -1483,23 +1516,191 @@ function vSubject(g,subject){
   if(isSocial){
    out+='<div class="grid">'+tile("#/books/"+g,"book","الكتاب التفاعلي","أسئلة بعد كل صفحة")+tile("#/exam/"+g,"quiz","امتحن نفسك","اختبارات قصيرة ومحاكاة نهائي بتوزيع المعرفة/التطبيق/القدرات العليا")+'</div>';
   }else{
-   out+='<div class="card empty">التدريب التفاعلي داخل التطبيق متوفر حالياً للدراسات الاجتماعية فقط. لهذه المادة: اقرأ كتابها الرسمي أعلاه، وراجع تقسيم درجاتها في وثيقة التقويم.</div>';
+   out+='<div class="grid" id="subtrain">'+tile(ibookHref(g,subject),"book","الكتاب التفاعلي","كتب المادة الرسمية وأسئلتها التفاعلية حسب ما يتوفر لصفك")+'</div>';
   }
-  out+='<div class="sec">مفضلتي من هذه المادة</div><div class="card">'+(favN?('لديك '+AR(favN)+' كتاب مفضل من '+esc(subject)+' في الصف '+GN[g]+'. <a href="#/moe/'+g+'" onclick="AB.fav=true" style="font-weight:800">عرض المفضلة</a>'):'لا كتب مفضلة من هذه المادة بعد. اضغط نجمة أي كتاب لحفظه في قسمك.')+'</div>';
+  out+='<div class="sec">مفضلتي من هذه المادة</div><div class="card">'+(favN?('لديك '+AR(favN)+' كتاب مفضل من '+esc(subject)+' في الصف '+GN[g]+'. <a href="#/moe/'+g+'" onclick="abFavLink()" style="font-weight:800">عرض المفضلة</a>'):'لا كتب مفضلة من هذه المادة بعد. اضغط نجمة أي كتاب لحفظه في قسمك.')+'</div>';
   w.innerHTML=out;
+  if(!isSocial)loadInteractive().then(function(){var t=$("#subtrain");if(t)t.innerHTML=ibookTile(g,subject)}).catch(function(){});
  }).catch(function(){
   var w=$("#subbody");if(w)w.innerHTML='<div class="card empty">تعذّر تحميل كتب المادة. تأكد من الاتصال.<br><button class="btn" style="margin-top:12px" onclick="route()">إعادة المحاولة</button></div>';
  });
 }
 
+/* ================= الكتاب التفاعلي العام (كل المواد عدا الدراسات ٥–١٢) =================
+   الأسئلة في interactive.js (window.INTERACTIVE) بمفاتيح "<الصف>|<المادة>".
+   التقدّم في S.iq بمفاتيح "g|subject|unitIdx" — لا يمسّ S.ok/S.wrong الخاصة ببنك الدراسات. */
+var INTER=null,INTER_P=null,IB=null,IQZ=null;
+function loadInteractive(){
+ if(INTER)return Promise.resolve(INTER);
+ if(INTER_P)return INTER_P;
+ INTER_P=new Promise(function(res,rej){
+  var sc=document.createElement("script");sc.src="interactive.js";
+  sc.onload=function(){INTER=window.INTERACTIVE||{};res(INTER)};
+  sc.onerror=function(){INTER_P=null;rej(new Error("interactive"))};
+  document.head.appendChild(sc);
+ });
+ return INTER_P;
+}
+function ibookHref(g,subject){return"#/ibook/"+g+"/"+encodeURIComponent(subject)}
+function iqUnits(g,subject){
+ var e=INTER&&INTER[g+"|"+subject];
+ if(!e||!Array.isArray(e.units))return[];
+ return e.units.filter(function(u){return u&&Array.isArray(u.q)&&u.q.length});
+}
+function iqLevel(lv){
+ var s=String(lv==null?"":lv).trim();
+ if(s==="معرفة"||s==="1")return"معرفة";
+ if(s==="قدرات عليا"||s==="قدرات"||s==="استدلال"||s==="3")return"قدرات عليا";
+ return"تطبيق";
+}
+function iqLevelPill(lv){
+ var l=iqLevel(lv),c=l==="معرفة"?"lvk":l==="قدرات عليا"?"lvh":"lva";
+ return'<span class="pill '+c+'" title="هدف التقويم (تصنيف تدريبي)">'+l+'</span>';
+}
+function iqProg(g,subject,ui){return(S.iq&&S.iq[g+"|"+subject+"|"+ui])||null}
+function iqSummary(g,subject,units){
+ var tot=0,best=0,attempts=0,done=0;
+ units.forEach(function(u,ui){
+  tot+=u.q.length;
+  var p=iqProg(g,subject,ui);
+  if(p){attempts+=p.attempts||0;if(p.attempts)done++;best+=Math.min(p.best||0,u.q.length)}
+ });
+ return{tot:tot,best:best,attempts:attempts,done:done,pct:tot?Math.round(best/tot*100):0};
+}
+function ibookTile(g,subject){
+ var units=iqUnits(g,subject),sum=iqSummary(g,subject,units);
+ return tile(ibookHref(g,subject),"book","الكتاب التفاعلي",
+  units.length?(AR(units.length)+" وحدة · "+QN(sum.tot)+" بتغذية راجعة فورية"+(sum.attempts?" · تقدّمك "+AR(sum.pct)+"٪":""))
+              :"كتب المادة الرسمية الآن، وأسئلتها التفاعلية تُبنى مرحلياً وستظهر هنا");
+}
+function vIBook(g,subject){
+ if(!GN[g])g=S.g||1;
+ if(!subject)return vBooks(g);
+ if(subject==="الدراسات الاجتماعية"&&g>=5){
+  frame(crumb([["الصف "+GN[g],"#/g/"+g],["الكتاب التفاعلي","#/books/"+g],["الدراسات الاجتماعية"]])+
+  '<h2 class="pt">الكتاب التفاعلي · الدراسات الاجتماعية</h2><p class="sub">كتاب الدراسات الاجتماعية التفاعلي بأسئلة بعد كل صفحة في مكانه المعتاد.</p>'+
+  '<div class="grid">'+tile("#/books/"+g,"book","افتح كتاب الدراسات الاجتماعية","اقرأ كتابك المدرسي، وبعد كل صفحة أسئلة تختبر فهمك")+tile("#/exam/"+g,"quiz","امتحن نفسك","اختبارات قصيرة ومحاكاة نهائي")+'</div>');
+  return;
+ }
+ frame(crumb([["الصف "+GN[g],"#/g/"+g],["الكتاب التفاعلي","#/books/"+g],[subject]])+
+ '<h2 class="pt">الكتاب التفاعلي · '+esc(subject)+'</h2>'+
+ '<p class="sub">الصف '+GN[g]+' — كتب المادة الرسمية من مكتبة الوزارة، ووحدات أسئلتها التفاعلية إن توفرت.</p>'+
+ '<div id="ibbody"><div class="skel"></div><div class="skel"></div></div>');
+ var interOk=true;
+ Promise.all([loadCatalog().catch(function(){return null}),
+              loadInteractive().catch(function(){interOk=false;return null})]).then(function(){
+  var w=$("#ibbody");if(!w||location.hash!==ibookHref(g,subject))return;
+  var units=iqUnits(g,subject);
+  IB={g:g,subject:subject,units:units};
+  var books=(MOE||[]).filter(function(b){return b.g===g&&b.s===subject});
+  var h="";
+  if(units.length){
+   var sum=iqSummary(g,subject,units);
+   h+='<div class="card" style="margin-bottom:14px"><b>تقدّمك في '+esc(subject)+'</b>'+
+    '<div class="prog" style="margin:10px 0 6px"><i style="width:'+sum.pct+'%"></i></div>'+
+    '<small style="color:var(--mut)">أفضل نتائجك: '+AR(sum.best)+' من '+QN(sum.tot)+' ('+AR(sum.pct)+'٪) · جرّبت '+AR(sum.done)+' من '+AR(units.length)+' وحدة</small></div>';
+   h+='<div class="sec">وحدات الأسئلة</div>'+units.map(function(u,ui){
+    var p=iqProg(g,subject,ui),pct=p&&p.bestPct!=null?p.bestPct:(p?Math.round((p.best||0)/u.q.length*100):0);
+    return'<div class="card iqunit"><div class="uh"><b>الوحدة '+AR(ui+1)+': '+esc(u.t||"")+'</b><span class="pill">'+QN(u.q.length)+'</span></div>'+
+     '<div class="prog" style="margin:10px 0 6px"><i style="width:'+pct+'%"></i></div>'+
+     '<small style="color:var(--mut)">'+(p&&p.attempts?("أفضل نتيجة "+AR(p.best||0)+"/"+AR(p.total||u.q.length)+" ("+AR(pct)+"٪) · محاولاتك "+AR(p.attempts)):"لم تبدأ هذه الوحدة بعد")+'</small>'+
+     '<div class="row" style="margin-top:10px"><button class="btn sm" onclick="startIUnit('+ui+')">'+svg("play")+(p&&p.attempts?"أعد أسئلة الوحدة":"ابدأ أسئلة الوحدة")+'</button></div></div>';
+   }).join("");
+  }else if(!interOk){
+   h+='<div class="card empty">تعذّر تحميل أسئلة هذه المادة. تأكد من الاتصال ثم أعد المحاولة.<br><button class="btn" style="margin-top:12px" onclick="route()">إعادة المحاولة</button></div>';
+  }else{
+   h+='<div class="banner info"><span>ℹ️</span><div><b>أسئلة '+esc(subject)+' التفاعلية تُبنى مرحلياً</b> وستظهر هنا وحدةً وحدة. إلى أن تصل، كتب المادة الرسمية من الوزارة جاهزة لك أدناه.</div></div>';
+  }
+  h+='<div class="sec">كتب المادة الرسمية من الوزارة'+(books.length?' ('+AR(books.length)+')':'')+'</div>';
+  h+=books.length?'<div class="list">'+books.map(abRow).join("")+'</div><p class="sub" style="margin-top:8px">تُفتح الكتب من مصدر وزارة التعليم مباشرة.</p>'
+                  :'<div class="card empty">لا كتب لهذه المادة في الصف '+GN[g]+' ضمن مكتبة الوزارة حالياً.<br><a class="btn" style="margin-top:12px" href="#/moe/'+g+'">كتب كل المواد</a></div>';
+  h+='<div class="row" style="margin-top:16px"><a class="btn ghost sm" href="#/subject/'+g+'/'+encodeURIComponent(subject)+'">صفحة المادة وتقسيم درجاتها</a><a class="btn ghost sm" href="#/assess/'+g+'">وثيقة التقويم</a></div>';
+  w.innerHTML=h;
+ });
+}
+function startIUnit(ui){
+ if(!IB||!IB.units[ui])return;
+ var unit=IB.units[ui];
+ IQZ={g:IB.g,subject:IB.subject,ui:ui,unit:unit,i:0,
+      list:unit.q.map(function(q){return{q:q,order:shuffle([0,1,2,3]),pick:null}})};
+ renderIQ();
+}
+function exitIQ(){var g=IQZ?IQZ.g:(IB&&IB.g),s=IQZ?IQZ.subject:(IB&&IB.subject);IQZ=null;if(g&&s)vIBook(g,s)}
+function renderIQ(){
+ if(!IQZ)return;
+ var it=IQZ.list[IQZ.i],q=it.q,tot=IQZ.list.length;
+ var opts=it.order.map(function(oi,k){
+  var c="opt",d="";
+  if(it.pick!==null){d=" disabled";if(oi===0)c+=" ok";else if(it.pick===oi)c+=" no"}
+  return'<button class="'+c+'"'+d+' onclick="pickIQ('+oi+')"><span class="k">'+"أبجد"[k]+'</span><span>'+esc(q.o[oi])+'</span></button>';
+ }).join("");
+ var fb="";
+ if(it.pick!==null){
+  var ok=it.pick===0;
+  fb='<div class="banner '+(ok?"info":"warn")+'" style="margin:4px 0 8px"><span>'+(ok?"✅":"❌")+'</span><div><b>'+
+   (ok?"أحسنت! إجابة صحيحة":"الإجابة الصحيحة: "+esc(q.o[0]))+'</b>'+
+   (q.why?'<br>'+esc(q.why):"")+'</div></div>';
+ }
+ frame('<nav class="crumb"><button class="bk2" onclick="exitIQ()">'+svg("back")+'وحدات '+esc(IQZ.subject)+'</button></nav>'+
+ '<h2 class="pt">'+esc(IQZ.unit.t||"")+'</h2><p class="sub">'+esc(IQZ.subject)+' · الصف '+GN[IQZ.g]+'</p>'+
+ '<div class="pq"><div class="stp"><b>'+AR(IQZ.i+1)+'/'+AR(tot)+'</b><div class="prog"><i style="width:'+((IQZ.i+(it.pick!==null?1:0))/tot*100)+'%"></i></div></div>'+
+ iqLevelPill(q.lv)+
+ '<p style="font-size:17px;font-weight:700;line-height:1.7;margin:8px 0 12px">'+esc(q.q)+'</p>'+opts+fb+
+ (it.pick!==null?'<div class="row" style="justify-content:flex-end"><button class="btn gold" onclick="nextIQ()">'+(IQZ.i===tot-1?"عرض النتيجة":"التالي")+'</button></div>':"")+'</div>');
+}
+function pickIQ(oi){
+ if(!IQZ)return;
+ var it=IQZ.list[IQZ.i];
+ if(it.pick!==null)return;
+ it.pick=oi;
+ dayT("q",oi===0?10:2);
+ save();
+ renderIQ();
+}
+function nextIQ(){if(!IQZ)return;if(IQZ.i>=IQZ.list.length-1)return doneIQ();IQZ.i++;renderIQ()}
+function doneIQ(){
+ if(!IQZ)return;
+ var tot=IQZ.list.length,score=IQZ.list.filter(function(x){return x.pick===0}).length;
+ var pct=tot?Math.round(score/tot*100):0;
+ var lvTot={"معرفة":0,"تطبيق":0,"قدرات عليا":0},lvOk={"معرفة":0,"تطبيق":0,"قدرات عليا":0};
+ IQZ.list.forEach(function(x){var l=iqLevel(x.q.lv);lvTot[l]++;if(x.pick===0)lvOk[l]++});
+ S.iq=S.iq||{};
+ var key=IQZ.g+"|"+IQZ.subject+"|"+IQZ.ui,prev=S.iq[key]||{};
+ S.iq[key]={best:Math.max(prev.best||0,score),bestPct:Math.max(prev.bestPct||0,pct),total:tot,
+            attempts:(prev.attempts||0)+1,last:score,lastPct:pct,d:today()};
+ save();
+ var msg=pct>=80?"ممتاز! أتقنت هذه الوحدة تقريباً.":pct>=50?"جيّد! راجع التعليلات وأعد المحاولة لتثبيت ما فاتك.":"لا بأس، التعلم بالمحاولة. راجع كتاب المادة ثم أعد الوحدة.";
+ var rows=Object.keys(lvTot).filter(function(l){return lvTot[l]}).map(function(l){
+  var p=Math.round(lvOk[l]/lvTot[l]*100);
+  return'<div class="doc"><div class="tt"><b>'+l+'</b><small>أجبت عن '+AR(lvOk[l])+' من '+QN(lvTot[l])+'</small></div>'+iqLevelPill(l)+'<span class="pill'+(p>=80?" green":"")+'">'+AR(p)+'٪</span></div>';
+ }).join("");
+ var hasNext=IB&&IB.units[IQZ.ui+1];
+ frame('<nav class="crumb"><button class="bk2" onclick="exitIQ()">'+svg("back")+'وحدات '+esc(IQZ.subject)+'</button></nav>'+
+ '<h2 class="pt">نتيجة الوحدة</h2><p class="sub">'+esc(IQZ.unit.t||"")+' · '+esc(IQZ.subject)+' · الصف '+GN[IQZ.g]+'</p>'+
+ '<div class="card" style="text-align:center;padding:22px 14px"><div style="font-size:44px;font-weight:800;color:var(--navy2)">'+AR(pct)+'٪</div>'+
+ '<b>'+AR(score)+' من '+QN(tot)+'</b><p style="margin:6px 0 0;color:var(--mut)">'+msg+'</p>'+
+ '<small style="color:var(--mut)">أفضل نتيجة لك في هذه الوحدة: '+AR(S.iq[key].bestPct)+'٪ · محاولاتك '+AR(S.iq[key].attempts)+'</small></div>'+
+ '<div class="sec">نتيجتك حسب مستوى السؤال</div><div class="list">'+rows+'</div>'+
+ '<p class="sub" style="margin-top:8px">المستويات على نمط وثيقة تقويم تعلم الطلبة (معرفة/تطبيق/قدرات عليا)، وتصنيفها هنا تدريبي تقريبي.</p>'+
+ '<div class="row" style="margin-top:14px"><button class="btn" onclick="startIUnit('+IQZ.ui+')">إعادة الوحدة</button>'+
+ (hasNext?'<button class="btn gold" onclick="startIUnit('+(IQZ.ui+1)+')">الوحدة التالية</button>':"")+
+ '<button class="btn ghost" onclick="exitIQ()">رجوع لوحدات المادة</button></div>');
+}
+
 /* ================= كتب كل المواد (مكتبة وزارة التعليم) ================= */
-var MOE=null,MOE_P=null,AB={g:0,sub:"",q:"",fav:false};
+var MOE=null,MOE_P=null,AB={g:0,sub:"",q:"",fav:false},AB_FAV_ONCE=false;
+/* رابط «مفضلتي» الصريح: يصفّر المادة والبحث ويضبط علماً لمرة واحدة يستهلكه vAllBooks */
+function abFavLink(){AB.sub="";AB.q="";AB.fav=true;AB_FAV_ONCE=true}
 function loadCatalog(){
- if(MOE)return Promise.resolve(MOE);
+ if(MOE&&MOE.length)return Promise.resolve(MOE);
  if(MOE_P)return MOE_P;
  MOE_P=new Promise(function(res,rej){
   var sc=document.createElement("script");sc.src="catalog.js";
-  sc.onload=function(){MOE=window.MOE_CATALOG||[];res(MOE)};
+  sc.onload=function(){
+   var c=window.MOE_CATALOG;
+   if(c&&c.length){MOE=c;res(MOE)}
+   else{MOE=null;MOE_P=null;rej(new Error("catalog-empty"))} /* كتالوج فارغ لا يلتصق: يظهر زر إعادة المحاولة */
+  };
   sc.onerror=function(){MOE_P=null;rej(new Error("catalog"))};
   document.head.appendChild(sc);
  });
@@ -1538,30 +1739,32 @@ function renderABList(){
  w.innerHTML=a.length?('<div class="list">'+a.map(abRow).join("")+'</div>')
   :'<div class="card empty">'+(AB.fav?"لا توجد كتب مفضلة مطابقة بعد. اضغط نجمة أي كتاب لحفظه هنا.":"لا توجد كتب مطابقة لبحثك. جرّب كلمة أخرى أو غيّر المادة.")+'</div>';
 }
-function abSetSub(s){AB.sub=s;document.querySelectorAll("#absubs button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-s")===s)});renderABList()}
+function abSetSub(s){AB.sub=s;document.querySelectorAll("#absubs button[data-s]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-s")===s)});renderABList()}
 function abToggleFav(){AB.fav=!AB.fav;var b=$("#abfav");if(b)b.classList.toggle("on",AB.fav);renderABList()}
 function vAllBooks(g){
  if(!GN[g])g=S.g||5;
- if(AB.g!==g){var kf=AB.fav;AB={g:g,sub:"",q:"",fav:!!kf}}
+ /* كل دخول يبدأ نظيفاً حتى لا تلتصق فلترة/بحث/مفضلة سابقة، إلا القدوم من رابط مفضلة صريح */
+ var keepFav=AB_FAV_ONCE;AB_FAV_ONCE=false;
+ AB={g:g,sub:"",q:"",fav:!!keepFav};
  var h=crumb([["الصف "+GN[g],"#/g/"+g],["كتب كل المواد"]])+
  '<h2 class="pt">كتب كل المواد · الصف '+GN[g]+'</h2>'+
  '<p class="sub">الكتب الرسمية من مكتبة المناهج بوزارة التعليم بسلطنة عُمان. تُفتح من مصدر الوزارة مباشرة.</p>'+
  '<div class="fchips" role="tablist" aria-label="اختيار الصف">'+GRADES.map(function(x){return '<button class="'+(x===g?"on":"")+'" onclick="location.hash=\'#/moe/'+x+'\'">الصف '+GN[x]+'</button>'}).join("")+'</div>'+
  '<div class="searchbar"><input id="abq" type="search" placeholder="ابحث عن كتاب أو مادة…" aria-label="بحث في الكتب" value="'+esc(AB.q)+'" oninput="AB.q=this.value;renderABList()"></div>'+
- '<div id="absubs" class="fchips"><button class="on" data-s="" onclick="abSetSub(\'\')">كل المواد</button><button id="abfav" class="'+(AB.fav?"on":"")+'" onclick="abToggleFav()">⭐ مفضلتي</button></div>'+
+ '<div id="absubs" class="fchips"><button class="'+(!AB.sub?"on":"")+'" data-s="" onclick="abSetSub(\'\')">كل المواد</button><button id="abfav" class="'+(AB.fav?"on":"")+'" onclick="abToggleFav()">⭐ مفضلتي</button></div>'+
  '<div class="sec">أقسام مواد الصف '+GN[g]+'</div><div id="abgrid"><div class="skel"></div></div><div class="sec">كل كتب الصف</div><div class="countline" id="abcount" aria-live="polite"></div><div id="ablist"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>'+
- '<div class="banner info" style="margin-top:14px"><span>ℹ️</span><div>هذه كتب PDF رسمية من الوزارة لكل المواد. أما الأسئلة التفاعلية بعد كل صفحة فهي حالياً في كتاب الدراسات الاجتماعية.</div></div>';
+ '<div class="banner info" style="margin-top:14px"><span>ℹ️</span><div>هذه كتب PDF رسمية من الوزارة لكل المواد. أما الأسئلة التفاعلية فهي في الكتاب التفاعلي لكل مادة حسب ما يتوفر لصفك.</div></div>';
  frame(h);
  loadCatalog().then(function(){
+  if(location.hash!=="#/moe/"+g&&location.hash!=="#/moe")return; /* بدّل الصف أثناء التحميل: لا تخلط أزرار صفين */
   var bar=$("#absubs");if(!bar)return;
-  abSubjects(g).forEach(function(s){
-   var b=document.createElement("button");b.textContent=s;b.setAttribute("data-s",s);
-   if(AB.sub===s)b.classList.add("on");
-   b.onclick=function(){abSetSub(s)};bar.appendChild(b);
-  });
+  bar.innerHTML='<button class="'+(!AB.sub?"on":"")+'" data-s="" onclick="abSetSub(\'\')">كل المواد</button>'+
+   '<button id="abfav" class="'+(AB.fav?"on":"")+'" onclick="abToggleFav()">⭐ مفضلتي</button>'+
+   abSubjects(g).map(function(s){return'<button class="'+(AB.sub===s?"on":"")+'" data-s="'+esc(s)+'" onclick="abSetSub(this.getAttribute(\'data-s\'))">'+esc(s)+'</button>'}).join("");
   var gr=$("#abgrid");if(gr)gr.innerHTML=subjectGrid(g);
   renderABList();
  }).catch(function(){
+  if(location.hash!=="#/moe/"+g&&location.hash!=="#/moe")return;
   var w=$("#ablist");if(w)w.innerHTML='<div class="card empty">تعذّر تحميل قائمة الكتب. تأكد من الاتصال ثم أعد المحاولة.<br><button class="btn" style="margin-top:12px" onclick="route()">إعادة المحاولة</button></div>';
  });
 }
@@ -1571,7 +1774,7 @@ function recentHome(){
  return '<div class="sech"><div class="sec">كتبي</div><a href="#/moe/'+S.g+'">كل الكتب</a></div>'+
  '<div class="card" style="display:flex;gap:10px;flex-wrap:wrap">'+
  (rec.length?'<a class="btn ghost sm" href="#/moe/'+S.g+'">آخر كتاب فتحته في صفك</a>':"")+
- (fav.length?'<a class="btn ghost sm" href="#/moe/'+S.g+'" onclick="AB.fav=true">⭐ مفضلتي في صفك ('+AR(fav.length)+')</a>':"")+
+ (fav.length?'<a class="btn ghost sm" href="#/moe/'+S.g+'" onclick="abFavLink()">⭐ مفضلتي في صفك ('+AR(fav.length)+')</a>':"")+
  '</div>';
 }
 /* ================= مهام المذاكرة اليومية ================= */
@@ -1601,6 +1804,7 @@ function route(){
  document.body.style.overflow="";
  closeSheet();
  try{
+  if(k!=="moe")AB_FAV_ONCE=false; /* علم المفضلة لا يعيش إلا لتنقّل واحد مباشر لكتب كل المواد */
   if(k!=="read")RD={};
   var g=parseInt(h[1],10);
   if(GN[g]&&k!=="g"&&S.g!==g&&k!=="spec"){S.g=g;save()}
@@ -1612,6 +1816,7 @@ function route(){
   else if(k==="lib")vLib(g);
   else if(k==="moe")vAllBooks(g||S.g||5);
   else if(k==="subject")vSubject(g||S.g||5,h[2]||"");
+  else if(k==="ibook")vIBook(g||S.g||5,h[2]||"");
   else if(k==="notes")vNotes(g);
   else if(k==="spec")vSpec(h[1]);
   else if(k==="assess")vAssess(g||S.g||5);
