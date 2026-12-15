@@ -1,0 +1,115 @@
+/* منهج — التفاعل البصري 3D (مقترح للدمج بعد app.css)
+   يعتمد متغيرات نظام التصميم إن وُجدت (--navy/--gold/...) مع احتياط محلي.
+   أهداف لمس ≥44px، تركيز ظاهر، تقليل حركة، بلا خطوط/صور خارجية. */
+.i3d-card{
+  --i3d-navy:var(--navy,#142A5B); --i3d-gold:var(--gold,#D7A649);
+  --i3d-ink:var(--ink,#16213E); --i3d-mut:var(--mut,#5B6785);
+  --i3d-line:var(--line,#E3E7F1); --i3d-card:var(--card,#fff);
+  --i3d-ok:var(--ok,#1E7B3C); --i3d-okbg:var(--okbg,#E4F4EA);
+  --i3d-bad:var(--bad,#B3261E); --i3d-badbg:var(--badbg,#FBE9E7);
+  background:var(--i3d-card); color:var(--i3d-ink);
+  border:1px solid var(--i3d-line); border-radius:var(--r,20px);
+  padding:14px; margin:12px 0; font-family:inherit;
+  box-shadow:var(--sh,0 6px 18px rgba(20,42,91,.07));
+}
+.i3d-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.i3d-head h3{margin:0;font-size:1.15rem;color:var(--i3d-navy)}
+.i3d-note{color:var(--i3d-mut);font-size:.92rem;line-height:1.7;margin:8px 0}
+.i3d-chip,.i3d-chipbtn,.i3d-opt,.i3d-zoom button,.i3d-dim button{
+  min-height:44px;min-width:44px;cursor:pointer;font:inherit;
+  border:1.5px solid var(--i3d-line);background:#fff;color:var(--i3d-ink);
+  border-radius:999px;padding:8px 14px;transition:background .18s,border-color .18s,transform .18s;
+}
+.i3d-chip[aria-pressed="true"]{background:var(--i3d-navy);color:#fff;border-color:var(--i3d-navy)}
+.i3d-chipbtn{border-color:var(--i3d-gold);font-weight:700}
+.i3d-layers,.i3d-toggles{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.i3d-card button:focus-visible,.i3d-viewport:focus-visible,
+.i3d-solid-stage:focus-visible,.i3d-ba input:focus-visible{
+  outline:3px solid var(--i3d-gold);outline-offset:2px;
+}
+.i3d-viewport{
+  position:relative;overflow:hidden;border-radius:16px;border:1px solid var(--i3d-line);
+  background:#DCEFF7;touch-action:none;aspect-ratio:640/600;max-height:78vh;
+}
+.i3d-figview{aspect-ratio:auto;min-height:280px;background:#F7F9FD}
+.i3d-viewport.static{touch-action:auto}
+.i3d-stage{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform}
+.i3d-figstage{position:relative}
+.i3d-svg{display:block;width:100%;height:100%}
+.i3d-map-svg{height:100%}
+.i3d-maplabel{font-size:15px;font-weight:700;fill:#142A5B;paint-order:stroke;stroke:rgba(255,255,255,.75);stroke-width:3px}
+.i3d-maplabel.sm{font-size:12px}
+.i3d-sealabel{font-size:16px;font-weight:700;fill:#1B5E8A;font-style:italic}
+.i3d-neighlabel{font-size:14px;fill:#7A8499}
+.i3d-grat{font-size:11px;fill:#5B6785}
+.i3d-scaletext{font-size:12px;fill:#142A5B;font-weight:700}
+.i3d-compass-n{font-size:15px;font-weight:800;fill:#B3261E}
+.i3d-dimtext,.i3d-nettext{font-size:13px;font-weight:700;fill:#142A5B}
+/* نقاط ساخنة: 44px على الشاشة مهما كان التكبير (تعويض عكسي بعامل --z) */
+.i3d-hot{
+  position:absolute;z-index:3;transform:translate(-50%,-50%);
+  width:calc(44px/var(--z,1));height:calc(44px/var(--z,1));
+  min-width:26px;min-height:26px;border-radius:50%;cursor:pointer;
+  border:2px solid transparent;background:transparent;color:#142A5B;
+  display:flex;align-items:center;justify-content:center;font:inherit;font-weight:800;
+  font-size:calc(15px/var(--z,1));
+}
+.i3d-hot.landmark span,.i3d-hot.fig span,.i3d-hot.labelspot span{
+  background:var(--i3d-gold);border:2px solid #142A5B;border-radius:50%;
+  width:62%;height:62%;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 8px rgba(20,42,91,.35);
+}
+.i3d-hot.region:hover,.i3d-hot.region:focus-visible{border-color:#B3261E;background:rgba(215,166,73,.25)}
+.i3d-hot.sel span{background:#B3261E;color:#fff}
+.i3d-hot.labelspot.solved span{background:var(--i3d-ok);color:#fff}
+.i3d-region{
+  position:absolute;z-index:2;cursor:pointer;background:rgba(215,166,73,.14);
+  border:2px dashed rgba(20,42,91,.45);border-radius:8px;min-height:44px;
+}
+.i3d-zoom{position:absolute;inset-inline-end:10px;bottom:10px;z-index:5;display:flex;flex-direction:column;gap:8px}
+.i3d-zoom button{width:48px;height:48px;font-size:1.3rem;font-weight:800;background:rgba(255,255,255,.94);
+  box-shadow:0 2px 10px rgba(20,42,91,.2)}
+.i3d-info{background:#F7F9FD;border:1px solid var(--i3d-line);border-radius:14px;padding:12px 14px;margin-top:12px;line-height:1.8}
+.i3d-info h4{margin:0 0 4px;color:var(--i3d-navy)}
+.i3d-info p{margin:4px 0}
+.i3d-quiz{margin-top:10px}
+.i3d-q{font-weight:800;color:var(--i3d-navy)}
+.i3d-opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.i3d-opt{border-radius:14px;font-weight:700}
+.i3d-opt.ok{background:var(--i3d-okbg);border-color:var(--i3d-ok);color:var(--i3d-ok)}
+.i3d-opt.bad{background:var(--i3d-badbg);border-color:var(--i3d-bad);color:var(--i3d-bad)}
+.i3d-opt:disabled{cursor:default;opacity:.92}
+.i3d-feedback{font-weight:700;min-height:1.6em}
+.i3d-feedback.ok{color:var(--i3d-ok)} .i3d-feedback.bad{color:var(--i3d-bad)}
+.i3d-alt{margin-top:12px;color:var(--i3d-mut);line-height:1.9}
+.i3d-alt summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--i3d-navy)}
+.i3d-solid-stage{
+  border:1px solid var(--i3d-line);border-radius:16px;touch-action:none;cursor:grab;
+  background:radial-gradient(120% 100% at 50% 0%,#FFFFFF 0%,#EDF3FC 70%,#DCE8FA 100%);
+  max-width:440px;margin:0 auto;
+}
+.i3d-solid-stage:active{cursor:grabbing}
+.i3d-solid-stage .i3d-svg{height:auto}
+.i3d-solid-stage polygon[data-face]{cursor:pointer}
+.i3d-dims{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0}
+.i3d-dim{display:flex;align-items:center;gap:8px;font-weight:700}
+.i3d-dim button{width:44px;height:44px;font-size:1.25rem;font-weight:800;padding:0}
+.i3d-dim output{min-width:2ch;text-align:center;font-size:1.1rem;color:var(--i3d-navy)}
+.i3d-measures{display:flex;flex-wrap:wrap;gap:8px 18px;background:#FFF8E8;border:1px solid #F0DFB2;
+  border-radius:14px;padding:10px 14px;line-height:1.9}
+.i3d-figimg{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+.i3d-figsvg svg{display:block;width:100%;height:auto}
+.i3d-figlayer{position:absolute;inset:0;pointer-events:none}
+.i3d-figlayer svg{width:100%;height:100%}
+.i3d-ba-after{position:absolute;inset:0;pointer-events:none}
+.i3d-ba-after svg,.i3d-ba-after img{width:100%;height:100%;display:block}
+.i3d-ba{display:flex;align-items:center;gap:12px;margin-top:10px;font-weight:700}
+.i3d-ba input{flex:1;height:44px;accent-color:var(--i3d-navy)}
+@media (prefers-reduced-motion:reduce){
+  .i3d-card *{transition:none!important;animation:none!important}
+}
+@media (max-width:560px){
+  .i3d-card{padding:10px}
+  .i3d-maplabel{font-size:17px}
+  .i3d-sealabel{font-size:18px}
+}

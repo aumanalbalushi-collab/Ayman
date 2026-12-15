@@ -1,21 +1,53 @@
-const V="manhaj-shell-v17",RT="manhaj-rt-v1",PG="manhaj-pages-v1",DATA="manhaj-data-v1";
-const SHELL=["./","index.html","data-core.js","manifest.json","icon-192.png","icon-512.png","emblem.png"];
-const CHUNK=/\/(data-g\d+|ix-[a-z0-9]+|inter-g\d+|catalog|assess)\.js$/;
-// تثبيت متسامح: غياب ملف واحد (أيقونة مثلاً) لا يُفشل الـSW كله (كان addAll ذرّياً)
-// precache للهيكل الأساسي فقط؛ أجزاء البيانات تُخزّن runtime عند أول فتح (DATA)
-// وتبقى عبر تحديثات الهيكل حتى يعمل دون اتصال ما سبق فتحه.
+/* «منهج» service worker v19 — مرحلة ٧ (الأوفلاين الصريح)
+   مبني على standards/proposed/sw.js v18 مع:
+   ١) كاش حزمة الصف manhaj-grade-v1 مستقل ومُدرج في قائمة البقاء:
+      تحديث الهيكل (v19→v20…) لا يمسح ما حمّله الطالب لصفّه.
+   ٢) CHUNK يشمل وحدات مرحلة ٧: exam/student-tools/offline/essay*.
+   ٣) أجزاء البيانات: الكاش أولاً + إعادة تحقق خلفية (تحديث صامت يظهر
+      في الفتح التالي) — فتح فوري دون نت وبلا مهلة شبكة ٣٫٥ ثوانٍ.
+      الهيكل يبقى الشبكة أولاً بمهلة لتصل التحديثات.
+   ٤) طلبات تحميل الحزمة (ترويسة X-Manhaj-Offline) تمرّ للشبكة فقط:
+      الصفحة تحفظها بنفسها في كاش الصف، فلا نسخة مكررة في كاش آخر.
+   ٥) خط Tajawal اللاتيني precache أيضاً (أرقام/إنجليزية دون نت).
+   ٦) صفحة أوفلاين صادقة: ما يعمل وما لا يعمل (PDF الوزارة الخارجي).
+   لا تتبع ولا طلبات لغير ما يطلبه التطبيق أصلاً. */
+const V="manhaj-shell-v19",RT="manhaj-rt-v1",PG="manhaj-pages-v1",DATA="manhaj-data-v1",GRADE="manhaj-grade-v1";
+const KEEP=[V,RT,PG,DATA,GRADE];
+const SHELL=["./","index.html","app.css","app.js","data-core.js","manifest.json",
+ "fonts/tajawal-arabic-400-v1.woff2","fonts/tajawal-arabic-500-v1.woff2","fonts/tajawal-arabic-700-v1.woff2","fonts/tajawal-arabic-800-v1.woff2",
+ "fonts/tajawal-latin-400-v1.woff2","fonts/tajawal-latin-500-v1.woff2","fonts/tajawal-latin-700-v1.woff2","fonts/tajawal-latin-800-v1.woff2",
+ "icon-192.png","icon-512.png","emblem.png"];
+const CHUNK=/\/(data-g\d+|ix-[a-z0-9]+|inter-g\d+|catalog|assess|examdoc|exam|student-tools|offline|offline-sizes|essay|essay-g\d+|i3d|ibook-essay|ibook-essay-ui|manual)\.(js|css)$/;
+// تثبيت متسامح: غياب ملف واحد (أيقونة مثلاً) لا يُفشل الـSW كله
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>Promise.allSettled(SHELL.map(u=>c.add(u)))).then(()=>self.skipWaiting()))});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==RT&&k!==PG&&k!==DATA).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+// التفعيل يمسح كاشات الهيكل القديمة فقط؛ كاش الصف والبيانات والصفحات يبقى
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>KEEP.indexOf(k)<0).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 async function trim(name,max){const c=await caches.open(name);const ks=await c.keys();if(ks.length>max)for(const k of ks.slice(0,ks.length-max))await c.delete(k)}
-const OFFLINE_HTML="<!doctype html><html lang=\"ar\" dir=\"rtl\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>منهج — بدون اتصال</title><body style=\"font-family:sans-serif;text-align:center;padding:48px 20px;background:#0C1B3A;color:#fff\"><h1>منهج</h1><p>أنت بدون اتصال الآن، ولم يُحفظ التطبيق على هذا الجهاز بعد.</p><p>اتصل بالإنترنت مرة واحدة لفتح «منهج»، وبعدها سيعمل ما حفظته بدون نت.</p><button onclick=\"location.reload()\" style=\"padding:14px 28px;font-size:17px;border-radius:12px;border:0;background:#D7A649;color:#0C1B3A;font-weight:800\">حاول مجدداً</button>";
+const OFFLINE_HTML="<!doctype html><html lang=\"ar\" dir=\"rtl\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>منهج — بدون اتصال</title><body style=\"font-family:sans-serif;text-align:center;padding:48px 20px;background:#0C1B3A;color:#fff;line-height:1.9\"><h1>منهج</h1><p>أنت بدون اتصال الآن، ولم يُحفظ التطبيق على هذا الجهاز بعد.</p><p>اتصل بالإنترنت مرة واحدة وافتح «منهج»، ثم اضغط «حمّل صفّي للعمل دون نت» في الرئيسية: بعدها تعمل واجهة التطبيق ومواد صفك وأسئلته واختباراته دون نت.</p><p>كتب وزارة التعليم الخارجية (PDF وروابطها) تحتاج نتاً عند فتحها ما لم تحفظها بنفسك على جهازك أثناء الاتصال.</p><a href=\"./\" style=\"display:inline-block;padding:14px 28px;font-size:17px;border-radius:12px;background:#D7A649;color:#0C1B3A;font-weight:800;text-decoration:none\">حاول مجدداً</a>";
 function fetchTimeout(r,ms){return Promise.race([fetch(r,{cache:"no-cache"}),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),ms))])}
+async function chunkResponse(e,r){
+ // ابحث في كاش الصف أولاً ثم كاش البيانات؛ أعد التحقق خلفياً في نفس الكاش
+ for(const name of [GRADE,DATA]){
+  const c=await caches.open(name);
+  const hit=await c.match(r,{ignoreSearch:true});
+  if(hit){
+   e.waitUntil(fetch(r,{cache:"no-cache"}).then(res=>{if(res.ok)return c.put(r,res.clone())}).catch(()=>{}));
+   return hit;
+  }
+ }
+ const res=await fetch(r);
+ if(res.ok){const cp=res.clone();caches.open(DATA).then(c=>c.put(r,cp)).then(()=>trim(DATA,80))}
+ return res;
+}
 self.addEventListener("fetch",e=>{
  const r=e.request;if(r.method!=="GET")return;
  const u=new URL(r.url);
  if(u.origin===location.origin){
-  const cacheName=CHUNK.test(u.pathname)?DATA:V;
-  // الشبكة أولاً (لتصل التحديثات) مع مهلة: شبكة بطيئة/مقطوعة ترجع للكاش بدل تعليق الطالب
-  e.respondWith(fetchTimeout(r,3500).then(res=>{if(res.ok){const cp=res.clone();caches.open(cacheName).then(c=>c.put(r,cp)).then(()=>{if(cacheName===DATA)trim(DATA,80)})}return res}).catch(async()=>{
+  // تحميل الحزمة الصريح: الشبكة فقط، والصفحة تحفظ في كاش الصف بنفسها
+  if(r.headers.get("x-manhaj-offline")){e.respondWith(fetch(r,{cache:"reload"}));return}
+  if(CHUNK.test(u.pathname)){e.respondWith(chunkResponse(e,r).catch(()=>Response.error()));return}
+  // الهيكل: الشبكة أولاً (لتصل التحديثات) مع مهلة، ثم الكاش
+  e.respondWith(fetchTimeout(r,3500).then(res=>{if(res.ok){const cp=res.clone();caches.open(V).then(c=>c.put(r,cp))}return res}).catch(async()=>{
    const m=await caches.match(r,{ignoreSearch:true});
    if(m)return m;
    if(r.mode==="navigate"){const idx=await caches.match("index.html");if(idx)return idx;
@@ -26,7 +58,7 @@ self.addEventListener("fetch",e=>{
  }
  if(u.hostname==="cdn.jsdelivr.net"||u.hostname==="raw.githubusercontent.com"){
   if(r.destination==="document")return;
-  // صور الكتب والأشكال والخط: الكاش أولاً
+  // صور الكتب والأشكال: الكاش أولاً (ما حُفظ بزر حفظ الكتاب يعمل دون نت)
   e.respondWith((async()=>{
    const hit=await caches.match(u.href,{ignoreVary:true});
    if(hit)return hit;
@@ -37,4 +69,6 @@ self.addEventListener("fetch",e=>{
    }catch(err){return Response.error()}
   })());
  }
+ // غير ذلك (كتب PDF الخارجية من الوزارة وغيرها): لا اعتراض — تحتاج نتاً
+ // ما لم يحفظها الطالب بنفسه؛ الواجهة تقول ذلك صراحة قبل فتحها.
 });
