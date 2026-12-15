@@ -1276,7 +1276,7 @@ function levelResult(){
   var a=lv[x[0]],p=a.n?Math.round(a.ok/a.n*100):0;
   return '<div class="doc"><div class="tt"><b>'+x[0]+'</b><small>وزنه في الوثيقة '+AR(x[1])+'٪ · في اختبارك '+QN(a.n)+' · أجبت صح '+AR(a.ok)+'</small></div><span class="pill'+(a.n&&p>=80?" green":"")+'">'+(a.n?AR(p)+"٪":"—")+'</span></div>';
  }).join("");
- return '<div class="sec">نتيجتك حسب هدف التقويم</div><div class="list">'+rows+'</div><p class="sub" style="margin-top:8px">توزيع تدريبي على نمط الوثيقة (معرفة ٤٠٪ · تطبيق ٤٠٪ · قدرات عليا ٢٠٪) بتصنيف تقريبي من صياغة السؤال، وليس نتيجة رسمية.</p>';
+ return '<div class="sec">نتيجتك حسب هدف التقويم</div><div class="list">'+rows+'</div><p class="sub" style="margin-top:8px">توزيع تدريبي على نمط الوثيقة (معرفة ٤٠٪ · تطبيق ٤٠٪ · قدرات عليا ٢٠٪) بمستوى صريح مسجل لكل سؤال، وليس نتيجة رسمية. بنك الدراسات الحالي معرفة/تطبيق أساساً، وأسئلة القدرات العليا تُبنى مرحلياً.</p>';
 }
 function finishQ(){
  if(Q.done)return;
@@ -1376,6 +1376,7 @@ var ASSESS_DOCS=[
  {s:"العلوم",g:"الصفوف ٥–١٠",u:"https://home.moe.gov.om/images/library/file/Book995595.pdf",d:"أهداف التقويم (معرفة/تطبيق/استدلال)، مستويات الصعوبة، أنواع المفردات، أدوات التقويم المستمر، والأوزان النسبية لامتحان نهاية الفصل."}
 ];
 function qLevel(q){
+ if(q.lv==="معرفة"||q.lv==="تطبيق"||q.lv==="قدرات عليا")return q.lv;
  var t=String(q.q||"");
  if(/لماذا|علّل|علل|فسّر|فسر|قارن|استنتج|ما العلاقة|ما النتيجة|دلّل|دلل|برهن|ما رأيك|قيّم|حلل|حلّل/.test(t))return"قدرات عليا";
  if(/^(ما|من|متى|أين|كم|عرّف|عرف|اذكر|سمِّ|سمّ|ما اسم|ما المقصود)/.test(t.trim()))return"معرفة";
@@ -1390,7 +1391,7 @@ function levelSummary(g){
   var word=p>=80?"متمكّن":p>=50?"يقترب من التمكن":p>0?"يحتاج دعماً":"لم تبدأ بعد";
   return '<div class="doc"><div class="tt"><b>'+l+'</b><small>'+QN(lv[l])+' في بنك الأسئلة · أتقنت '+AR(ok[l])+' · '+word+'</small></div><span class="pill'+(p>=80?" green":"")+'">'+AR(p)+'٪</span></div>';
  }).join("");
- return '<div class="sec">مستواك حسب هدف التقويم</div><div class="list">'+rows+'</div><p class="sub" style="margin-top:8px">تصنيف تدريبي تقريبي من صياغة السؤال، على نمط مستويات التعلم في الوثيقة (معرفة ٤٠٪ · تطبيق/فهم وتطبيق ٤٠٪ · قدرات عليا/استدلال ٢٠٪ في الدراسات الاجتماعية). ليس مستوى رسمياً.</p>';
+ return '<div class="sec">مستواك حسب هدف التقويم</div><div class="list">'+rows+'</div><p class="sub" style="margin-top:8px">مستوى صريح مسجل لكل سؤال بعد تدقيق أكاديمي، على نمط مستويات التعلم في الوثيقة (معرفة ٤٠٪ · تطبيق/فهم وتطبيق ٤٠٪ · قدرات عليا/استدلال ٢٠٪ في الدراسات الاجتماعية). ليس مستوى رسمياً.</p>';
 }
 
 /* ================= بيانات وثائق التقويم (تُحمّل عند الحاجة) ================= */
@@ -1639,7 +1640,7 @@ function renderIQ(){
   var ok=it.pick===0;
   fb='<div class="banner '+(ok?"info":"warn")+'" style="margin:4px 0 8px"><span>'+(ok?"✅":"❌")+'</span><div><b>'+
    (ok?"أحسنت! إجابة صحيحة":"الإجابة الصحيحة: "+esc(q.o[0]))+'</b>'+
-   (q.why?'<br>'+esc(q.why):"")+'</div></div>';
+   (q.why?'<br>'+esc(q.why):"")+(q.src?'<br><small style="opacity:.75">المصدر: '+esc(q.src)+'</small>':"")+'</div></div>';
  }
  frame('<nav class="crumb"><button class="bk2" onclick="exitIQ()">'+svg("back")+'وحدات '+esc(IQZ.subject)+'</button></nav>'+
  '<h2 class="pt">'+esc(IQZ.unit.t||"")+'</h2><p class="sub">'+esc(IQZ.subject)+' · الصف '+GN[IQZ.g]+'</p>'+
