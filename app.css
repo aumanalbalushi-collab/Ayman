@@ -1308,3 +1308,11 @@ html[data-band="senior"] .wel .wm{font-size:52px}
 .banner svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;
   stroke-linecap:round;stroke-linejoin:round}
 .st-hwlist{overflow:hidden}
+/* إصلاح عنوان القارئ في الجوال: سطران بدل القص، وأزرار أصغر في الشاشات الضيقة */
+@media (max-width:520px){
+ .rdtop{gap:5px;padding:6px 8px}
+ .rdtop .ti{white-space:normal;font-size:13.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ .rdtop .ti small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .rdtop .hb{min-width:38px;width:38px;height:38px;padding:0}
+}
+@media (max-width:400px){.rdtop .hb[aria-label="ملء الشاشة"]{display:none}}

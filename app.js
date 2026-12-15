@@ -1,3 +1,4 @@
+if(!window.arN){window.arN=function(n,w){var F={"درجة":["درجة واحدة","درجتان","درجات","درجة"],"دقيقة":["دقيقة واحدة","دقيقتان","دقائق","دقيقة"],"كتاب":["كتاب واحد","كتابان","كتب","كتاباً"],"سؤال":["سؤال واحد","سؤالان","أسئلة","سؤالاً"]};w=w==="سؤالاً"||w==="أسئلة"?"سؤال":w;var f=F[w],x=Number(n),d=function(v){return String(v).replace(/\d/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[c]}).replace(".","٫")};if(!f||isNaN(x))return d(n)+" "+w;if(x!==Math.floor(x))return d(x)+" "+f[3];if(x===1)return f[0];if(x===2)return f[1];var r=x%100;return d(x)+" "+(r>=3&&r<=10?f[2]:f[3])}}
 function QN(n){return AR(n)+' '+(n>2&&n<11?'أسئلة':'سؤالًا')}function PN(n){return AR(n)+' '+(n>2&&n<11?'صفحات':'صفحة')}
 "use strict";
 /* ================= الإعدادات ================= */
@@ -76,15 +77,32 @@ function enhanceA11y(root){try{(root||document).querySelectorAll(".prog").forEac
 var INAPP=/Instagram|FBAN|FBAV|FB_IAB|Line\/|Snapchat|TikTok|musical_ly|Telegram|WhatsApp/i.test(navigator.userAgent);
 var IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 var STANDALONE=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
-var deferred=null;
-window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;var b=$("#instbtn");if(b)b.hidden=false});
-window.addEventListener("appinstalled",function(){deferred=null;toast("تم تثبيت منهج على جهازك");var b=$("#instbtn");if(b)b.hidden=true});
+var deferred=window.__bip||null;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;window.__bip=e});
+window.addEventListener("appinstalled",function(){deferred=null;window.__bip=null;try{localStorage.setItem("manhaj_installed","1")}catch(x){}toast("تم تثبيت منهج على جهازك")});
+/* تثبيت فوري حيث يسمح المتصفح (Chrome/Edge/Samsung على أندرويد والكمبيوتر)، وإرشاد دقيق حسب الجهاز حيث لا يوجد زر تثبيت برمجي (آيفون/آيباد ومتصفحات التطبيقات) */
 function doInstall(){
- if(deferred){deferred.prompt();deferred.userChoice.finally(function(){deferred=null});return}
- sheet('<h3>تثبيت «منهج» على جهازك</h3>'+(IOS?
-  '<p>على الآيفون والآيباد (من متصفح Safari):</p><ol><li>اضغط زر المشاركة <b>⎙</b> أسفل الشاشة.</li><li>اختر «إضافة إلى الشاشة الرئيسية».</li><li>اضغط «إضافة».</li></ol>':
-  '<p>على أندرويد (متصفح Chrome): اضغط القائمة <b>⋮</b> ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p><p>على الكمبيوتر: اضغط أيقونة التثبيت في شريط العنوان.</p>')+
-  (INAPP?'<p class="banner warn">أنت داخل متصفح تطبيق آخر. افتح الرابط في Chrome أو Safari أولاً ثم ثبّت التطبيق.</p>':'')+'<button class="btn" onclick="closeSheet()">حسناً</button>');
+ if(STANDALONE){toast("التطبيق مثبّت ويعمل الآن كتطبيق");return}
+ var d=deferred||window.__bip;
+ if(d&&!INAPP){deferred=null;window.__bip=null;d.prompt();if(d.userChoice)d.userChoice.then(function(c){if(c&&c.outcome==="dismissed")toast("ألغيت التثبيت، تقدر تثبّته في أي وقت من زر «تثبيت»")}).catch(function(){});return}
+ var ua=navigator.userAgent,AND=/Android/i.test(ua),SAMS=/SamsungBrowser/i.test(ua),FF=/Firefox|FxiOS/i.test(ua),CRIOS=/CriOS|EdgiOS/i.test(ua),h='<h3>ثبّت «منهج» على جهازك</h3>';
+ if(INAPP){
+  var host=location.host+location.pathname;
+  h+='<p>أنت فاتح الرابط من داخل تطبيق (مثل إنستغرام)، وهذا المتصفح ما يسمح بالتثبيت.</p>'+
+   (AND?'<p><a class="btn gold" href="intent://'+host+'#Intent;scheme=https;package=com.android.chrome;end">افتح في Chrome</a></p><p>بعدها اضغط زر «تثبيت» مرة ثانية.</p>':
+   '<ol><li>اضغط النقاط <b>⋯</b> أعلى الشاشة.</li><li>اختر «فتح في المتصفح» أو «فتح في Safari».</li><li>من Safari اضغط زر المشاركة <b>⎙</b> ثم «إضافة إلى الشاشة الرئيسية».</li></ol>');
+ }else if(IOS){
+  h+='<p>آبل ما تسمح بزر تثبيت مباشر على الآيفون والآيباد، فالتثبيت من '+(CRIOS?'Chrome':'Safari')+' بخطوتين:</p><ol><li>اضغط زر المشاركة <b>⎙</b> '+(CRIOS?'أعلى الشاشة بجانب الرابط':'أسفل الشاشة')+'.</li><li>اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».</li></ol><p class="sub">'+(CRIOS?'إذا ما لقيت الخيار، حدّث Chrome أو افتح الرابط في Safari. ':'')+'بعدها يفتح «منهج» من أيقونته مثل أي تطبيق.</p>';
+ }else if(SAMS){
+  h+='<ol><li>اضغط القائمة <b>≡</b> أسفل الشاشة.</li><li>اختر «إضافة صفحة إلى» ثم «الشاشة الرئيسية».</li></ol>';
+ }else if(FF){
+  h+='<ol><li>اضغط القائمة <b>⋮</b>.</li><li>اختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية».</li></ol>';
+ }else if(AND){
+  h+='<p>إذا ما ظهرت نافذة التثبيت:</p><ol><li>اضغط القائمة <b>⋮</b> أعلى Chrome.</li><li>اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li></ol><p class="sub">لو كان التطبيق مثبّتاً من قبل، تلقاه في قائمة تطبيقاتك.</p>';
+ }else{
+  h+='<p>في Chrome أو Edge على الكمبيوتر: اضغط أيقونة التثبيت <b>⊕</b> في شريط العنوان، أو من القائمة <b>⋮</b> اختر «تثبيت منهج».</p><p class="sub">لو كان مثبّتاً من قبل، تلقاه في قائمة البرامج.</p>';
+ }
+ sheet(h+'<button class="btn" onclick="closeSheet()">حسناً</button>');
 }
 var SHEET_RETURN=null;
 function sheet(html){closeSheet();SHEET_RETURN=document.activeElement;var s=document.createElement("div");s.className="sheet";s.id="sheet";s.innerHTML='<div class="box" role="dialog" aria-modal="true" aria-label="نافذة">'+html+'</div>';s.addEventListener("click",function(e){if(e.target===s)closeSheet()});s.addEventListener("keydown",function(e){if(e.key==="Escape"){e.preventDefault();closeSheet()}else if(e.key==="Tab"){var f=s.querySelectorAll("button,a[href],input,textarea,select,[tabindex]");f=Array.prototype.filter.call(f,function(x){return!x.disabled&&x.offsetParent!==null});if(!f.length)return;var first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});document.body.appendChild(s);enhanceA11y(s);var hd=s.querySelector("h3");if(hd){if(!hd.id)hd.id="sheet-title";s.querySelector(".box").setAttribute("aria-labelledby","sheet-title");s.querySelector(".box").removeAttribute("aria-label")}var foc=s.querySelector("input,textarea")||s.querySelector("button:not(.x),a[href]")||s.querySelector(".box");if(foc){if(foc.className==="box")foc.setAttribute("tabindex","-1");try{foc.focus()}catch(e){}}}
@@ -576,9 +594,9 @@ function vSpec(k){
  var cols=["#142A5B","#1B3870","#D7A649","#1E7B3C","#8a5a14"];var tot=s.dist.reduce(function(a,x){return a+x[1]},0);
  var h=crumb([["مواصفات الامتحان"]])+'<h2 class="pt">مواصفات الامتحان — '+s.name+'</h2><p class="sub">وفق «وثيقة تقويم تعلم الطلبة في مواد الدراسات الاجتماعية ٥–١٢». لا تُخلط مواصفات صف بآخر.</p>'+
  '<div class="sec">الاختبار القصير</div><table class="tbl"><tr><th>البند</th><th>التفاصيل</th></tr><tr><td>الدرجة</td><td>'+AR(s.quiz.marks)+(s.quiz.marks>=3&&s.quiz.marks<=10?' درجات':' درجة')+'</td></tr><tr><td>الزمن</td><td>'+s.quiz.time+'</td></tr>'+(s.quiz.mcq?'<tr><td>الأسئلة الموضوعية</td><td>'+QN(s.quiz.mcq)+' اختيار من متعدد (درجة لكل سؤال)</td></tr>':'')+'<tr><td>الأسئلة المقالية</td><td>'+s.quiz.essay+'</td></tr>'+(s.quiz.times?'<tr><td>العدد</td><td>'+s.quiz.times+'</td></tr>':'')+'</table>'+
- '<div class="sec">الاختبار النهائي</div><table class="tbl"><tr><th>البند</th><th>التفاصيل</th></tr><tr><td>الدرجة</td><td>'+AR(s.final.marks)+' درجة</td></tr><tr><td>الزمن</td><td>'+s.final.time+'</td></tr><tr><td>الأسئلة الموضوعية</td><td>'+QN(s.final.mcq)+' من نوع الاختيار من متعدد</td></tr><tr><td>الأسئلة المقالية</td><td>'+s.final.essay+'</td></tr><tr><td>التوزيع</td><td>'+s.final.split+'</td></tr></table>'+
+ '<div class="sec">الاختبار النهائي</div><table class="tbl"><tr><th>البند</th><th>التفاصيل</th></tr><tr><td>الدرجة</td><td>'+window.arN(s.final.marks,"درجة")+'</td></tr><tr><td>الزمن</td><td>'+s.final.time+'</td></tr><tr><td>الأسئلة الموضوعية</td><td>'+QN(s.final.mcq)+' من نوع الاختيار من متعدد</td></tr><tr><td>الأسئلة المقالية</td><td>'+s.final.essay+'</td></tr><tr><td>التوزيع</td><td>'+s.final.split+'</td></tr></table>'+
  '<div class="sec">مستويات التعلّم في الأسئلة</div><div class="stack"><i style="width:30%;background:#142A5B">معرفة ٣٠٪</i><i style="width:50%;background:#D7A649;color:#0C1B3A">فهم وتطبيق ٥٠٪</i><i style="width:20%;background:#1E7B3C">قدرات عليا ٢٠٪</i></div><p class="sub">لا تُطرح أسئلة من محتوى رموز الاستجابة السريعة (QR) في الكتاب.</p>'+
- '<div class="sec">توزيع درجات التقويم المستمر ('+AR(tot)+' درجة)</div><div class="stack">'+s.dist.map(function(x,i){return'<i style="width:'+(x[1]/tot*100)+'%;background:'+cols[i%cols.length]+(i===2?";color:#0C1B3A":"")+'" title="'+x[0]+'">'+AR(x[1])+'</i>'}).join("")+'</div><table class="tbl">'+s.dist.map(function(x,i){return'<tr><td><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:'+cols[i%cols.length]+';margin-inline-end:8px"></span>'+x[0]+'</td><td>'+AR(x[1])+'</td></tr>'}).join("")+'</table>'+
+ '<div class="sec">توزيع درجات التقويم المستمر ('+window.arN(tot,"درجة")+')</div><div class="stack">'+s.dist.map(function(x,i){return'<i style="width:'+(x[1]/tot*100)+'%;background:'+cols[i%cols.length]+(i===2?";color:#0C1B3A":"")+'" title="'+x[0]+'">'+AR(x[1])+'</i>'}).join("")+'</div><table class="tbl">'+s.dist.map(function(x,i){return'<tr><td><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:'+cols[i%cols.length]+';margin-inline-end:8px"></span>'+x[0]+'</td><td>'+AR(x[1])+'</td></tr>'}).join("")+'</table>'+
  '<div class="banner info" style="margin-top:14px"><span>📄</span><div>المصدر الرسمي: <a href="https://home.moe.gov.om/images/library/file/Book672441.pdf" target="_blank" rel="noopener" style="font-weight:800">وثيقة تقويم تعلم الطلبة في الدراسات الاجتماعية ٥–١٢</a> · <a href="#/assess/'+(S.g||5)+'" style="font-weight:800">وثائق تقويم كل المواد</a></div></div><div class="row" style="margin-top:18px">'+GRADES.filter(function(g){return band(g)===k}).map(function(g){return'<a class="btn ghost sm" href="#/g/'+g+'">الصف '+GN[g]+'</a>'}).join("")+'</div>';
  frame(h);
 }
@@ -594,10 +612,10 @@ function vExam(g){
  var us=D.units[g]||[];var wr=(S.wrong[g]||[]).length;
  var gr=(D.groups&&D.groups[g])||[];
  var tl=[];
- if(gr.length>1){gr.forEach(function(G,k){tl.push(tile("#/quiz/"+g+"/quick/"+k,"quiz","اختبار قصير: "+G.n,AR(modeOf(g,"quick").n)+" أسئلة اختيار من متعدد من هذا الكتاب."));tl.push(tile("#/quiz/"+g+"/final/"+k,"clock","محاكاة الاختبار النهائي: "+G.n,AR(modeOf(g,"final").n)+" سؤالاً موزعة على وحدات هذا الكتاب، بمؤقت."))})}
- else{tl.push(tile("#/quiz/"+g+"/quick","quiz","اختبار قصير",AR(modeOf(g,"quick").n)+" أسئلة اختيار من متعدد كما في الاختبار القصير (الجزء الموضوعي من "+AR(sp.quiz.marks)+" درجة)."));tl.push(tile("#/quiz/"+g+"/final","clock","محاكاة الاختبار النهائي",AR(modeOf(g,"final").n)+" سؤالاً موزعة على وحدات الكتاب، بمؤقت. تمثّل الجزء الموضوعي من اختبار "+AR(sp.final.marks)+" درجة."))}
+ if(gr.length>1){gr.forEach(function(G,k){tl.push(tile("#/quiz/"+g+"/quick/"+k,"quiz","اختبار قصير: "+G.n,window.arN(modeOf(g,"quick").n,"أسئلة")+" اختيار من متعدد من هذا الكتاب."));tl.push(tile("#/quiz/"+g+"/final/"+k,"clock","محاكاة الاختبار النهائي: "+G.n,window.arN(modeOf(g,"final").n,"سؤالاً")+" موزعة على وحدات هذا الكتاب، بمؤقت."))})}
+ else{tl.push(tile("#/quiz/"+g+"/quick","quiz","اختبار قصير",window.arN(modeOf(g,"quick").n,"أسئلة")+" اختيار من متعدد كما في الاختبار القصير (الجزء الموضوعي من "+window.arN(sp.quiz.marks,"درجة")+")."));tl.push(tile("#/quiz/"+g+"/final","clock","محاكاة الاختبار النهائي",window.arN(modeOf(g,"final").n,"سؤالاً")+" موزعة على وحدات الكتاب، بمؤقت. تمثّل الجزء الموضوعي من اختبار "+window.arN(sp.final.marks,"درجة")+"."))}
  tl.push(tile("#/quiz/"+g+"/daily","trophy","تحدّي اليوم","٥ أسئلة جديدة كل يوم."));
- tl.push(tile("#/quiz/"+g+"/wrong","flash","مراجعة أخطائي",wr?"لديك "+AR(wr)+" سؤالاً أخطأت فيه":"لا توجد أخطاء محفوظة بعد"));
+ tl.push(tile("#/quiz/"+g+"/wrong","flash","مراجعة أخطائي",wr?"لديك "+window.arN(wr,"سؤالاً")+" أخطأت فيه":"لا توجد أخطاء محفوظة بعد"));
  tl.unshift(tile("#/full/"+g+"/"+encodeURIComponent("الدراسات الاجتماعية"),"quiz","اختبر نفسك — اختبار كامل","موضوعي ومقالي بمؤقّت، ثم ورقة تقرير تحمّلها"));
  var tiles=tl.join("");
  function utile(u,i,lab){var c=bk.filter(function(q){return q.u===i+1}).length;return'<a class="tile" href="#/quiz/'+g+'/unit/'+(i+1)+'">'+ico("book")+'<div><b>الوحدة '+AR(lab)+'</b><span class="d">'+esc(u)+'</span><span class="d">'+QN(c)+'</span></div></a>'}
@@ -684,7 +702,7 @@ function levelResult(){
 function finishQ(){
  if(Q.done)return;
  var un=Q.list.filter(function(x){return x.pick===null}).length;
- if(un&&Q.left!==0&&!Q.confirmed&&Q.m.min){Q.confirmed=true;sheet('<h3>لم تجب عن '+AR(un)+' سؤال</h3><p>هل تريد إنهاء الاختبار الآن؟</p><div class="row"><button class="btn gold" onclick="closeSheet();finishQ()">نعم، أنهِ الاختبار</button><button class="btn ghost" onclick="Q.confirmed=false;closeSheet()">أكمل الإجابة</button></div>');return}
+ if(un&&Q.left!==0&&!Q.confirmed&&Q.m.min){Q.confirmed=true;sheet('<h3>لم تجب عن '+window.arN(un,"سؤال")+'</h3><p>هل تريد إنهاء الاختبار الآن؟</p><div class="row"><button class="btn gold" onclick="closeSheet();finishQ()">نعم، أنهِ الاختبار</button><button class="btn ghost" onclick="Q.confirmed=false;closeSheet()">أكمل الإجابة</button></div>');return}
  Q.done=true;clearInterval(QT);
  var sc=Q.list.filter(function(x){return x.pick===0}).length,tot=Q.list.length,pct=Math.round(sc/tot*100),m=Q.m;
  Q.list.forEach(function(x){if(x.pick!==null||Q.mode==="quick"||Q.mode==="final")markQ(Q.g,x.q.id,x.pick===0)});
@@ -693,7 +711,7 @@ function finishQ(){
  touchStreak();save();
  var msg=pct>=90?"مستوى متميز! استمر":pct>=75?"أداء جيد جداً":pct>=50?"أداء مقبول، راجع الأسئلة الخاطئة":"تحتاج مراجعة الدروس، ابدأ من الصفحات المشار إليها";
  var sp=D.spec[band(Q.g)];
- var extra=Q.mode==="quick"?'<p class="sub">هذا الجزء الموضوعي. الاختبار القصير الكامل '+AR(sp.quiz.marks)+(sp.quiz.marks>=3&&sp.quiz.marks<=10?' درجات':' درجة')+'، ويضاف إليه جزء الأسئلة المقالية.</p>':Q.mode==="final"?'<p class="sub">هذا الجزء الموضوعي ('+QN(sp.final.mcq)+'). الاختبار النهائي '+AR(sp.final.marks)+' درجة ويضاف إليه الجزء المقالي. جرّب امتحانات المكتبة للجزء المقالي.</p>':"";
+ var extra=Q.mode==="quick"?'<p class="sub">هذا الجزء الموضوعي. الاختبار القصير الكامل '+AR(sp.quiz.marks)+(sp.quiz.marks>=3&&sp.quiz.marks<=10?' درجات':' درجة')+'، ويضاف إليه جزء الأسئلة المقالية.</p>':Q.mode==="final"?'<p class="sub">هذا الجزء الموضوعي ('+QN(sp.final.mcq)+'). الاختبار النهائي '+window.arN(sp.final.marks,"درجة")+' ويضاف إليه الجزء المقالي. جرّب امتحانات المكتبة للجزء المقالي.</p>':"";
  var rv=Q.list.map(function(x,i){var ok=x.pick===0;return'<div class="rv '+(ok?"ok":"no")+'"><p>'+AR(i+1)+'. '+esc(x.q.q)+'</p><small>إجابتك: '+(x.pick===null?"لم تجب":esc(x.q.o[x.pick]))+'</small>'+(ok?"":'<small style="color:var(--ok);font-weight:700">الصحيحة: '+esc(x.q.o[0])+'</small>')+(x.q.p?'<small>المرجع: صفحة '+esc(x.q.p)+' · <a href="'+bookLink(Q.g,x.q)+'" style="color:var(--navy);font-weight:700">افتح الصفحة</a></small>':"")+'</div>'}).join("");
  frame(crumb([["الصف "+GN[Q.g],"#/g/"+Q.g],["امتحن نفسك","#/exam/"+Q.g],["النتيجة"]])+'<div class="qwrap"><div class="card res"><div class="ring" style="--p:'+pct+'"><span>'+AR(sc)+'/'+AR(tot)+'<small>'+AR(pct)+'٪</small></span></div><h2 style="margin:0 0 4px">'+msg+'</h2>'+extra+'<div class="row" style="justify-content:center"><button class="btn gold" onclick="vQuiz('+Q.g+',\''+Q.mode+'\',\''+(Q.param||"")+'\')">إعادة المحاولة</button><a class="btn ghost" href="#/exam/'+Q.g+'">رجوع</a></div></div>'+levelResult()+'<div class="sec">مراجعة الإجابات</div>'+rv+'</div>',{noBanner:true});
 }
@@ -824,7 +842,7 @@ function distTable(doc){
  var tot=doc.table.reduce(function(a,x){return a+x[1]},0);
  var cols=["#142A5B","#1B3870","#D7A649","#1E7B3C","#8a5a14","#6E59D9","#0B8FD1"];
  return '<div class="stack" style="margin-top:10px">'+doc.table.map(function(x,i){return '<i style="width:'+(x[1]/tot*100)+'%;background:'+cols[i%cols.length]+(i===2?";color:#0C1B3A":"")+'" title="'+esc(x[0])+'">'+AR(x[1])+'</i>'}).join("")+'</div>'+
- '<table class="tbl" style="margin-top:8px">'+doc.table.map(function(x){return '<tr><td>'+esc(x[0])+'</td><td>'+AR(x[1])+' درجة</td></tr>'}).join("")+'</table>'+
+ '<table class="tbl" style="margin-top:8px">'+doc.table.map(function(x){return '<tr><td>'+esc(x[0])+'</td><td>'+window.arN(x[1],"درجة")+'</td></tr>'}).join("")+'</table>'+
  (doc.w?'<p class="sub" style="margin:8px 0 0">أهداف التقويم: '+Object.keys(doc.w).map(function(k){return esc(k)+" "+AR(doc.w[k])+"٪"}).join(" · ")+'</p>':"")+
  '<div class="row" style="margin-top:10px"><a class="btn ghost sm" href="'+doc.u+'" target="_blank" rel="noopener">الوثيقة الرسمية</a></div>';
 }
@@ -837,9 +855,9 @@ function vAssess(g){
  '<p class="sub">مرجعك الرسمي من وزارة التعليم: كيف تُقوَّم في المدرسة، وبأي أدوات، وكيف تتوزع الدرجات.</p>'+
  '<div class="banner warn"><span aria-hidden="true">'+svg("warn")+'</span><div><b>تنبيه مهم:</b> تدريبك داخل «منهج» تقويم ذاتي/تكويني يساعدك تستعد، ونقاطه ونتائجه لا تدخل في درجاتك الرسمية. التقويم الرسمي يكون في مدرستك وبأدوات الوثيقة.</div></div>'+
  (sp?'<div class="sec">الدراسات الاجتماعية · الصف '+GN[g]+'</div>'+
- '<div class="card"><b>تقسيم الدرجات: تقويم مستمر + امتحان نهاية الفصل ('+AR(tot)+' درجة)</b><div class="stack" style="margin-top:12px">'+sp.dist.map(function(x,i){var cols=["#142A5B","#1B3870","#D7A649","#1E7B3C","#8a5a14"];return '<i style="width:'+(x[1]/tot*100)+'%;background:'+cols[i%cols.length]+(i===2?";color:#0C1B3A":"")+'" title="'+esc(x[0])+'">'+AR(x[1])+'</i>'}).join("")+'</div><table class="tbl" style="margin-top:8px">'+
- sp.dist.map(function(x){return '<tr><td>'+esc(x[0])+'</td><td>'+AR(x[1])+' درجة</td></tr>'}).join("")+'</table>'+
- '<p class="sub" style="margin:10px 0 0">انتبه للفرق بين الأدوات كما في الوثيقة: <b>الأسئلة القصيرة</b> أسئلة محدودة أثناء التعلم، و<b>الاختبارات القصيرة</b> اختبارات فصلية قصيرة بدرجة محددة، و<b>امتحان نهاية الفصل الدراسي</b> هو الامتحان الختامي الأكبر وزناً.</p><p class="sub" style="margin:6px 0 0">الاختبار القصير '+AR(sp.quiz.marks)+' درجة ('+esc(sp.quiz.time)+')، وامتحان نهاية الفصل '+AR(sp.final.marks)+' درجة ('+esc(sp.final.time)+'). أهداف التقويم في الأسئلة: معرفة ٤٠٪، تطبيق (فهم وتطبيق) ٤٠٪، قدرات عليا (استدلال) ٢٠٪ — وتُوزَّع اختباراتك التدريبية هنا بنفس النسب قدر الإمكان.</p>'+
+ '<div class="card"><b>تقسيم الدرجات: تقويم مستمر + امتحان نهاية الفصل ('+window.arN(tot,"درجة")+')</b><div class="stack" style="margin-top:12px">'+sp.dist.map(function(x,i){var cols=["#142A5B","#1B3870","#D7A649","#1E7B3C","#8a5a14"];return '<i style="width:'+(x[1]/tot*100)+'%;background:'+cols[i%cols.length]+(i===2?";color:#0C1B3A":"")+'" title="'+esc(x[0])+'">'+AR(x[1])+'</i>'}).join("")+'</div><table class="tbl" style="margin-top:8px">'+
+ sp.dist.map(function(x){return '<tr><td>'+esc(x[0])+'</td><td>'+window.arN(x[1],"درجة")+'</td></tr>'}).join("")+'</table>'+
+ '<p class="sub" style="margin:10px 0 0">انتبه للفرق بين الأدوات كما في الوثيقة: <b>الأسئلة القصيرة</b> أسئلة محدودة أثناء التعلم، و<b>الاختبارات القصيرة</b> اختبارات فصلية قصيرة بدرجة محددة، و<b>امتحان نهاية الفصل الدراسي</b> هو الامتحان الختامي الأكبر وزناً.</p><p class="sub" style="margin:6px 0 0">الاختبار القصير '+window.arN(sp.quiz.marks,"درجة")+' ('+esc(sp.quiz.time)+')، وامتحان نهاية الفصل '+window.arN(sp.final.marks,"درجة")+' ('+esc(sp.final.time)+'). أهداف التقويم في الأسئلة: معرفة ٤٠٪، تطبيق (فهم وتطبيق) ٤٠٪، قدرات عليا (استدلال) ٢٠٪ — وتُوزَّع اختباراتك التدريبية هنا بنفس النسب قدر الإمكان.</p>'+
  '<div class="row" style="margin-top:12px"><a class="btn sm" href="#/spec/'+band(g)+'">مواصفات الامتحان كاملة</a><a class="btn ghost sm" href="#/exam/'+g+'">تدرّب الآن</a></div></div>'
 :'<div class="card"><b>تقسيم درجات صفك · الصف '+GN[g]+'</b><p style="margin:6px 0 0">'+(g<=2?'جميع المواد تقويم مستمر ١٠٠٪، بلا امتحان نهاية فصل، بنظام العام الدراسي.':'المواد الأساسية: اختبارات قصيرة ٣٠٪ + أدوات تقويم أخرى ٧٠٪، والمواد المصاحبة تقويم مستمر ١٠٠٪، وبلا امتحان نهاية فصل.')+' جدول كل مادة التفصيلي في وثيقتها الرسمية أدناه — لا نعرض رقماً غير موثق.</p></div>')+
  '<div id="assessdocs"><div class="skel"></div><div class="skel"></div></div>'+
@@ -874,7 +892,7 @@ function subjectGrid(g){
  if(!subs.length)return '<div class="card empty">لا مواد مسجلة لهذا الصف بعد.</div>';
  return '<div class="subgrid">'+subs.map(function(s){
   var n=(MOE||[]).filter(function(b){return b.g===g&&b.s===s}).length;
-  return '<a href="#/subject/'+g+'/'+encodeURIComponent(s)+'"><b>'+esc(s)+'</b><small>'+AR(n)+' كتاب · الصف '+GN[g]+'</small></a>';
+  return '<a href="#/subject/'+g+'/'+encodeURIComponent(s)+'"><b>'+esc(s)+'</b><small>'+window.arN(n,"كتاب")+' · الصف '+GN[g]+'</small></a>';
  }).join("")+'</div>';
 }
 function assessDocFor(subject){
@@ -904,7 +922,7 @@ function vSubject(g,subject){
   out+='<div class="sec">تقسيم الدرجات والتقويم</div><div class="card" id="subdist">';
   if(isSocial){
    var sp=D.spec[band(g)],tot=sp.dist.reduce(function(a,x){return a+x[1]},0);
-   out+='<b>أدوات التقويم ('+AR(tot)+' درجة)</b><table class="tbl" style="margin-top:8px">'+sp.dist.map(function(x){return '<tr><td>'+esc(x[0])+'</td><td>'+AR(x[1])+' درجة</td></tr>'}).join("")+'</table>'+
+   out+='<b>أدوات التقويم ('+window.arN(tot,"درجة")+')</b><table class="tbl" style="margin-top:8px">'+sp.dist.map(function(x){return '<tr><td>'+esc(x[0])+'</td><td>'+window.arN(x[1],"درجة")+'</td></tr>'}).join("")+'</table>'+
    '<p class="sub" style="margin:8px 0 0">أهداف التقويم: معرفة ٤٠٪ · تطبيق ٤٠٪ · قدرات عليا ٢٠٪.</p>';
   }else if(doc){
    out+='<p style="margin:0">'+esc(doc.d)+'</p>';
@@ -919,7 +937,7 @@ function vSubject(g,subject){
   }else{
    out+='<div class="grid" id="subtrain">'+tile(ibookHref(g,subject),"book","الكتاب التفاعلي","كتب المادة الرسمية وأسئلتها التفاعلية حسب ما يتوفر لصفك")+tile("#/full/"+g+"/"+encodeURIComponent(subject),"quiz","اختبر نفسك — اختبار كامل","موضوعي ومقالي بمؤقّت، ثم ورقة تقرير تحمّلها")+'</div>';
   }
-  out+='<div class="sec">مفضلتي من هذه المادة</div><div class="card">'+(favN?('لديك '+AR(favN)+' كتاب مفضل من '+esc(subject)+' في الصف '+GN[g]+'. <a href="#/moe/'+g+'" onclick="abFavLink()" style="font-weight:800">عرض المفضلة</a>'):'لا كتب مفضلة من هذه المادة بعد. اضغط نجمة أي كتاب لحفظه في قسمك.')+'</div>';
+  out+='<div class="sec">مفضلتي من هذه المادة</div><div class="card">'+(favN?('لديك '+window.arN(favN,"كتاب")+' مفضل من '+esc(subject)+' في الصف '+GN[g]+'. <a href="#/moe/'+g+'" onclick="abFavLink()" style="font-weight:800">عرض المفضلة</a>'):'لا كتب مفضلة من هذه المادة بعد. اضغط نجمة أي كتاب لحفظه في قسمك.')+'</div>';
   w.innerHTML=out;
   if(!isSocial)loadInteractive(g).then(function(){var t=$("#subtrain");if(t)t.innerHTML=ibookTile(g,subject)+tile("#/full/"+g+"/"+encodeURIComponent(subject),"quiz","اختبر نفسك — اختبار كامل","موضوعي ومقالي بمؤقّت، ثم ورقة تقرير تحمّلها")}).catch(function(){});
  }).catch(function(){

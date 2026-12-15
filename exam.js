@@ -1,3 +1,4 @@
+if(!window.arN){window.arN=function(n,w){var F={"درجة":["درجة واحدة","درجتان","درجات","درجة"],"دقيقة":["دقيقة واحدة","دقيقتان","دقائق","دقيقة"],"كتاب":["كتاب واحد","كتابان","كتب","كتاباً"],"سؤال":["سؤال واحد","سؤالان","أسئلة","سؤالاً"]};w=w==="سؤالاً"||w==="أسئلة"?"سؤال":w;var f=F[w],x=Number(n),d=function(v){return String(v).replace(/\d/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[c]}).replace(".","٫")};if(!f||isNaN(x))return d(n)+" "+w;if(x!==Math.floor(x))return d(x)+" "+f[3];if(x===1)return f[0];if(x===2)return f[1];var r=x%100;return d(x)+" "+(r>=3&&r<=10?f[2]:f[3])}}
 /* =====================================================================
    «منهج» — اختبر نفسك: اختبار كامل + ورقة تقرير (المرحلة السابعة)
    ---------------------------------------------------------------------
@@ -143,6 +144,8 @@ function feNormBankItem(raw, type, fallbackId) {
   if (!raw || typeof raw !== "object") return null;
   var q = String(fePick(raw, ["q", "question", "prompt", "text"]) || "").trim();
   if (!q) return null;
+  /* طلب المعلم: لا أسئلة صح/خطأ في الاختبارات؛ الموضوعي اختيار من متعدد وإكمال ومطابقة وترتيب */
+  if (type === "tf" || type === "tfj") return null;
   var lv = feLevel(fePick(raw, ["lv", "level"]), q);
   var base = {
     id: String(raw.id || fallbackId), type: type, q: q, lv: lv,
@@ -225,7 +228,7 @@ function feNormBankPayload(payload) {
 }
 
 /* ---------- تجميع الاختبار ----------
-   الهدف بالدرجات: مقالي ٥٠٪ · اختيار من متعدد ٣٥٪ · صح/خطأ وإكمال ١٥٪،
+   الهدف بالدرجات: مقالي ٥٠٪ · اختيار من متعدد ٣٥٪ · إكمال ١٥٪،
    وداخلها مستويات معرفة/تطبيق/قدرات عليا ٤٠/٤٠/٢٠ قدر الإمكان.
    عند نقص أي بنك يُعوَّض من البنوك الأخرى، وإن نقص المجموع يُعرض
    التوزيع الفعلي بصدق قبل البدء — لا أسئلة مكررة ولا حشو. */
@@ -255,12 +258,13 @@ function feDeriveTf(src, rng) {
 }
 function feFillEligible(src) {
   var a = String(src.o && src.o[0] || "").trim();
-  return a.length >= 2 && a.length <= 30 && a.split(/\s+/).length <= 4;
+  /* الإكمال يصلح فقط لجذع ينتهي بنقطتين (جملة تُكمَل)، لا لسؤال استفهامي */
+  return a.length >= 2 && a.length <= 30 && a.split(/\s+/).length <= 4 && /[:：]\s*$/.test(String(src.q || ""));
 }
 function feDeriveFill(src) {
   return {
     id: "dfill:" + src.id, type: "fill", lv: src.lv, marks: 1, unit: src.unit || "", src: src.src || "",
-    q: "أكمل الفراغ: الإجابة الصحيحة عن السؤال «" + src.q + "» هي: ______",
+    q: "أكمل الفراغ بما يناسب: " + String(src.q).replace(/[:：]\s*$/, "") + " ______.",
     accept: [src.o[0]], why: src.why || "", derived: true, srcId: src.id,
     hint: "عدد كلمات الإجابة: " + feAr(String(src.o[0]).trim().split(/\s+/).length)
   };
@@ -284,11 +288,8 @@ function feAssemble(pools, size, rng, plan) {
       } else rest.push(src);
     });
     mcqPool = [];
-    rest.forEach(function (src) {
-      if (closedMarksAvail < tg.closed && !usedSrc[src.id]) {
-        closedPool.push(feDeriveTf(src, rng)); usedSrc[src.id] = 1; closedMarksAvail += 1;
-      } else mcqPool.push(src);
-    });
+    /* لا اشتقاق صح/خطأ (طلب المعلم)؛ ما تبقى يبقى اختياراً من متعدد */
+    mcqPool = rest;
   }
   var levelGot = { "معرفة": 0, "تطبيق": 0, "قدرات عليا": 0 };
   var levelWant = {};
@@ -600,10 +601,10 @@ function feReportBody(res) {
     : res.plan.levelMapped ? "هدف محوَّل تدريبياً" : "الهدف") : "الهدف (وثيقة التقويم)";
   if (res.spec) {
     h += '<div class="rpt-note"><b>نمط الاختبار ومرجعه:</b> ' + feEsc(res.spec.patternName) +
-      " · " + feAr(res.spec.marks) + " درجة" + (res.spec.marksOfficial ? " (وثيقة المادة)" : " (تدريبي)") +
-      " · " + feAr(res.spec.minutes) + " دقيقة" + (res.spec.minutesOfficial ? " (منصوص)" : " (تدريبي)") +
+      " · " + window.arN(res.spec.marks,"درجة")+"" +
+      " · " + window.arN(res.spec.minutes,"دقيقة")+"" +
       "<br>المرجع: " + feEsc(res.spec.source.title) +
-      (res.plan && res.plan.labels ? "<br>" + res.plan.labels.map(feEsc).join(" · ") : "") + "</div>";
+      "</div>";
   }
   h += '<h3>نتيجتك حسب مستوى السؤال</h3><table><tr><th>المستوى</th><th>درجتك</th><th>النسبة</th><th>وزنه في اختبارك</th><th>' + lvlHead + '</th><th></th></tr>';
   FE_LEVELS.forEach(function (l) {
@@ -772,7 +773,7 @@ function feStartTimer() {
     if (el) {
       el.textContent = feFmtClock(left);
       el.classList.toggle("warn", left <= 300);
-      el.setAttribute("aria-label", "الوقت المتبقي " + feAr(Math.floor(left / 60)) + " دقيقة و" + feAr(left % 60) + " ثانية");
+      el.setAttribute("aria-label", "الوقت المتبقي " + window.arN(Math.floor(left / 60),"دقيقة")+" و" + feAr(left % 60) + " ثانية");
     }
     [600, 300, 60].forEach(function (t) {
       if (left <= t && !announced[t]) {
@@ -792,7 +793,7 @@ function vFull(g, subjectParam) {
   feClearTimer();
   frame(crumb([["الصف " + GN[g], "#/g/" + g], ["اختبر نفسك — اختبار كامل"]]) +
     '<h2 class="pt">اختبر نفسك — اختبار كامل</h2>' +
-    '<p class="sub">اختبار واحد يجمع اختياراً من متعدد وصح/خطأ وإكمال فراغ وأسئلة مقالية تكتبها بنفسك، ' +
+    '<p class="sub">اختبار واحد يجمع اختياراً من متعدد وإكمال فراغ وأسئلة مقالية تكتبها بنفسك، ' +
     'بمؤقّت وتوزيع معرفة/تطبيق/قدرات عليا، ثم ورقة تقرير تحمّلها.</p>' +
     '<div id="fe-body"><div class="skel"></div><div class="skel"></div></div>');
   var need = [loadInteractive(g).catch(function () { return null; }), feLoadEssay(g)];
@@ -835,7 +836,7 @@ function feRenderSetup() {
         : "المقالي لهذه المادة يُبنى مرحلياً";
       return '<button type="button" class="fe-sub' + (s === FE_SETUP.subject ? " on" : "") +
         '" data-fx="subject" data-arg="' + feEsc(s) + '" aria-pressed="' + (s === FE_SETUP.subject) + '">' +
-        '<b>' + feEsc(s) + '</b><small>' + feAr(pools.mcq.length) + ' سؤال اختيار · ' + ess + '</small></button>';
+        '<b>' + feEsc(s) + '</b><small>' + window.arN(pools.mcq.length,"سؤال")+' اختيار · ' + ess + '</small></button>';
     }).join("") + '</div>';
   }
   if (window.MANHAJ_EXAMDOC && FE_SETUP.subject) {
@@ -849,20 +850,20 @@ function feRenderSetup() {
         var on = o.id === FE_SETUP.pattern;
         return '<button type="button" class="fe-size' + (on ? " on" : "") +
           '" data-fx="pattern" data-arg="' + o.id + '" aria-pressed="' + on + '">' +
-          '<b>' + o.name + '</b><small>' + feAr(o.spec.marks) + ' درجة' +
-          (o.spec.marksOfficial ? "" : " (تدريبي)") + ' · ' + feAr(o.spec.minutes) + ' دقيقة' +
-          (o.spec.minutesOfficial ? "" : " (تدريبي)") +
+          '<b>' + o.name + '</b><small>' + window.arN(o.spec.marks,"درجة")+'' +
+          "" + ' · ' + window.arN(o.spec.minutes,"دقيقة")+'' +
+          "" +
           (o.spec.availability === "training" ? ' · نمط تدريبي' : "") + '</small></button>';
       }).join("") + '</div>';
     var curSpec = MANHAJ_EXAMDOC.edResolve(g, FE_SETUP.subject, FE_SETUP.pattern);
-    h += '<p class="sub" style="margin:8px 0 0">' + feEsc(MANHAJ_EXAMDOC.edSpecReference(curSpec)) +
-      '<br>المرجع: ' + feEsc(curSpec.source.title) + '</p>';
+    /* نص قصير للطالب بدل تفاصيل الوثيقة الفنية */
+    h += '<p class="sub" style="margin:8px 0 0">' + (curSpec && curSpec.available ? 'مبني على مواصفات وثيقة تقويم تعلّم الطلبة' : '') + '</p>';
   } else {
     h += '<div class="sec">حجم الاختبار</div><div class="fe-sizes" role="group" aria-label="حجم الاختبار">' +
       FE_SIZES.map(function (z) {
         return '<button type="button" class="fe-size' + (z.marks === FE_SETUP.size ? " on" : "") +
           '" data-fx="size" data-arg="' + z.marks + '" aria-pressed="' + (z.marks === FE_SETUP.size) + '">' +
-          '<b>' + z.t + '</b><small>' + feAr(z.marks) + ' درجة · ' + feAr(z.min) + ' دقيقة</small></button>';
+          '<b>' + z.t + '</b><small>' + window.arN(z.marks,"درجة")+' · ' + window.arN(z.min,"دقيقة")+'</small></button>';
       }).join("") + '</div>';
   }
   h += '<div class="card fe-name"><label for="fe-name"><b>اسمك في ورقة الاختبار والتقرير</b> <small>(اختياري، يبقى على جهازك فقط)</small></label>' +
@@ -872,7 +873,7 @@ function feRenderSetup() {
   if (selPools && !selPools.essay.length) {
     h += '<div class="banner warn"><span>ℹ️</span><div>الأسئلة المقالية لمادة <b>' + feEsc(FE_SETUP.subject) +
       '</b> في الصف ' + GN[g] + ' تُبنى مرحلياً ولم تصل بعد، فسيكون هذا الاختبار موضوعياً فقط ' +
-      '(اختيار + صح/خطأ + إكمال). اختر مادة وصلها المقالي لاختبار كامل بمقالي.</div></div>';
+      '(اختيار من متعدد + إكمال). اختر مادة وصلها المقالي لاختبار كامل بمقالي.</div></div>';
   }
   h += '<div class="row" style="margin-top:16px">' +
     '<button type="button" class="btn gold fe-big" data-fx="preview"' + (FE_SETUP.subject ? "" : " disabled") +
@@ -905,7 +906,7 @@ function fePreview() {
   var built = feAssemble(pools, size, null, plan);
   if (spec && spec.pattern === "quiz" ? !built.items.length : (built.items.length < 5 || built.totalMarks < 10)) {
     sheet('<h3>لا أسئلة كافية بعد</h3><p>بنك مادة <b>' + feEsc(subject) + '</b> في الصف ' + GN[g] +
-      ' لا يكفي لاختبار كامل الآن (' + feAr(built.items.length) + ' أسئلة فقط). جرّب مادة أخرى، ' +
+      ' لا يكفي لاختبار كامل الآن (' + window.arN(built.items.length,"أسئلة")+' فقط). جرّب مادة أخرى، ' +
       'وستُبنى أسئلة هذه المادة مرحلياً.</p><div class="row"><button class="btn" data-fx="close-sheet">حسناً</button></div>');
     return;
   }
@@ -930,20 +931,18 @@ function feRenderPreview() {
   var derived = FE.items.filter(function (x) { return x.derived; }).length;
   var h = '<div class="card"><h3 style="margin:0 0 4px">ورقة اختبارك جاهزة</h3>' +
     '<p class="sub" style="margin:0">' + feEsc(FE.subject) + ' · الصف ' + GN[FE.g] + ' · ' +
-    feAr(FE.items.length) + ' سؤالاً · ' + feAr(dist.total) + ' درجة · ' + feAr(FE.min) + ' دقيقة بمؤقّت</p>' +
-    (FE.spec && window.MANHAJ_EXAMDOC ? MANHAJ_EXAMDOC.edPreviewHtml(FE.spec, FE.plan, FE.items) : "") +
+    window.arN(FE.items.length,"سؤالاً")+' · ' + window.arN(dist.total,"درجة")+' · ' + window.arN(FE.min,"دقيقة")+' بمؤقّت</p>' +
+    /* ملخص فني الوثيقة (edPreviewHtml) أُزيل من شاشة الطالب؛ يبقى جدول واحد واضح */
     '<table class="tbl" style="margin-top:12px"><tr><th>القسم</th><th>الأسئلة</th><th>الدرجات</th></tr>' +
     Object.keys(FE_TYPE_T).filter(function (t) { return dist.byType[t].n; }).map(function (t) {
       return '<tr><td>' + FE_TYPE_T[t] + '</td><td>' + feAr(dist.byType[t].n) + '</td><td>' + feAr(dist.byType[t].marks) + '</td></tr>';
     }).join("") + '</table>' +
-    '<table class="tbl" style="margin-top:10px"><tr><th>المستوى</th><th>درجاته في اختبارك</th><th>نسبته الفعلية</th><th>هدف وثيقة التقويم</th></tr>' +
+    '<table class="tbl" style="margin-top:10px"><tr><th>المستوى</th><th>الدرجات</th></tr>' +
     FE_LEVELS.map(function (l) {
-      var m = dist.byLevel[l].marks, p = dist.total ? Math.round(m / dist.total * 100) : 0;
-      return '<tr><td>' + l + '</td><td>' + feAr(m) + '</td><td>' + feAr(p) + '٪</td><td>' + feAr(FE_LEVEL_TARGET[l]) + '٪</td></tr>';
+      return '<tr><td>' + l + '</td><td>' + feAr(dist.byLevel[l].marks) + '</td></tr>';
     }).join("") + '</table>';
   if (dist.total < FE.size) {
-    h += '<div class="banner warn" style="margin-top:12px"><span>ℹ️</span><div>طلبتَ ' + feAr(FE.size) +
-      ' درجة، وبنك هذه المادة يكفي الآن لـ<b>' + feAr(dist.total) + ' درجة</b> فقط دون تكرار أسئلة. ' +
+    h += '<div class="banner warn" style="margin-top:12px"><span>ℹ️</span><div>طلبتَ ' + window.arN(FE.size,"درجة")+'، وبنك هذه المادة يكفي الآن لـ<b>' + window.arN(dist.total,"درجة")+'</b> فقط دون تكرار أسئلة. ' +
       'هذا اختبارك الفعلي كما هو موضح أعلاه.</div></div>';
   }
   if (!dist.byType.essay.n) {
@@ -951,7 +950,7 @@ function feRenderPreview() {
       'لأن بنك المقالي لهذه المادة لم يصل بعد؛ الاختبار موضوعي فقط هذه المرة.</div></div>';
   }
   if (derived) {
-    h += '<p class="sub" style="margin:10px 0 0">' + feAr(derived) + ' من أسئلة صح/خطأ وإكمال الفراغ ' +
+    h += '<p class="sub" style="margin:10px 0 0">' + feAr(derived) + ' من أسئلة إكمال الفراغ ' +
       'محوّلة من أسئلة بنك المادة نفسها حتى يصلك بنكها المغلق الخاص.</p>';
   }
   h += '<p class="sub" style="margin:10px 0 0">يمكنك التنقل بين الأسئلة وتغيير إجاباتك قبل التسليم. ' +
@@ -1123,7 +1122,7 @@ function feRenderReview() {
   var essays = FE.items.map(function (x, i) { return { x: x, i: i }; }).filter(function (p) { return p.x.type === "essay" || p.x.type === "tfj"; });
   var h = '<div class="card res"><h3 style="margin:0 0 6px" tabindex="-1" id="fe-rev-h">سُلّم اختبارك — صُحّح الموضوعي فوراً</h3>' +
     '<div style="font-size:34px;font-weight:800;color:var(--navy2)">' + feAr(sc.objective.earned) + ' / ' + feAr(sc.objective.total) +
-    '</div><p class="sub" style="margin:4px 0 0">درجتك في الأسئلة الموضوعية (اختيار + صح/خطأ + إكمال)، بتصحيح آلي فوري.</p>' +
+    '</div><p class="sub" style="margin:4px 0 0">درجتك في الأسئلة الموضوعية (اختيار من متعدد + إكمال)، بتصحيح آلي فوري.</p>' +
     (essays.length
       ? '<p style="margin:12px 0 0">درجتك الكاملة التقديرية الآن: <b id="fe-live-total">' + feAr(sc.earned) + ' / ' + feAr(sc.total) +
         ' (' + feAr(sc.pct) + '٪)</b></p>'

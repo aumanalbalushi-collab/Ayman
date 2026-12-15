@@ -1,3 +1,4 @@
+if(!window.arN){window.arN=function(n,w){var F={"درجة":["درجة واحدة","درجتان","درجات","درجة"],"دقيقة":["دقيقة واحدة","دقيقتان","دقائق","دقيقة"],"كتاب":["كتاب واحد","كتابان","كتب","كتاباً"],"سؤال":["سؤال واحد","سؤالان","أسئلة","سؤالاً"]};w=w==="سؤالاً"||w==="أسئلة"?"سؤال":w;var f=F[w],x=Number(n),d=function(v){return String(v).replace(/\d/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[c]}).replace(".","٫")};if(!f||isNaN(x))return d(n)+" "+w;if(x!==Math.floor(x))return d(x)+" "+f[3];if(x===1)return f[0];if(x===2)return f[1];var r=x%100;return d(x)+" "+(r>=3&&r<=10?f[2]:f[3])}}
 /* ============================================================
    منهج — أدوات الطالب المحلية (المرحلة السابعة)
    «خطتي» · «واجباتي ومشاريعي» · «درجاتي وتقريري» (حاسبة الدرجات)
@@ -425,7 +426,7 @@ function sessionRow(s){
    (s.done?"✓":"")+'</button>'+
    '<span class="tx"><b>'+esc(s.title)+'</b><small class="st-meta">'+
    esc(s.subj||"")+(s.subj?" · ":"")+dateLabel(s.date)+(s.time?" · "+AR(s.time):"")+
-   " · "+AR(s.mins)+" دقيقة"+(s.review?" · مراجعة متباعدة":"")+'</small></span>'+
+   " · "+window.arN(s.mins,"دقيقة")+""+(s.review?" · مراجعة متباعدة":"")+'</small></span>'+
    '<button class="st-mini" onclick="ST.editSession(this)" data-id="'+s.id+'" aria-label="تعديل '+esc(s.title)+'">تعديل</button>'+
    '<button class="del st-del" onclick="ST.delSession(this)" data-id="'+s.id+'" aria-label="حذف '+esc(s.title)+'">×</button></div>';
 }
@@ -442,10 +443,10 @@ function vPlan(g){
    '<div class="stat"><div><b>'+AR(ps.todayDone)+"/"+AR(ps.today.length)+'</b><small>جلسات اليوم</small></div>'+
    '<div><b>'+AR(ps.weekMins)+'</b><small>دقيقة مذاكرة هذا الأسبوع</small></div>'+
    '<div><b>'+AR(ps.streak)+'</b><small>أيام مذاكرة متتالية</small></div></div>'+
-   '<div class="card" style="margin-top:12px"><b>هدف الأسبوع: '+AR(st.plan.weeklyMins)+' دقيقة</b>'+
+   '<div class="card" style="margin-top:12px"><b>هدف الأسبوع: '+window.arN(st.plan.weeklyMins,"دقيقة")+'</b>'+
    progBar(wkPct,"تقدم هدف الأسبوع")+
-   '<small class="st-meta">أنجزت '+AR(ps.weekMins)+" من "+AR(st.plan.weeklyMins)+" دقيقة ("+AR(clamp(Math.round(wkPct),0,100))+"٪)"+
-   (ps.weekPlannedMins?" · مخطط هذا الأسبوع "+AR(ps.weekPlannedMins)+" دقيقة":"")+'</small>'+
+   '<small class="st-meta">أنجزت '+AR(ps.weekMins)+" من "+window.arN(st.plan.weeklyMins,"دقيقة")+" ("+AR(clamp(Math.round(wkPct),0,100))+"٪)"+
+   (ps.weekPlannedMins?" · مخطط هذا الأسبوع "+window.arN(ps.weekPlannedMins,"دقيقة")+"":"")+'</small>'+
    '<div class="row st-row" style="margin-top:8px"><label>غيّر الهدف (دقيقة/أسبوع) '+
    '<input id="st-weekly" type="number" inputmode="numeric" min="15" max="3000" step="15" value="'+st.plan.weeklyMins+'" class="st-num"></label>'+
    '<button class="btn ghost sm" onclick="ST.saveWeekly()">حفظ الهدف</button></div></div>'+
@@ -468,7 +469,7 @@ function vPlan(g){
    '<div class="st-2col"><label>اليوم<input id="st-s-date" type="date" required value="'+t+'"></label>'+
    '<label>الوقت (اختياري)<input id="st-s-time" type="time"></label></div>'+
    '<div class="st-2col"><label>المدة<select id="st-s-mins">'+
-   [15,25,30,45,60,90].map(function(m){return '<option value="'+m+'"'+(m===25?" selected":"")+">"+AR(m)+" دقيقة</option>"}).join("")+
+   [15,25,30,45,60,90].map(function(m){return '<option value="'+m+'"'+(m===25?" selected":"")+">"+window.arN(m,"دقيقة")+"</option>"}).join("")+
    '</select></label>'+
    '<label>تكرار أسبوعي<select id="st-s-repeat"><option value="0">مرة واحدة</option>'+
    [1,2,3,4,8].map(function(w){return '<option value="'+w+'">كل أسبوع × '+AR(w+1)+"</option>"}).join("")+
@@ -480,7 +481,7 @@ function vPlan(g){
    '<div class="sec">مؤقّت تركيز</div><div class="card st-focus">'+
    '<div class="st-clock" id="st-clock" role="timer" aria-label="الوقت المتبقي">٢٥:٠٠</div>'+
    '<div class="row st-row" role="group" aria-label="مدة التركيز">'+
-   [15,25,45].map(function(m){return '<button class="btn ghost sm" onclick="ST.focusSet('+m+')">'+AR(m)+" دقيقة</button>"}).join("")+
+   [15,25,45].map(function(m){return '<button class="btn ghost sm" onclick="ST.focusSet('+m+')">'+window.arN(m,"دقيقة")+"</button>"}).join("")+
    '<button class="btn ghost sm" onclick="ST.focusSet(5)">استراحة ٥</button></div>'+
    '<div class="row st-row"><button class="btn" id="st-focus-btn" onclick="ST.focusToggle()">ابدأ التركيز</button>'+
    '<button class="btn ghost" onclick="ST.focusReset()">تصفير</button></div>'+
@@ -540,7 +541,7 @@ function editSession(btn){var s=findSession(btn.getAttribute("data-id"));if(!s)r
   document.getElementById("st-s-time").value=s.time||"";
   var m=document.getElementById("st-s-mins");
   if(!Array.prototype.some.call(m.options,function(o){return +o.value===s.mins})){
-    var op=document.createElement("option");op.value=s.mins;op.textContent=AR(s.mins)+" دقيقة";m.appendChild(op)}
+    var op=document.createElement("option");op.value=s.mins;op.textContent=window.arN(s.mins,"دقيقة")+"";m.appendChild(op)}
   m.value=String(s.mins);
   var ft=document.getElementById("st-form-title");if(ft.scrollIntoView)ft.scrollIntoView({behavior:"smooth"});
   document.getElementById("st-s-title").focus();
@@ -768,7 +769,7 @@ function calcSummary(c){
          AR(c.target)+"٪</b> بما جمعته حتى الآن، مهما كانت بقية الدرجات.</div></div>";
     else if(c.status==="possible")
       h+='<div class="banner info"><span aria-hidden="true">🎯</span><div>لبلوغ هدفك <b>'+
-         AR(c.target)+"٪</b> تحتاج <b>"+num(c.need)+" درجة</b> من المتبقي ("+
+         AR(c.target)+"٪</b> تحتاج <b>"+window.arN(c.need,"درجة")+"</b> من المتبقي ("+
          num(c.remainingMax)+")، أي <b>"+num(c.needPctOfRemaining)+"٪</b> منه.</div></div>";
     else if(c.status==="impossible")
       h+='<div class="banner warn"><span aria-hidden="true">⚠️</span><div>هدف '+AR(c.target)+
@@ -891,7 +892,7 @@ function whatIfText(wi){
   var lv=levelOf(wi.pct);
   return "بهذه الدرجة يصبح مجموعك <b>"+num(wi.total)+" من "+num(wi.totalMax)+" ("+
     num(wi.pct)+"٪)</b>"+(lv?" — "+lv.name+" ("+lv.letter+")":"")+
-    (wi.stillRemaining>0?"، وما زال "+num(wi.stillRemaining)+" درجة غير محسومة في مكوّنات أخرى.":".");
+    (wi.stillRemaining>0?"، وما زال "+window.arN(wi.stillRemaining,"درجة")+" غير محسومة في مكوّنات أخرى.":".");
 }
 function whatIf(v){
   var g=grade(),rec=grRecord(g,grSubject),comp=componentsFor(grSubject,g,rec);

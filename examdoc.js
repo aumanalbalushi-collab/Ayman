@@ -1,3 +1,4 @@
+if(!window.arN){window.arN=function(n,w){var F={"درجة":["درجة واحدة","درجتان","درجات","درجة"],"دقيقة":["دقيقة واحدة","دقيقتان","دقائق","دقيقة"],"كتاب":["كتاب واحد","كتابان","كتب","كتاباً"],"سؤال":["سؤال واحد","سؤالان","أسئلة","سؤالاً"]};w=w==="سؤالاً"||w==="أسئلة"?"سؤال":w;var f=F[w],x=Number(n),d=function(v){return String(v).replace(/\d/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[c]}).replace(".","٫")};if(!f||isNaN(x))return d(n)+" "+w;if(x!==Math.floor(x))return d(x)+" "+f[3];if(x===1)return f[0];if(x===2)return f[1];var r=x%100;return d(x)+" "+(r>=3&&r<=10?f[2]:f[3])}}
 /* =====================================================================
    «منهج» — مواءمة أنماط الاختبار مع وثيقة تقويم تعلم الطلبة + ورقة اختبار
    جاهزة للتحميل (المرحلة السابعة، examdoc)
@@ -433,7 +434,7 @@ function edDistribution(items) {
 function edAssessActual(spec, plan, items) {
   var d = edDistribution(items), warnings = [];
   if (d.total < plan.size)
-    warnings.push("بنك المادة يكفي الآن لـ" + edAr(d.total) + " درجة من " + edAr(plan.size) +
+    warnings.push("بنك المادة يكفي الآن لـ" + window.arN(d.total,"درجة")+" من " + edAr(plan.size) +
       " دون تكرار أسئلة؛ هذا اختبارك الفعلي كما هو موضح");
   if (spec.typeSplit && Math.abs(d.essayPct - spec.typeSplit.essay) > 5)
     warnings.push("نسبة المقالي الفعلية " + edAr(d.essayPct) + "٪ مقابل هدف الوثيقة " +
@@ -448,8 +449,8 @@ function edAssessActual(spec, plan, items) {
 /* ---------- معاينة صادقة بمرجع النمط (HTML للواجهة) ---------- */
 function edSpecReference(spec) {
   var bits = [spec.patternName + " — " + spec.subject + "، الصف " + edAr(spec.grade)];
-  bits.push(edAr(spec.marks) + " درجة" + (spec.marksOfficial ? " (وثيقة المادة)" : " (تدريبي)"));
-  bits.push(edAr(spec.minutes) + " دقيقة" + (spec.minutesOfficial ? " (منصوص)" : " (تدريبي)"));
+  bits.push(window.arN(spec.marks,"درجة")+"" + (spec.marksOfficial ? " (وثيقة المادة)" : " (تدريبي)"));
+  bits.push(window.arN(spec.minutes,"دقيقة")+"" + (spec.minutesOfficial ? " (منصوص)" : " (تدريبي)"));
   if (spec.contribution != null)
     bits.push("مساهمة الأداة في المادة " + edAr(spec.contribution) + " من ١٠٠" +
       (spec.occurrences ? " (" + spec.occurrences + ")" : ""));
@@ -652,9 +653,9 @@ function edPaperBody(exam, variant) {
     "<div><small>المادة</small><b>" + edEsc(spec.subject) + "</b></div>" +
     "<div><small>التاريخ</small><b>" +
       (exam.dateText ? edEsc(exam.dateText) : '<span class="p-blank">....................</span>') + "</b></div>" +
-    "<div><small>زمن الاختبار</small><b>" + edAr(spec.minutes) + " دقيقة" +
+    "<div><small>زمن الاختبار</small><b>" + window.arN(spec.minutes,"دقيقة")+"" +
       (spec.minutesOfficial ? "" : " (تدريبي)") + "</b></div>" +
-    "<div><small>الدرجة الكلية</small><b>" + edAr(d.total) + " درجة" +
+    "<div><small>الدرجة الكلية</small><b>" + window.arN(d.total,"درجة")+"" +
       (d.total !== plan.size ? " من " + edAr(plan.size) + " مستهدفة" : "") + "</b></div>" +
     '<div class="p-scorebox">درجة الطالب: ______ / ' + edAr(d.total) + "</div></div>";
   h += '<div class="p-inst"><h3>تعليمات الاختبار</h3><ul>' +
