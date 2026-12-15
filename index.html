@@ -1276,7 +1276,7 @@ function levelResult(){
   var a=lv[x[0]],p=a.n?Math.round(a.ok/a.n*100):0;
   return '<div class="doc"><div class="tt"><b>'+x[0]+'</b><small>وزنه في الوثيقة '+AR(x[1])+'٪ · في اختبارك '+QN(a.n)+' · أجبت صح '+AR(a.ok)+'</small></div><span class="pill'+(a.n&&p>=80?" green":"")+'">'+(a.n?AR(p)+"٪":"—")+'</span></div>';
  }).join("");
- return '<div class="sec">نتيجتك حسب هدف التقويم</div><div class="list">'+rows+'</div><p class="sub" style="margin-top:8px">توزيع تدريبي على نمط الوثيقة (معرفة ٤٠٪ · تطبيق ٤٠٪ · قدرات عليا ٢٠٪) بمستوى صريح مسجل لكل سؤال، وليس نتيجة رسمية. بنك الدراسات الحالي معرفة/تطبيق أساساً، وأسئلة القدرات العليا تُبنى مرحلياً.</p>';
+ return '<div class="sec">نتيجتك حسب هدف التقويم</div><div class="list">'+rows+'</div><p class="sub" style="margin-top:8px">توزيع تدريبي على نمط الوثيقة (معرفة ٤٠٪ · تطبيق ٤٠٪ · قدرات عليا ٢٠٪) بمستوى صريح مسجل لكل سؤال، وليس نتيجة رسمية. أُضيفت للبنك أسئلة قدرات عليا جديدة مدققة، وما يزال استكمال نسبتها يُبنى مرحلياً.</p>';
 }
 function finishQ(){
  if(Q.done)return;
