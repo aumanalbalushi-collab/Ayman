@@ -11,7 +11,7 @@
    ٥) خط Tajawal اللاتيني precache أيضاً (أرقام/إنجليزية دون نت).
    ٦) صفحة أوفلاين صادقة: ما يعمل وما لا يعمل (PDF الوزارة الخارجي).
    لا تتبع ولا طلبات لغير ما يطلبه التطبيق أصلاً. */
-const V="manhaj-shell-v26",RT="manhaj-rt-v1",PG="manhaj-pages-v1",DATA="manhaj-data-v1",GRADE="manhaj-grade-v1";
+const V="manhaj-shell-v27",RT="manhaj-rt-v1",PG="manhaj-pages-v1",DATA="manhaj-data-v1",GRADE="manhaj-grade-v1";
 const KEEP=[V,RT,PG,DATA,GRADE];
 const SHELL=["./","index.html","bip.js","app.css","app.js","data-core.js","manifest.json",
  "fonts/tajawal-arabic-400-v1.woff2","fonts/tajawal-arabic-500-v1.woff2","fonts/tajawal-arabic-700-v1.woff2","fonts/tajawal-arabic-800-v1.woff2",
@@ -21,7 +21,10 @@ const CHUNK=/\/(data-g\d+|ix-[a-z0-9]+|inter-g\d+|catalog|assess|examdoc|exam|st
 // تثبيت متسامح: غياب ملف واحد (أيقونة مثلاً) لا يُفشل الـSW كله
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>Promise.allSettled(SHELL.map(u=>c.add(u)))).then(()=>self.skipWaiting()))});
 // التفعيل يمسح كاشات الهيكل القديمة فقط؛ كاش الصف والبيانات والصفحات يبقى
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>KEEP.indexOf(k)<0).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+// ملفات تغيّرت في هذا الإصدار: تُحذف نسختها القديمة من كاش الصف والبيانات حتى لا تظهر مرة واحدة بعد التحديث
+const STALE=/\/i3d\.(js|css)$/;
+async function dropStale(){for(const n of [GRADE,DATA]){const c=await caches.open(n);for(const k of await c.keys())if(STALE.test(new URL(k.url).pathname))await c.delete(k)}}
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>KEEP.indexOf(k)<0).map(k=>caches.delete(k)))).then(dropStale).catch(()=>{}).then(()=>self.clients.claim()))});
 async function trim(name,max){const c=await caches.open(name);const ks=await c.keys();if(ks.length>max)for(const k of ks.slice(0,ks.length-max))await c.delete(k)}
 const OFFLINE_HTML="<!doctype html><html lang=\"ar\" dir=\"rtl\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>منهج — بدون اتصال</title><body style=\"font-family:sans-serif;text-align:center;padding:48px 20px;background:#0C1B3A;color:#fff;line-height:1.9\"><h1>منهج</h1><p>أنت بدون اتصال الآن، ولم يُحفظ التطبيق على هذا الجهاز بعد.</p><p>اتصل بالإنترنت مرة واحدة وافتح «منهج»، ثم اضغط «حمّل صفّي للعمل دون نت» في الرئيسية: بعدها تعمل واجهة التطبيق ومواد صفك وأسئلته واختباراته دون نت.</p><p>كتب وزارة التعليم الخارجية (PDF وروابطها) تحتاج نتاً عند فتحها ما لم تحفظها بنفسك على جهازك أثناء الاتصال.</p><a href=\"./\" style=\"display:inline-block;padding:14px 28px;font-size:17px;border-radius:12px;background:#D7A649;color:#0C1B3A;font-weight:800;text-decoration:none\">حاول مجدداً</a>";
 function fetchTimeout(r,ms){return Promise.race([fetch(r,{cache:"no-cache"}),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),ms))])}
