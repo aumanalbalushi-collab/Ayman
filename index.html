@@ -648,8 +648,7 @@ input,textarea,select{min-height:44px}
 <button class="skip" onclick="skipToMain()">تخطَّ إلى المحتوى</button>
 <noscript><div style="padding:24px;text-align:center;font-family:sans-serif">يحتاج تطبيق «منهج» إلى تفعيل JavaScript لعرض الكتب والأسئلة. فعّله من إعدادات المتصفح ثم حدّث الصفحة.</div></noscript>
 <div id="app"></div>
-<script src="data.js"></script>
-<script src="ix.js"></script>
+<script src="data-core.js"></script>
 <script>function QN(n){return AR(n)+' '+(n>2&&n<11?'أسئلة':'سؤالًا')}function PN(n){return AR(n)+' '+(n>2&&n<11?'صفحات':'صفحة')}
 "use strict";
 /* ================= الإعدادات ================= */
@@ -878,7 +877,7 @@ function vBooks(g){
  var bks=booksOf(g);
  if(!bks.length){
   frame(crumb([["الصف "+GN[g],"#/g/"+g],["الكتاب التفاعلي"]])+'<h2 class="pt">الكتاب التفاعلي · الصف '+GN[g]+'</h2><p class="sub">اختر مادة لفتح كتابها التفاعلي: كتبها الرسمية من الوزارة، ووحدات أسئلتها إن توفرت لصفك.</p><div id="ibsubs"><div class="skel"></div><div class="skel"></div></div>');
-  Promise.all([loadCatalog().catch(function(){return null}),loadInteractive().catch(function(){return null})]).then(function(){
+  Promise.all([loadCatalog().catch(function(){return null}),loadInteractive(g).catch(function(){return null})]).then(function(){
    var w=$("#ibsubs");if(!w||location.hash!=="#/books/"+g)return;
    if(!MOE){w.innerHTML='<div class="card empty">تعذّر تحميل مواد الصف. تأكد من الاتصال.<br><button class="btn" style="margin-top:12px" onclick="route()">إعادة المحاولة</button></div>';return}
    w.innerHTML=ibookGrid(g,false)+
@@ -897,7 +896,7 @@ function vBooks(g){
  frame(crumb([["الصف "+GN[g],"#/g/"+g],["الكتاب التفاعلي"]])+'<h2 class="pt">الكتاب التفاعلي · الصف '+GN[g]+'</h2><p class="sub">اضغط «ابدأ القراءة»، وبعد كل صفحة يظهر لك زر «اختبر فهمك» بأسئلة من نفس الصفحة. وبقية مواد صفك تجد كتبها التفاعلية أسفل بطاقتي الدراسات.</p>'+html+
  '<div class="sec">بقية مواد الصف '+GN[g]+'</div><div id="ibsubs"><div class="skel"></div><div class="skel"></div></div>'+
  '<div class="banner info"><span>ℹ️</span><div>الكتب المعروضة هي نسخ وزارة التعليم للعام الدراسي ٢٠٢٦/٢٠٢٧. وإن صدرت تصويبات للكتاب فتظهر لك أعلى الصفحة المعنية.</div></div>');
- Promise.all([loadCatalog().catch(function(){return null}),loadInteractive().catch(function(){return null})]).then(function(){
+ Promise.all([loadCatalog().catch(function(){return null}),loadInteractive(g).catch(function(){return null})]).then(function(){
   var w=$("#ibsubs");if(!w||location.hash!=="#/books/"+g)return;
   if(!MOE){w.innerHTML='<div class="card empty">تعذّر تحميل مواد الصف. تأكد من الاتصال.<br><button class="btn" style="margin-top:12px" onclick="route()">إعادة المحاولة</button></div>';return}
   w.innerHTML=ibookGrid(g,true)+
@@ -906,7 +905,9 @@ function vBooks(g){
 }
 async function saveOffline(id){
  if(!("caches" in window)){toast("جهازك لا يدعم الحفظ بدون إنترنت");return}
- var b=BOOKS[id];var c=await caches.open("manhaj-pages-v1");var done=0,fail=0;
+ var b=BOOKS[id];
+ try{await Promise.all([loadGradeData(b.g),loadIXBook(id)])}catch(e){toast("تعذّر تحميل بيانات الكتاب. تأكد من الاتصال وأعد المحاولة");return}
+ var c=await caches.open("manhaj-pages-v1");var done=0,fail=0;
  sheet('<h3>جارٍ حفظ الكتاب</h3><div class="prog"><i id="op" style="width:0"></i></div><p id="ot">٠ من '+AR(b.n)+'</p>');
  var q=[];for(var i=1;i<=b.n;i++)q.push(i);
  async function worker(){while(q.length){var n=q.shift();var u=PAGE(id,n);try{var hit=await c.match(u);if(!hit){var r=await fetch(u,{mode:"cors"});if(r.ok)await c.put(u,r);else fail++}}catch(e){fail++}done++;var p=$("#op");if(p){p.style.width=Math.round(done/b.n*100)+"%";$("#ot").textContent=AR(done)+" من "+AR(b.n)}}}
@@ -1436,12 +1437,8 @@ var ASSESS=null,ASSESS_P=null;
 function loadAssess(){
  if(ASSESS)return Promise.resolve(ASSESS);
  if(ASSESS_P)return ASSESS_P;
- ASSESS_P=new Promise(function(res,rej){
-  var sc=document.createElement("script");sc.src="assess.js";
-  sc.onload=function(){ASSESS=window.ASSESS||null;res(ASSESS)};
-  sc.onerror=function(){ASSESS_P=null;rej(new Error("assess"))};
-  document.head.appendChild(sc);
- });
+ ASSESS_P=loadScriptOnce("assess.js").then(function(){ASSESS=window.ASSESS||null;return ASSESS},
+  function(e){ASSESS_P=null;throw e});
  return ASSESS_P;
 }
 var SUBJ_MAP={"لغتي الجميلة":"اللغة العربية","المؤنس":"اللغة العربية","المفيد":"اللغة العربية","الأحياء":"مواد العلوم","الكيمياء":"مواد العلوم","الفيزياء":"مواد العلوم","العلوم":"مواد العلوم","العلوم والبيئة":"مواد العلوم","الرياضيات الأساسية":"الرياضيات","الرياضيات المتقدمة":"الرياضيات","الرياضيات البحتة":"الرياضيات","الرياضيات التطبيقية":"الرياضيات","جغرافيا اقتصادية":"الدراسات الاجتماعية","الحضارة الإسلامية":"الدراسات الاجتماعية","الجغرافيا والتقنيات الحديثة":"الدراسات الاجتماعية","العالم من حولي":"الدراسات الاجتماعية","هذا وطني":"الدراسات الاجتماعية","ديني حياتي":"التربية الإسلامية","كراسة المهارات الموسيقية":"المهارات الموسيقية / الفنون - المهارات الموسيقية","كراسة نشاط مهارات موسيقية":"المهارات الموسيقية / الفنون - المهارات الموسيقية","كراسة الفنون التشكيلية":"الفنون التشكيلية / الفنون البصرية"};
@@ -1558,26 +1555,25 @@ function vSubject(g,subject){
   }
   out+='<div class="sec">مفضلتي من هذه المادة</div><div class="card">'+(favN?('لديك '+AR(favN)+' كتاب مفضل من '+esc(subject)+' في الصف '+GN[g]+'. <a href="#/moe/'+g+'" onclick="abFavLink()" style="font-weight:800">عرض المفضلة</a>'):'لا كتب مفضلة من هذه المادة بعد. اضغط نجمة أي كتاب لحفظه في قسمك.')+'</div>';
   w.innerHTML=out;
-  if(!isSocial)loadInteractive().then(function(){var t=$("#subtrain");if(t)t.innerHTML=ibookTile(g,subject)}).catch(function(){});
+  if(!isSocial)loadInteractive(g).then(function(){var t=$("#subtrain");if(t)t.innerHTML=ibookTile(g,subject)}).catch(function(){});
  }).catch(function(){
   var w=$("#subbody");if(w)w.innerHTML='<div class="card empty">تعذّر تحميل كتب المادة. تأكد من الاتصال.<br><button class="btn" style="margin-top:12px" onclick="route()">إعادة المحاولة</button></div>';
  });
 }
 
 /* ================= الكتاب التفاعلي العام (كل المواد عدا الدراسات ٥–١٢) =================
-   الأسئلة في interactive.js (window.INTERACTIVE) بمفاتيح "<الصف>|<المادة>".
+   الأسئلة في inter-g<الصف>.js (window.INTERACTIVE) بمفاتيح "<الصف>|<المادة>".
    التقدّم في S.iq بمفاتيح "g|subject|unitIdx" — لا يمسّ S.ok/S.wrong الخاصة ببنك الدراسات. */
 var INTER=null,INTER_P=null,IB=null,IQZ=null;
-function loadInteractive(){
- if(INTER)return Promise.resolve(INTER);
- if(INTER_P)return INTER_P;
- INTER_P=new Promise(function(res,rej){
-  var sc=document.createElement("script");sc.src="interactive.js";
-  sc.onload=function(){INTER=window.INTERACTIVE||{};res(INTER)};
-  sc.onerror=function(){INTER_P=null;rej(new Error("interactive"))};
-  document.head.appendChild(sc);
+function loadInteractive(g){
+ /* أسئلة المواد التفاعلية مقسّمة حسب الصف (inter-g1..g10 وinter-g12)؛ صف ١١ بلا أسئلة بعد */
+ if(!INTER)INTER=window.INTERACTIVE||{};
+ g=+g;
+ if(!((g>=1&&g<=10)||g===12)||MANHAJ_LOADED.inter[g])return Promise.resolve(INTER);
+ return loadScriptOnce("inter-g"+g+".js").then(function(){
+  if(!MANHAJ_LOADED.inter[g]){delete SCRIPT_P["inter-g"+g+".js"];throw new Error("empty:inter-g"+g)}
+  return INTER;
  });
- return INTER_P;
 }
 function ibookHref(g,subject){return"#/ibook/"+g+"/"+encodeURIComponent(subject)}
 function iqUnits(g,subject){
@@ -1626,7 +1622,7 @@ function vIBook(g,subject){
  '<div id="ibbody"><div class="skel"></div><div class="skel"></div></div>');
  var interOk=true;
  Promise.all([loadCatalog().catch(function(){return null}),
-              loadInteractive().catch(function(){interOk=false;return null})]).then(function(){
+              loadInteractive(g).catch(function(){interOk=false;return null})]).then(function(){
   var w=$("#ibbody");if(!w||location.hash!==ibookHref(g,subject))return;
   var units=iqUnits(g,subject);
   IB={g:g,subject:subject,units:units};
@@ -1732,16 +1728,11 @@ function abFavLink(){AB.sub="";AB.q="";AB.fav=true;AB_FAV_ONCE=true}
 function loadCatalog(){
  if(MOE&&MOE.length)return Promise.resolve(MOE);
  if(MOE_P)return MOE_P;
- MOE_P=new Promise(function(res,rej){
-  var sc=document.createElement("script");sc.src="catalog.js";
-  sc.onload=function(){
+ MOE_P=loadScriptOnce("catalog.js").then(function(){
    var c=window.MOE_CATALOG;
-   if(c&&c.length){MOE=c;res(MOE)}
-   else{MOE=null;MOE_P=null;rej(new Error("catalog-empty"))} /* كتالوج فارغ لا يلتصق: يظهر زر إعادة المحاولة */
-  };
-  sc.onerror=function(){MOE_P=null;rej(new Error("catalog"))};
-  document.head.appendChild(sc);
- });
+   if(c&&c.length){MOE=c;return MOE}
+   MOE=null;MOE_P=null;delete SCRIPT_P["catalog.js"];throw new Error("catalog-empty"); /* كتالوج فارغ لا يلتصق: يظهر زر إعادة المحاولة */
+  },function(e){MOE_P=null;throw e});
  return MOE_P;
 }
 function bookKey(b){return b.g+"|"+b.t}
@@ -1833,8 +1824,75 @@ function tasksHome(){
  '<div class="taskadd"><input id="taskin" maxlength="120" placeholder="مثال: مراجعة درس الرياضيات" aria-label="مهمة جديدة" onkeydown="if(event.key===\'Enter\')addTask()"><button class="btn sm" onclick="addTask()">إضافة</button></div>';
 }
 
-/* ================= التوجيه ================= */
+/* ================= تحميل البيانات المقسّمة (مرحلة ٥: أداء) =================
+   data-core.js وحده في التحميل الأولي. بقية البيانات أجزاء حسب الصف/الكتاب
+   تُحقن كسكربتات من نفس الأصل عند الحاجة (CSP: script-src 'self' يسمح)،
+   ويخزّنها sw.js في كاش runtime لتعمل دون اتصال بعد أول فتح.
+   لا إعادة تحميل قسرية هنا: فشل جزء يعرض خطأ عربياً بزر إعادة محاولة،
+   وجلسة الطالب (اختبار/قراءة) لا تُقطع. */
+var SCRIPT_P={};
+function loadScriptOnce(src){
+ if(SCRIPT_P[src])return SCRIPT_P[src];
+ var p=new Promise(function(res,rej){
+  var sc=document.createElement("script");sc.src=src;sc.async=true;
+  var tm=setTimeout(function(){delete SCRIPT_P[src];sc.remove();rej(new Error("timeout:"+src))},20000);
+  sc.onload=function(){clearTimeout(tm);res(src)};
+  sc.onerror=function(){clearTimeout(tm);delete SCRIPT_P[src];sc.remove();rej(new Error("load:"+src))};
+  SCRIPT_P[src]=p; /* قبل الحقن: إخلاء الفشل من الذاكرة يجب أن يسبق أي رد متزامن */
+  document.head.appendChild(sc);
+ });
+ return p;
+}
+function loadGradeData(g){ /* بنك/ملخصات/مفاهيم صف ٥–١٢ */
+ g=+g;if(!(g>=5&&g<=12)||MANHAJ_LOADED.data[g])return Promise.resolve();
+ return loadScriptOnce("data-g"+g+".js").then(function(){
+  if(!MANHAJ_LOADED.data[g]){delete SCRIPT_P["data-g"+g+".js"];throw new Error("empty:data-g"+g)}});
+}
+function loadIXBook(id){ /* تفاعلات صفحات كتاب واحد */
+ if(!BOOKS[id]||MANHAJ_LOADED.ix[id])return Promise.resolve();
+ return loadScriptOnce("ix-"+id+".js").then(function(){
+  if(!MANHAJ_LOADED.ix[id]){delete SCRIPT_P["ix-"+id+".js"];throw new Error("empty:ix-"+id)}});
+}
+var ROUTE_TOKEN=0;
+function routeNeeds(h){
+ /* ما يحتاجه كل مسار قبل عرضه، حتى لا يعرض أي عرض بيانات ناقصة بصمت.
+    المسارات غير المذكورة تعمل بالنواة وحدها أو تحمّل داخلها (catalog/assess/inter). */
+ var k=h[0]||"home",g=parseInt(h[1],10),need=[];
+ function dg(x){if(x>=5&&x<=12&&!MANHAJ_LOADED.data[x])need.push(loadGradeData(x))}
+ if(k==="home")dg(S.g);
+ else if(k==="g")dg(g);
+ else if(k==="books")dg(g);
+ else if(k==="read"){var b=BOOKS[h[1]];if(b){dg(b.g);if(!MANHAJ_LOADED.ix[b.id])need.push(loadIXBook(b.id))}else dg(S.g)}
+ else if(k==="lib"||k==="notes"||k==="exam"||k==="quiz"||k==="play"||k==="game"||k==="smart")dg(g);
+ else if(k==="ibook"&&!h[2])dg(g); /* بلا مادة يرجع لقائمة الكتب */
+ else if(k==="spec"&&!D.spec[h[1]])dg(S.g); /* مواصفة غير صالحة ترجع للرئيسية */
+ else if(k==="me"){GRADES.forEach(function(x){if(x>=5&&(x===S.g||(S.ok[x]||[]).length||S.hist.some(function(y){return y.g===x})))dg(x)})}
+ else if(["pick","moe","subject","ibook","assess","spec"].indexOf(k)<0)dg(S.g); /* مسار مجهول = الرئيسية */
+ return need;
+}
 function route(){
+ var token=++ROUTE_TOKEN,hash=location.hash;
+ clearInterval(QT);document.body.style.overflow="";
+ var h=(hash||"#/home").replace(/^#\/?/,"").split("/").map(decodeURIComponent);
+ var need;
+ try{need=routeNeeds(h)}catch(e){need=[]}
+ if(!need.length)return routeNow();
+ var shown=false,tm=null;
+ function showLoad(){if(shown||token!==ROUTE_TOKEN||location.hash!==hash)return;shown=true;
+  frame('<div class="card empty" role="status" aria-live="polite"><b>جارٍ تحميل محتوى صفك…</b><div class="skel" style="margin-top:14px"></div><div class="skel"></div><p class="sub" style="margin:10px 0 0">لحظات ويصلك المحتوى. ما فتحته من قبل يعمل أيضاً بدون إنترنت.</p></div>')}
+ if(!app.innerHTML.trim())showLoad();else tm=setTimeout(showLoad,250);
+ Promise.all(need).then(function(){
+  if(tm)clearTimeout(tm);
+  if(token===ROUTE_TOKEN&&location.hash===hash)routeNow();
+ }).catch(function(){
+  if(tm)clearTimeout(tm);
+  if(token!==ROUTE_TOKEN||location.hash!==hash)return;
+  frame('<div class="card empty" role="alert"><b>تعذّر تحميل محتوى هذا القسم.</b><p class="sub" style="margin:8px 0 0">تأكد من الاتصال بالإنترنت ثم أعد المحاولة. تقدّمك محفوظ، وما سبق أن فتحته يعمل بدون نت.</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn" onclick="route()">إعادة المحاولة</button><a class="btn ghost" href="#/home">العودة للرئيسية</a></div></div>');
+ });
+}
+
+/* ================= التوجيه ================= */
+function routeNow(){
  clearInterval(QT);
  var inRd=!!$("#rdw");
  var h=(location.hash||"#/home").replace(/^#\/?/,"").split("/").map(decodeURIComponent);
