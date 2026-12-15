@@ -847,7 +847,7 @@ function bindZoomControls(root, pz) {
 /* خريطة الكتاب المدرسي نفسها (صورة الصفحة) مع نقاط لمس فوق أسماء المحافظات/الدول */
 function mountBookMap(container, mapId, opts) {
   var map = MAPS[mapId], bk = map.book;
-  var items = map.regions.filter(function (r) { return bk.pos[r.name]; });
+  var items = Object.keys(bk.pos).map(function (n) { return map.regions.filter(function (r) { return r.name === n; })[0]; }).filter(Boolean);
   container.innerHTML =
     '<section class="i3d-card i3d-mapcard" aria-label="' + esc(bk.title) + '">' +
     '<div class="i3d-head"><h3>' + esc(bk.title) + "</h3></div>" +
