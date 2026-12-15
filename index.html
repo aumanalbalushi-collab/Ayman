@@ -25,8 +25,8 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<button class="skip" onclick="skipToMain()">تخطَّ إلى المحتوى</button>
-<noscript><div style="padding:24px;text-align:center;font-family:sans-serif">يحتاج تطبيق «منهج» إلى تفعيل JavaScript لعرض الكتب والأسئلة. فعّله من إعدادات المتصفح ثم حدّث الصفحة.</div></noscript>
+<button class="skip" id="skipbtn" type="button">تخطَّ إلى المحتوى</button>
+<noscript><div class="noscript-msg">يحتاج تطبيق «منهج» إلى تفعيل JavaScript لعرض الكتب والأسئلة. فعّله من إعدادات المتصفح ثم حدّث الصفحة.</div></noscript>
 <div id="app"></div>
 <script src="data-core.js"></script>
 <script src="app.js"></script>

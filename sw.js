@@ -1,4 +1,4 @@
-/* «منهج» service worker v19 — مرحلة ٧ (الأوفلاين الصريح)
+/* «منهج» service worker v20 — مرحلة ٧ (الأوفلاين الصريح)
    مبني على standards/proposed/sw.js v18 مع:
    ١) كاش حزمة الصف manhaj-grade-v1 مستقل ومُدرج في قائمة البقاء:
       تحديث الهيكل (v19→v20…) لا يمسح ما حمّله الطالب لصفّه.
@@ -11,13 +11,13 @@
    ٥) خط Tajawal اللاتيني precache أيضاً (أرقام/إنجليزية دون نت).
    ٦) صفحة أوفلاين صادقة: ما يعمل وما لا يعمل (PDF الوزارة الخارجي).
    لا تتبع ولا طلبات لغير ما يطلبه التطبيق أصلاً. */
-const V="manhaj-shell-v19",RT="manhaj-rt-v1",PG="manhaj-pages-v1",DATA="manhaj-data-v1",GRADE="manhaj-grade-v1";
+const V="manhaj-shell-v20",RT="manhaj-rt-v1",PG="manhaj-pages-v1",DATA="manhaj-data-v1",GRADE="manhaj-grade-v1";
 const KEEP=[V,RT,PG,DATA,GRADE];
 const SHELL=["./","index.html","app.css","app.js","data-core.js","manifest.json",
  "fonts/tajawal-arabic-400-v1.woff2","fonts/tajawal-arabic-500-v1.woff2","fonts/tajawal-arabic-700-v1.woff2","fonts/tajawal-arabic-800-v1.woff2",
  "fonts/tajawal-latin-400-v1.woff2","fonts/tajawal-latin-500-v1.woff2","fonts/tajawal-latin-700-v1.woff2","fonts/tajawal-latin-800-v1.woff2",
- "icon-192.png","icon-512.png","emblem.png"];
-const CHUNK=/\/(data-g\d+|ix-[a-z0-9]+|inter-g\d+|catalog|assess|examdoc|exam|student-tools|offline|offline-sizes|essay|essay-g\d+|i3d|ibook-essay|ibook-essay-ui|manual)\.(js|css)$/;
+ "icon-192.png","emblem.png" /* icon-512 (214KB) خارج precache: أيقونة manifest/OG فقط، تبقى في حزمة الصف الاختيارية */];
+const CHUNK=/\/(data-g\d+|ix-[a-z0-9]+|inter-g\d+|catalog|assess|examdoc|exam|student-tools|offline|offline-sizes|essay|essay-g\d+|i3d|ibook-essay|ibook-essay-ui|manual|pastpapers)\.(js|css)$/;
 // تثبيت متسامح: غياب ملف واحد (أيقونة مثلاً) لا يُفشل الـSW كله
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>Promise.allSettled(SHELL.map(u=>c.add(u)))).then(()=>self.skipWaiting()))});
 // التفعيل يمسح كاشات الهيكل القديمة فقط؛ كاش الصف والبيانات والصفحات يبقى

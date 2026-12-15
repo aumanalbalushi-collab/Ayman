@@ -68,6 +68,7 @@ function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+
 function touchStreak(){var t=today();if(S.streak.last===t)return;var y=new Date();y.setDate(y.getDate()-1);var ys=y.getFullYear()+"-"+("0"+(y.getMonth()+1)).slice(-2)+"-"+("0"+y.getDate()).slice(-2);S.streak.n=(S.streak.last===ys)?S.streak.n+1:1;S.streak.last=t;save()}
 function toast(m){var t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.setAttribute("aria-live","polite");t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},3600)}
 function skipToMain(){var m=document.querySelector("main")||document.querySelector("#rdw")||$("#app");if(m){m.setAttribute("tabindex","-1");m.focus();m.scrollIntoView()}}
+(function(){var b=document.getElementById("skipbtn");if(b)b.addEventListener("click",skipToMain)})();
 function enhanceA11y(root){try{(root||document).querySelectorAll(".prog").forEach(function(el){if(el.getAttribute("role"))return;var i=el.querySelector("i");var w=i?parseFloat(i.style.width):NaN;el.setAttribute("role","progressbar");el.setAttribute("aria-label","التقدم");el.setAttribute("aria-valuemin","0");el.setAttribute("aria-valuemax","100");if(!isNaN(w))el.setAttribute("aria-valuenow",String(Math.max(0,Math.min(100,Math.round(w)))))});(root||document).querySelectorAll("img:not([loading])").forEach(function(im){if(im.id!=="pimg"){im.setAttribute("loading","lazy")}im.setAttribute("decoding","async")})}catch(e){}}
 /* شريط حالة الاتصال في offline.js (يُحمَّل خاملاً) يحل محل توستي الاتصال */
 
@@ -144,9 +145,9 @@ function frame(inner,opts){
  var gl=function(r){return g?"#/"+r+"/"+g:"#/pick"};
  var tabs=[["home","#/home","home","الرئيسية"],["books",gl("books"),"book","الكتاب"],["exam",gl("exam"),"quiz","التدريب"],["lib",gl("lib"),"dl","المكتبة"],["me","#/me","user","حسابي"]];
  var dx=(S.day&&S.day.d===today())?S.day.xp:0;
- app.innerHTML='<div class="top"><div class="ab"><a class="brand" href="#/home" aria-label="منهج"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+IC.logo+'</svg></span><h1 class="wm" style="margin:0">منهج<i>.</i></h1></a><div class="sp"></div>'+
+ app.innerHTML='<header class="top"><div class="ab"><a class="brand" href="#/home" aria-label="منهج"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+IC.logo+'</svg></span><h1 class="wm" style="margin:0">منهج<i>.</i></h1></a><div class="sp"></div>'+
  '<button class="chipx themebtn" onclick="toggleTheme()" aria-label="الوضع الليلي" aria-pressed="'+(S.theme==="dark")+'">'+svg(S.theme==="dark"?"sun":"moon")+'</button>'+(g?'<span class="chipx fire" title="أيام متتالية" role="img" aria-label="أيام متتالية: '+AR(S.streak.n||0)+'">'+svg("fire")+AR(S.streak.n||0)+'</span><span class="chipx xp" title="نقاطك" role="img" aria-label="نقاطك: '+AR(S.xp||0)+'">'+svg("xp")+AR(S.xp||0)+'</span><button class="chipx gr" onclick="gradeSheet()" aria-label="تغيير الصف" aria-haspopup="dialog">'+AR(g)+'</button>':(!STANDALONE?'<button class="btn sm gold" onclick="doInstall()">تثبيت</button>':''))+
- '</div></div>'+
+ '</div></header>'+
  '<main id="main" tabindex="-1"><div class="view">'+bn+inner+'</div></main>'+
  '<nav class="tabbar" aria-label="التنقل">'+tabs.map(function(x){return'<a href="'+x[1]+'" class="'+(t===x[0]?"on":"")+'"'+(t===x[0]?' aria-current="page"':'')+'><i>'+svg(x[2])+'</i>'+x[3]+'</a>'}).join("")+'</nav>';
  window.scrollTo(0,0);enhanceA11y(app);
@@ -207,12 +208,12 @@ function vHome(){
  if(bks.length&&(!S.pb||!bks.some(function(b){return b.id===S.pb})))S.pb=(cb||bks[0]).id;
  var pb=bks.filter(function(b){return b.id===S.pb})[0];
  var chips=bks.length>1?'<div class="bchips">'+bks.map(function(b){return'<button class="'+(b.id===S.pb?"on":"")+'" onclick="S.pb=\''+b.id+'\';save();vHome()">'+esc(b.sem?semName(b):b.title.split("—")[0].trim())+'</button>'}).join("")+'</div>':'';
- frame('<div class="goal"><div class="gt"><small>'+greet()+' · الصف '+GN[g]+'</small><h3>هدف اليوم: <span class="gl">'+AR(goal)+' نقطة</span></h3><small>كل صفحة جديدة ٢ نقطة، وكل إجابة صحيحة ١٠ نقاط</small></div><div class="gring" style="--p:'+gp+'"><span>'+AR(dx)+'<small>من '+AR(goal)+'</small></span></div></div>'+
+ frame('<div class="goal"><div class="gt"><small>'+greet()+' · الصف '+GN[g]+'</small><h2>هدف اليوم: <span class="gl">'+AR(goal)+' نقطة</span></h2><small>كل صفحة جديدة ٢ نقطة، وكل إجابة صحيحة ١٠ نقاط</small></div><div class="gring" style="--p:'+gp+'"><span>'+AR(dx)+'<small>من '+AR(goal)+'</small></span></div></div>'+
  (bks.length?'<a class="ibk" href="#/books/'+g+'"><span class="ii">'+svg("book")+'</span><div><b>الكتاب التفاعلي · الدراسات الاجتماعية</b><small>اقرأ كتابك المدرسي، وبعد كل صفحة أسئلة تختبر فهمك</small></div><span class="ia">'+svg("play")+'</span></a>':'<a class="ibk" href="#/books/'+g+'"><span class="ii">'+svg("book")+'</span><div><b>الكتاب التفاعلي · مواد الصف '+GN[g]+'</b><small>اختر مادة: كتبها الرسمية من مكتبة الوزارة، وأسئلتها التفاعلية حسب ما يتوفر لصفك</small></div><span class="ia">'+svg("play")+'</span></a>')+
  cont+'<a class="abk" href="#/moe/'+g+'"><span class="ii">'+svg("grid")+'</span><div><b>كتب كل المواد</b><small>كتب الصف '+GN[g]+' الرسمية من مكتبة وزارة التعليم — ابحث وفلتر حسب المادة</small></div><span class="ia">'+svg("play")+'</span></a>'+'<a class="ibk" href="#/full/'+g+'"><span class="ii">'+svg("quiz")+'</span><div><b>اختبر نفسك — اختبار كامل</b><small>موضوعي ومقالي بمؤقّت، ثم ورقة تقرير تحمّلها</small></div><span class="ia">'+svg("play")+'</span></a>'+(S.fullLast?'<div class="row"><a class="btn ghost sm" href="#/report">ورقة تقريري الأخيرة</a></div>':'')+recentHome()+'<div class="sech"><div class="sec">مواد الصف '+GN[g]+'</div><a href="#/moe/'+g+'">كل الكتب</a></div><div id="homesubs"><div class="skel"></div></div>'+prac+'<div id="sthome"></div>'+tasksHome()+
  (bks.length?'<div class="sech"><div class="sec">مسار التعلّم · الدراسات الاجتماعية</div><a href="#/books/'+g+'">الكتاب التفاعلي</a></div>'+chips+(pb?lessonPath(pb):''):'')+
  '<div class="sech"><div class="sec">استكشف</div></div><div class="explore">'+
- '<a class="ex t-book" href="#/moe/'+g+'">'+ico("grid")+'كتب كل المواد</a>'+(g>=5?'<a class="ex t-note" href="#/notes/'+g+'">'+ico("note")+'ملخصات الدروس</a><a class="ex" href="#/play/'+g+'">'+ico("game")+'ألعاب وتحديات</a>':'')+'<a class="ex" href="#/explore/'+g+'">'+ico("map")+'خرائط ومجسّمات 3D</a><a class="ex" href="#/lib/'+g+'">'+ico("dl")+'المكتبة</a><a class="ex" href="#/assess/'+g+'">'+ico("spec")+'وثيقة التقويم</a>'+(g>=5?'<a class="ex" href="#/spec/'+band(g)+'">'+ico("spec")+'مواصفات الامتحان</a>':'')+'</div>'+
+ '<a class="ex t-book" href="#/moe/'+g+'">'+ico("grid")+'كتب كل المواد</a>'+(g>=5?'<a class="ex t-note" href="#/notes/'+g+'">'+ico("note")+'ملخصات الدروس</a><a class="ex" href="#/play/'+g+'">'+ico("game")+'ألعاب وتحديات</a>':'')+'<a class="ex" href="#/explore/'+g+'">'+ico("map")+'خرائط ومجسّمات 3D</a>'+'<a class="ex" href="#/lib/'+g+'">'+ico("dl")+'المكتبة</a>'+(g>=5?'<a class="ex" href="#/past/'+g+'">'+ico("quiz")+'امتحانات سابقة واستماع</a>':'')+'<a class="ex" href="#/portfolio/'+g+'">'+ico("note")+'ملف أعمالي</a><a class="ex" href="#/templates/'+g+'">'+ico("spec")+'قوالب بمعايير رسمية</a>'+'<a class="ex" href="#/assess/'+g+'">'+ico("spec")+'وثيقة التقويم</a>'+(g>=5?'<a class="ex" href="#/spec/'+band(g)+'">'+ico("spec")+'مواصفات الامتحان</a>':'')+'</div>'+
  '<div id="offcard"></div>'+(!STANDALONE?'<div class="card row" style="margin-top:16px">'+ico("inst")+'<div style="flex:1;min-width:160px"><b style="color:var(--navy2)">ثبّت «منهج» على جوالك</b><div style="font-size:13.5px;color:var(--mut)">يفتح كأي تطبيق. وحمّل صفك من بطاقة العمل دون نت ليعمل التطبيق دون إنترنت.</div></div><button class="btn gold sm" onclick="doInstall()">تثبيت</button></div>':''));
  loadCatalog().then(function(){var w=$("#homesubs");if(w)w.innerHTML=subjectGrid(g)}).catch(function(){var w=$("#homesubs");if(w)w.innerHTML='<div class="card empty">تعذّر تحميل المواد. <a href="#/moe/'+g+'" style="font-weight:800">افتح كتب كل المواد</a></div>'});
  fillStudentToolsHome(g);loadOfflineCard();scheduleWarm(g); /* تدفئة كاش صف الطالب بعد الخمول (مرحلة ٦) */
@@ -1244,8 +1245,9 @@ function warmList(g){
  if(cur&&!MANHAJ_LOADED.ix[cur.id])list.push("ix-"+cur.id+".js");
  if(INTER_GRADES.indexOf(g)>-1&&!MANHAJ_LOADED.inter[g])list.push("inter-g"+g+".js");
  bks.forEach(function(b){if((!cur||b.id!==cur.id)&&!MANHAJ_LOADED.ix[b.id])list.push("ix-"+b.id+".js")});
- list.push("assess.js","examdoc.js","exam.js","student-tools.js","offline.js","offline-sizes.js","i3d.js","i3d.css","ibook-essay.js","ibook-essay-ui.js","ibook-essay.css");
- if(g>=5)list.push("essay-g"+g+".js","manual.js");
+ list.push("assess.js","examdoc.js","exam.js","student-tools.js","offline.js","offline-sizes.js","i3d.js","i3d.css","ibook-essay.js","ibook-essay-ui.js","ibook-essay.css","pastpapers.js","pastpapers.css");
+ list.push("essay-g"+g+".js");
+ if(g>=5)list.push("manual.js");
  return list;
 }
 function scheduleWarm(g){
@@ -1332,6 +1334,14 @@ function loadI3D(){
   function(e){I3D_P=null;throw e});
  return I3D_P;
 }
+var PP_P=null;
+function loadPastPapers(){
+ if(window.PP)return Promise.resolve(window.PP);
+ if(PP_P)return PP_P;
+ loadCssOnce("pastpapers.css");
+ PP_P=loadScriptOnce("pastpapers.js").then(function(){return window.PP},function(e){PP_P=null;throw e});
+ return PP_P;
+}
 var IBE_P=null;
 function loadIBookEssay(){
  if(window.IBookEssayUI&&window.IBookEssay)return Promise.resolve();
@@ -1380,6 +1390,7 @@ function routeNeeds(h){
  else if(k==="full")dg(g);
  else if(k==="report"||k==="explore"){}
  else if(k==="tools"||k==="plan"||k==="hw"||k==="grades")need.push(loadStudentTools());
+ else if(k==="past"||k==="portfolio"||k==="templates")need.push(loadPastPapers());
  else if(["pick","moe","subject","ibook","assess","spec"].indexOf(k)<0)dg(S.g); /* مسار مجهول = الرئيسية */
  return need;
 }
@@ -1445,6 +1456,9 @@ function routeNow(){
   else if(k==="hw")ST.vHw(g||S.g||5);
   else if(k==="grades")ST.vGrades(g||S.g||5);
   else if(k==="explore")vExplore(g||S.g||5);
+  else if(k==="past")PP.vPast(g||S.g||9);
+  else if(k==="portfolio")PP.vPortfolio(g||S.g||5);
+  else if(k==="templates")PP.vTemplates(g||S.g||5,h[2]||"");
   else if(k==="me")vMe();
   else vHome();
  }catch(e){console.error(e);frame('<div class="card empty">حدث خطأ غير متوقع.<br><a class="btn" href="#/home" style="margin-top:12px">العودة للرئيسية</a></div>')}
