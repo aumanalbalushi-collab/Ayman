@@ -859,6 +859,7 @@ function vHome(){
  '<a class="ex t-book" href="#/moe/'+g+'">'+ico("grid")+'كتب كل المواد</a>'+(g>=5?'<a class="ex t-note" href="#/notes/'+g+'">'+ico("note")+'ملخصات الدروس</a><a class="ex" href="#/play/'+g+'">'+ico("game")+'ألعاب وتحديات</a>':'')+'<a class="ex" href="#/lib/'+g+'">'+ico("dl")+'المكتبة</a><a class="ex" href="#/assess/'+g+'">'+ico("spec")+'وثيقة التقويم</a>'+(g>=5?'<a class="ex" href="#/spec/'+band(g)+'">'+ico("spec")+'مواصفات الامتحان</a>':'')+'</div>'+
  (!STANDALONE?'<div class="card row" style="margin-top:16px">'+ico("inst")+'<div style="flex:1;min-width:160px"><b style="color:var(--navy2)">ثبّت «منهج» على جوالك</b><div style="font-size:13.5px;color:var(--mut)">يفتح كأي تطبيق ويحفظ كتبك بدون إنترنت.</div></div><button class="btn gold sm" onclick="doInstall()">تثبيت</button></div>':''));
  loadCatalog().then(function(){var w=$("#homesubs");if(w)w.innerHTML=subjectGrid(g)}).catch(function(){var w=$("#homesubs");if(w)w.innerHTML='<div class="card empty">تعذّر تحميل المواد. <a href="#/moe/'+g+'" style="font-weight:800">افتح كتب كل المواد</a></div>'});
+ scheduleWarm(g); /* تدفئة كاش صف الطالب بعد الخمول: أول فتح لأقسامه دون نت (مرحلة ٦) */
 }
 function vGrade(g){if(!GN[g])return vPick();S.g=g;save();if(location.hash!=="#/home"){history.replaceState(null,"","#/home")}vHome()}
 
@@ -1565,11 +1566,11 @@ function vSubject(g,subject){
    الأسئلة في inter-g<الصف>.js (window.INTERACTIVE) بمفاتيح "<الصف>|<المادة>".
    التقدّم في S.iq بمفاتيح "g|subject|unitIdx" — لا يمسّ S.ok/S.wrong الخاصة ببنك الدراسات. */
 var INTER=null,INTER_P=null,IB=null,IQZ=null;
+var INTER_GRADES=[1,2,3,4,5,6,7,8,9,10,11,12]; /* صفوف لها inter-g<صف>.js؛ أضف 11 هنا عند وصول inter-g11.js فيتبعه التحميل والتدفئة */
 function loadInteractive(g){
- /* أسئلة المواد التفاعلية مقسّمة حسب الصف (inter-g1..g10 وinter-g12)؛ صف ١١ بلا أسئلة بعد */
  if(!INTER)INTER=window.INTERACTIVE||{};
  g=+g;
- if(!((g>=1&&g<=10)||g===12)||MANHAJ_LOADED.inter[g])return Promise.resolve(INTER);
+ if(INTER_GRADES.indexOf(g)<0||MANHAJ_LOADED.inter[g])return Promise.resolve(INTER);
  return loadScriptOnce("inter-g"+g+".js").then(function(){
   if(!MANHAJ_LOADED.inter[g]){delete SCRIPT_P["inter-g"+g+".js"];throw new Error("empty:inter-g"+g)}
   return INTER;
@@ -1853,6 +1854,61 @@ function loadIXBook(id){ /* تفاعلات صفحات كتاب واحد */
  return loadScriptOnce("ix-"+id+".js").then(function(){
   if(!MANHAJ_LOADED.ix[id]){delete SCRIPT_P["ix-"+id+".js"];throw new Error("empty:ix-"+id)}});
 }
+/* ================= تدفئة كاش صف الطالب (مرحلة ٦: أول فتح دون نت) =================
+   بعد عرض الرئيسية وخمول المتصفح ننزّل بهدوء أجزاء صف الطالب الحالي فقط،
+   عبر fetch من نفس الأصل فيخزّنها sw.js في كاش البيانات runtime — بلا تنفيذ
+   أو تحليل JS وبلا مسّ التحميل الأولي، فيعمل أول فتح لأي قسم من صفّه دون نت
+   لا ما سبق فتحه فقط. ضوابط: لا تدفئة مع save-data أو اتصال 2g، ولا بلا SW
+   متحكّم (وإلا لا كاش يضمن دون نت)، ولا أثناء قراءة/اختبار (تتوقف عند مغادرة
+   الرئيسية وتستأنف عند العودة)، وتنزيل متسلسل بأولوية منخفضة، وفحص كاش قبل
+   أي شبكة. الفشل صامت: القسم غير المدفَّأ يعرض خطأه العربي المعتاد دون نت،
+   وتُعاد المحاولة في زيارة رئيسية لاحقة. لا تتبع ولا خدمة خارجية. */
+var WARM_RUNNING=0,WARM_DONE={};
+function warmAllowed(){
+ if(!navigator.onLine)return false;
+ var c=navigator.connection;
+ if(c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||"")))return false;
+ if(!("serviceWorker"in navigator)||!navigator.serviceWorker.controller)return false;
+ return ("caches"in window)&&typeof fetch==="function";
+}
+function warmList(g){
+ /* data-g+catalog أولاً: عادة في الكاش من الرئيسية (صفر شبكة)، ويُفحصان
+    احتياطاً لأول زيارة جلبتهما قبل سيطرة SW فلم يدخلا كاش البيانات */
+ var list=[],bks=booksOf(g),cur=bks.filter(function(b){return b.id===S.pb})[0]||bks[0];
+ if(g>=5)list.push("data-g"+g+".js");
+ list.push("catalog.js");
+ if(cur&&!MANHAJ_LOADED.ix[cur.id])list.push("ix-"+cur.id+".js");
+ if(INTER_GRADES.indexOf(g)>-1&&!MANHAJ_LOADED.inter[g])list.push("inter-g"+g+".js");
+ bks.forEach(function(b){if((!cur||b.id!==cur.id)&&!MANHAJ_LOADED.ix[b.id])list.push("ix-"+b.id+".js")});
+ list.push("assess.js");
+ return list;
+}
+function scheduleWarm(g){
+ g=+g;if(!GN[g]||WARM_RUNNING||WARM_DONE[g])return;
+ if(window.requestIdleCallback)requestIdleCallback(function(){warmGrade(g)},{timeout:4000});
+ else setTimeout(function(){warmGrade(g)},1500);
+}
+async function warmGrade(g){
+ if(WARM_RUNNING||WARM_DONE[g]||S.g!==g||!warmAllowed())return;
+ WARM_RUNNING=1;
+ try{
+  var list=warmList(g),failed=0;
+  for(var i=0;i<list.length;i++){
+   if(S.g!==g||document.hidden||(location.hash&&location.hash!=="#/home"))return; /* لا منافسة لقراءة/اختبار */
+   if(!warmAllowed())return;
+   try{
+    if(await caches.match(list[i]))continue; /* محفوظ أصلاً: صفر شبكة */
+    var r=await fetch(list[i],{priority:"low"});
+    if(r&&r.ok)await r.blob(); /* إتمام الجسم حتى يستقر نسخ SW في الكاش */
+    else failed++;
+   }catch(e){failed++}
+  }
+  if(!failed)WARM_DONE[g]=1;
+ }finally{WARM_RUNNING=0}
+}
+window.addEventListener("online",function(){if(S.g&&(!location.hash||location.hash==="#/home"))scheduleWarm(S.g)});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&S.g&&(!location.hash||location.hash==="#/home"))scheduleWarm(S.g)});
+
 var ROUTE_TOKEN=0;
 function routeNeeds(h){
  /* ما يحتاجه كل مسار قبل عرضه، حتى لا يعرض أي عرض بيانات ناقصة بصمت.

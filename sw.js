@@ -1,4 +1,4 @@
-const V="manhaj-shell-v16",RT="manhaj-rt-v1",PG="manhaj-pages-v1",DATA="manhaj-data-v1";
+const V="manhaj-shell-v17",RT="manhaj-rt-v1",PG="manhaj-pages-v1",DATA="manhaj-data-v1";
 const SHELL=["./","index.html","data-core.js","manifest.json","icon-192.png","icon-512.png","emblem.png"];
 const CHUNK=/\/(data-g\d+|ix-[a-z0-9]+|inter-g\d+|catalog|assess)\.js$/;
 // تثبيت متسامح: غياب ملف واحد (أيقونة مثلاً) لا يُفشل الـSW كله (كان addAll ذرّياً)
