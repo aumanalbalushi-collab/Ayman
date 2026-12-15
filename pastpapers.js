@@ -1,3 +1,4 @@
+if(!window.arN){window.arN=function(n,w){var F={"درجة":["درجة واحدة","درجتان","درجات","درجة"],"دقيقة":["دقيقة واحدة","دقيقتان","دقائق","دقيقة"],"كتاب":["كتاب واحد","كتابان","كتب","كتاباً"],"سؤال":["سؤال واحد","سؤالان","أسئلة","سؤالاً"],"ملف":["ملف واحد","ملفان","ملفات","ملفاً"]};w=w==="ملفاً"?"ملف":w;w=w==="سؤالاً"||w==="أسئلة"?"سؤال":w;var f=F[w],x=Number(n),d=function(v){return String(v).replace(/\d/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[c]}).replace(".","٫")};if(!f||isNaN(x))return d(n)+" "+w;if(x!==Math.floor(x))return d(x)+" "+f[3];if(x===1)return f[0];if(x===2)return f[1];var r=x%100;return d(x)+" "+(r>=3&&r<=10?f[2]:f[3])}}
 /* ============================================================
    منهج — المرحلة الثامنة / فريق ٢
    «امتحانات سابقة واستماع» + «ملف أعمالي Portfolio» + «قوالب بمعايير رسمية»
@@ -352,10 +353,10 @@ function vPast(g){
       '" onclick="PP.vPast('+x.g+')">الصف '+esc(x.name)+'</button>';
   }).join("");
   var years=info.years.map(function(y){
-    var inner='<b>'+AR(y[0])+'</b><span>'+AR(y[1])+' ملفاً</span>';
+    var inner='<b>'+AR(y[0])+'</b><span>'+window.arN(y[1],"ملف")+'</span>';
     return y[2]?'<a class="pp-year" href="'+esc(y[2])+'" target="_blank" rel="noopener noreferrer">'+inner+
         '<small>رابط رسمي مباشر ↗</small></a>'
-      :'<div class="pp-year"><b>'+AR(y[0])+'</b><span>'+AR(y[1])+' ملفاً</span>'+
+      :'<div class="pp-year"><b>'+AR(y[0])+'</b><span>'+window.arN(y[1],"ملف")+'</span>'+
         '<small>اختره داخل صفحة الصف الرسمية</small></div>';
   }).join("");
   var deep=ZAWITY.deepLinks.filter(function(d){return d.g===g}).map(function(d){
@@ -364,11 +365,11 @@ function vPast(g){
   frame(crumbHome("امتحانات سابقة واستماع")+
    '<h2 class="pt">امتحانات سابقة واستماع — رسمية</h2>'+
    '<p class="sub">من مكتبة «زاويتي» الرسمية لوزارة التعليم: '+
-     AR(ZAWITY.totalFiles)+' ملفاً امتحانياً للصفوف ٥–١٢ (أسئلة ونماذج إجابة وتسجيلات/نصوص استماع إنجليزية)، '+
+     window.arN(ZAWITY.totalFiles,"ملف")+' من الامتحانات للصفوف ٥–١٢ (أسئلة ونماذج إجابة وتسجيلات/نصوص استماع إنجليزية)، '+
      'مرشحة بالصف والعام الدراسي والفصل الدراسي والمادة. الروابط تحتاج إنترنت وتفتح في موقع الوزارة؛ '+
      'تحققنا منها في '+AR(ZAWITY.verifiedOn)+' والأعداد كما عرضها الموقع وقتها.</p>'+
    '<div class="pp-chips" role="group" aria-label="اختيار الصف">'+chips+'</div>'+
-   '<div class="card pp-hero"><div><b>الصف '+esc(info.name)+' — '+AR(info.files)+' ملفاً امتحانياً</b>'+
+   '<div class="card pp-hero"><div><b>الصف '+esc(info.name)+' — '+window.arN(info.files,"ملف")+' من الامتحانات</b>'+
    '<p class="sub" style="margin:6px 0 0">مواد ظهرت في قوائم هذا الصف: '+esc(info.subjects.join("، "))+'.</p></div>'+
    extLink(info.url,"افتح امتحانات الصف "+info.name+" في زاويتي ↗")+'</div>'+
    '<div class="sec">حسب العام الدراسي</div><div class="pp-years">'+years+'</div>'+

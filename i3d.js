@@ -652,7 +652,9 @@ function renderMapSVG(map, layers, w, h) {
   if (layers.labels) {
     map.regions.forEach(function (r) {
       var xy = project(r.label[0], r.label[1], map.bbox, w, h);
-      var small = (r.name === "مسقط" || r.name === "البحرين" || r.name === "قطر" ||
+      /* محافظات الشمال متقاربة على الخريطة؛ خط أصغر حتى لا تتداخل أسماؤها */
+      var small = (r.name === "مسقط" || r.name === "شمال الباطنة" || r.name === "جنوب الباطنة" ||
+                   r.name === "الظاهرة" || r.name === "البريمي" || r.name === "مسندم" || r.name === "البحرين" || r.name === "قطر" ||
                    r.name === "لبنان" || r.name === "فلسطين" || r.name === "جيبوتي");
       out.push('<text x="' + xy[0].toFixed(1) + '" y="' + xy[1].toFixed(1) + '" text-anchor="middle" class="i3d-maplabel' +
         (small ? " sm" : "") + '">' + esc(r.name) + "</text>");
@@ -828,7 +830,9 @@ function bindZoomControls(root, pz) {
 function mountMap(container, mapId, opts) {
   opts = opts || {};
   var map = MAPS[mapId];
-  var layers = { regions: true, labels: true, landmarks: true, seas: true, graticule: false };
+  /* في الجوال تبدأ المعالم مخفية لأن رموزها تغطي أسماء المحافظات؛ يظهرها الطالب من زر «المعالم» */
+  var narrow = window.matchMedia && matchMedia("(max-width: 640px)").matches;
+  var layers = { regions: true, labels: true, landmarks: !narrow, seas: true, graticule: false };
   var staticMode = !!opts.static || weakDevice();
   var W = 640, H = mapId === "oman" ? 600 : 460;
   container.innerHTML =
