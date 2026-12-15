@@ -1375,7 +1375,7 @@ function vExplore(g){
  if(!GN[g])g=S.g||5;
  var solids=[["cube","المكعب"],["cuboid","متوازي المستطيلات"],["cylinder","الأسطوانة"],["cone","المخروط"],["sphere","الكرة"],["pyramid","الهرم الرباعي"]];
  frame(crumb([["الصف "+GN[g],"#/g/"+g],["خرائط ومجسّمات 3D"]])+
- '<h2 class="pt">خرائط ومجسّمات 3D</h2><p class="sub">خرائط تفاعلية تعليمية مبسّطة (ليست حدوداً رسمية) ومجسّمات هندسية تديرها بيدك، مع أسئلة بتصحيح فوري. تعمل دون نت بعد تحميل صفك.</p>'+
+ '<h2 class="pt">خرائط ومجسّمات 3D</h2><p class="sub">خرائط الكتاب المدرسي نفسها تكبّرها بيدك، ومجسّمات هندسية تديرها بيدك، مع أسئلة بتصحيح فوري. تعمل دون نت بعد تحميل صفك.</p>'+
  '<div class="sec">الخرائط التفاعلية</div><div class="row"><button class="btn sm" onclick="mountI3DMap(\'oman\')">خريطة سلطنة عُمان</button><button class="btn ghost sm" onclick="mountI3DMap(\'arab\')">خريطة الوطن العربي</button></div><div id="i3dmap" style="margin-top:12px"><div class="skel"></div></div>'+
  '<div class="sec">المجسّمات الهندسية</div><div class="row">'+solids.map(function(s){return'<button class="btn ghost sm" onclick="mountI3DSolid(\''+s[0]+'\')">'+s[1]+'</button>'}).join("")+'</div><div id="i3dsolid" style="margin-top:12px"><div class="skel"></div></div>');
  mountI3DMap("oman");mountI3DSolid("cube");

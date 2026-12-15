@@ -113,3 +113,9 @@
   .i3d-maplabel{font-size:17px}
   .i3d-sealabel{font-size:18px}
 }
+/* خريطة الكتاب المدرسي */
+.i3d-bookview{background:#fff;max-height:none}
+.i3d-bookimg{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.i3d-hot.bk span{width:calc(14px/var(--z,1));height:calc(14px/var(--z,1));border-radius:50%;background:rgba(215,166,73,.85);border:2px solid #142A5B;box-shadow:0 1px 4px rgba(20,42,91,.4)}
+.i3d-hot.bk.sel span{background:#B3261E;border-color:#fff}
+.i3d-booklist .i3d-chip.sel{background:#142A5B;color:#fff}

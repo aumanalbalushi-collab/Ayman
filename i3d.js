@@ -438,6 +438,12 @@ function solidQuestions(type, d) {
    دون تغيير واجهة المكوّن. الحقائق النصية موثقة في report.md.
    ============================================================ */
 var OMAN = {
+  book: { src: "maps/oman-admin.webp", w: 710, h: 970,
+    title: "خريطة سلطنة عُمان (المحافظات والولايات)",
+    source: "من كتاب الدراسات الاجتماعية، الصف السادس، الفصل الدراسي الأول، ص٩٨ (الهيئة الوطنية للمساحة، ٢٠٢٤م).",
+    pos: { "مسندم":[49.3,17.5], "البريمي":[46.3,36.2], "شمال الباطنة":[52.8,30.9], "جنوب الباطنة":[60.6,41.2],
+      "مسقط":[74.4,40.0], "الظاهرة":[46.5,48.5], "الداخلية":[60.6,58.2], "شمال الشرقية":[70.4,52.6],
+      "جنوب الشرقية":[84.5,51.5], "الوسطى":[56.3,68.0], "ظفار":[35.2,83.5] } },
   id: "oman", title: "خريطة سلطنة عُمان", bbox: [51.6, 16.2, 60.4, 26.9],
   note: "خريطة تعليمية مبسّطة: الحدود والساحل تقريبيان، والمقياس تقريبي. الشمال إلى الأعلى.",
   outline: [
@@ -524,13 +530,24 @@ var OMAN = {
     { name:"الإمارات", at:[54.90,24.60] }, { name:"السعودية", at:[53.60,22.60] },
     { name:"اليمن", at:[51.95,17.90] }, { name:"إيران", at:[57.30,27.00] }
   ],
-  facts: "مساحة عُمان نحو ٣٠٩٥٠٠ كم²، وعدد محافظاتها ١١، وساحلها نحو ٢٠٩٢ كم. تحدّها الإمارات والسعودية واليمن."
+  facts: "تضم سلطنة عُمان ١١ محافظة، وتحدّها الإمارات والسعودية واليمن، وتطل على الخليج العربي وبحر عُمان وبحر العرب."
 };
 
 var ARAB = {
+  book: { src: "maps/arab-political.webp", w: 870, h: 640,
+    title: "خريطة الوطن العربي (سياسية)",
+    source: "من كتاب الدراسات الاجتماعية، الصف السادس، الفصل الدراسي الأول، ص١٠٠.",
+    pos: { "المغرب":[19.0,26.6], "موريتانيا":[11.0,51.6], "الجزائر":[27.6,37.8], "تونس":[37.9,32.0],
+      "ليبيا":[45.4,41.4], "مصر":[58.0,44.5], "السودان":[60.0,64.0], "فلسطين":[64.0,33.2],
+      "لبنان":[67.0,28.0], "سوريا":[69.5,24.5], "الأردن":[67.6,36.0], "العراق":[75.0,29.0],
+      "الكويت":[80.8,35.0], "البحرين":[82.0,40.0], "قطر":[85.6,42.5], "الإمارات":[87.0,46.2],
+      "السعودية":[78.0,46.0], "عُمان":[91.2,51.0], "اليمن":[80.0,59.8], "جيبوتي":[80.0,68.8],
+      "الصومال":[79.5,82.0], "جزر القمر":[91.0,84.5] } },
   id: "arab", title: "خريطة الوطن العربي (مبسّطة)", bbox: [-17.5, -2.5, 60.5, 38.5],
   note: "خريطة تعليمية مبسّطة جداً لمواقع الدول؛ الحدود تقريبية ولا تُظهر جزر القمر لصغر مقياسها هنا. الشمال إلى الأعلى.",
   regions: [
+    { name:"جزر القمر", capital:"موروني", info:"دولة جزرية في المحيط الهندي جنوب شرق أفريقيا، تظهر في الإطار الصغير أسفل الخريطة؛ عاصمتها موروني.",
+      q:{q:"في أي محيط تقع جزر القمر؟",o:["المحيط الهندي","المحيط الأطلسي","المحيط الهادي"],a:0,why:"تقع جزر القمر في المحيط الهندي كما يظهر في إطار الخريطة."} },
     { name:"المغرب", label:[-6,32], fill:"#F2C879", poly:[[-9.7,31.1],[-5.9,35.8],[-2.2,35.1],[-1.0,32.0],[-3.0,29.0],[-8.0,27.7],[-10.0,29.5]],
       info:"في أقصى شمال غرب أفريقيا على المحيط الأطلسي والبحر المتوسط؛ عاصمته الرباط.",
       q:{q:"عاصمة المغرب:",o:["الرباط","الجزائر","تونس"],a:0,why:"الرباط عاصمة المملكة المغربية."} },
@@ -827,8 +844,52 @@ function bindZoomControls(root, pz) {
 }
 
 /* ---------- خريطة تفاعلية ---------- */
+/* خريطة الكتاب المدرسي نفسها (صورة الصفحة) مع نقاط لمس فوق أسماء المحافظات/الدول */
+function mountBookMap(container, mapId, opts) {
+  var map = MAPS[mapId], bk = map.book;
+  var items = map.regions.filter(function (r) { return bk.pos[r.name]; });
+  container.innerHTML =
+    '<section class="i3d-card i3d-mapcard" aria-label="' + esc(bk.title) + '">' +
+    '<div class="i3d-head"><h3>' + esc(bk.title) + "</h3></div>" +
+    '<div class="i3d-viewport i3d-bookview" tabindex="0" style="aspect-ratio:' + bk.w + "/" + bk.h + '">' +
+    '<div class="i3d-stage"><img class="i3d-bookimg" src="' + esc(bk.src) + '" alt="' + esc(bk.title) +
+    '" width="' + bk.w + '" height="' + bk.h + '" draggable="false">' +
+    items.map(function (r) {
+      var xy = bk.pos[r.name];
+      return '<button type="button" class="i3d-hot bk" data-name="' + esc(r.name) + '" style="left:' + xy[0] +
+        "%;top:" + xy[1] + '%" aria-label="' + esc(r.name) + ': معلومة وسؤال"><span aria-hidden="true"></span></button>';
+    }).join("") + "</div>" + zoomControlsHTML() + "</div>" +
+    '<p class="i3d-note">' + esc(bk.source) + " كبّر الخريطة بإصبعين، واضغط النقطة عند أي " +
+    (mapId === "oman" ? "محافظة" : "دولة") + " أو اختر من القائمة لعرض معلومة وسؤال.</p>" +
+    '<div class="i3d-layers i3d-booklist" role="group" aria-label="' + (mapId === "oman" ? "المحافظات" : "الدول") + '">' +
+    items.map(function (r) {
+      return '<button type="button" class="i3d-chip" data-name="' + esc(r.name) + '" aria-pressed="false">' + esc(r.name) + "</button>";
+    }).join("") + "</div>" +
+    '<div class="i3d-info" aria-live="polite"><h4>استكشف الخريطة</h4><p>' + esc(map.facts || "") + "</p></div></section>";
+  var stage = container.querySelector(".i3d-stage"), viewport = container.querySelector(".i3d-viewport");
+  var info = container.querySelector(".i3d-info");
+  function show(name) {
+    var r = items.filter(function (x) { return x.name === name; })[0];
+    if (!r) return;
+    info.innerHTML = infoPanelHTML(r.name + (r.capital ? " — مركزها " + r.capital : ""), r.info, r.q);
+    if (r.q) bindQuiz(info, r.q, opts && opts.onAnswer);
+    container.querySelectorAll("[data-name]").forEach(function (b) {
+      var on = b.getAttribute("data-name") === name;
+      b.classList.toggle("sel", on);
+      if (b.classList.contains("i3d-chip")) b.setAttribute("aria-pressed", on);
+    });
+  }
+  container.querySelectorAll("[data-name]").forEach(function (b) {
+    b.addEventListener("click", function () { show(b.getAttribute("data-name")); });
+  });
+  var pz = attachPanZoom(stage, viewport, { label: bk.title, zMax: 6 });
+  bindZoomControls(container, pz);
+  pz.apply();
+  return { show: show };
+}
 function mountMap(container, mapId, opts) {
   opts = opts || {};
+  if (MAPS[mapId] && MAPS[mapId].book) return mountBookMap(container, mapId, opts);
   var map = MAPS[mapId];
   /* في الجوال تبدأ المعالم مخفية لأن رموزها تغطي أسماء المحافظات؛ يظهرها الطالب من زر «المعالم» */
   var narrow = window.matchMedia && matchMedia("(max-width: 640px)").matches;
