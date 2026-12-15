@@ -1316,3 +1316,7 @@ html[data-band="senior"] .wel .wm{font-size:52px}
  .rdtop .hb{min-width:38px;width:38px;height:38px;padding:0}
 }
 @media (max-width:400px){.rdtop .hb[aria-label="ملء الشاشة"]{display:none}}
+
+/* زر تثبيت صغير في الترويسة لكل الصفحات */
+.chipx.inst{color:var(--accent-ink)}.chipx.inst svg{width:18px;height:18px}
+@media (max-width:360px){.chipx.xp{display:none}}

@@ -832,11 +832,11 @@ function feRenderSetup() {
     h += '<div class="fe-subs" role="group" aria-label="اختيار المادة">' + subs.map(function (s) {
       var pools = fePools(g, s);
       var ess = pools.essay.length
-        ? feAr(pools.essay.length) + " مقالياً و" + feAr(pools.closed.length) + " موضوعياً مغلقاً في البنك"
-        : "المقالي لهذه المادة يُبنى مرحلياً";
+        ? "مقالي: " + feAr(pools.essay.length) + (pools.closed.length ? " · إكمال ومطابقة: " + feAr(pools.closed.length) : "")
+        : "بدون أسئلة مقالية حالياً";
       return '<button type="button" class="fe-sub' + (s === FE_SETUP.subject ? " on" : "") +
         '" data-fx="subject" data-arg="' + feEsc(s) + '" aria-pressed="' + (s === FE_SETUP.subject) + '">' +
-        '<b>' + feEsc(s) + '</b><small>' + window.arN(pools.mcq.length,"سؤال")+' اختيار · ' + ess + '</small></button>';
+        '<b>' + feEsc(s) + '</b><small>اختيار من متعدد: ' + feAr(pools.mcq.length) + ' · ' + ess + '</small></button>';
     }).join("") + '</div>';
   }
   if (window.MANHAJ_EXAMDOC && FE_SETUP.subject) {
@@ -959,8 +959,7 @@ function feRenderPreview() {
     (FE.spec ? '<button type="button" class="btn fe-big" data-fx="dl-paper">تنزيل ورقة الاختبار</button>' +
       '<button type="button" class="btn ghost fe-big" data-fx="dl-key">تنزيل نسخة الإجابة النموذجية</button>' : "") +
     '<button type="button" class="btn ghost fe-big" data-fx="back-setup">رجوع</button></div>' +
-    (FE.spec ? '<p class="sub" style="margin:10px 0 0">ورقة الاختبار ملف HTML مستقل بخط Tajawal ' +
-      'يعمل دون نت وقابل للطباعة PDF: أسئلة فارغة للكتابة، ونسخة الإجابة النموذجية منفصلة اختيارية.</p>' : "") +
+    (FE.spec ? '<p class="sub" style="margin:10px 0 0">تقدر تطبع ورقة الاختبار أو تحفظها PDF وتحلّها على الورق، ونسخة الإجابة النموذجية في ملف منفصل.</p>' : "") +
     '</div>';
   w.innerHTML = h;
   var hd = w.querySelector("h3"); if (hd) { hd.setAttribute("tabindex", "-1"); hd.focus(); }
