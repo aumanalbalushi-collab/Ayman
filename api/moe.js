@@ -69,7 +69,7 @@ async function getHtml(path) {
 }
 function json(res, o, age) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
-  res.setHeader("Cache-Control", "public, s-maxage=" + (age || 21600) + ", max-age=3600");
+  res.setHeader("Cache-Control", age === 0 ? "no-store" : "public, s-maxage=" + (age || 21600) + ", max-age=3600");
   res.end(JSON.stringify(o));
 }
 async function zList(path) {
@@ -116,6 +116,11 @@ module.exports = async (req, res) => {
     const p = u.searchParams.get("p"), f = u.searchParams.get("f");
     const z = u.searchParams.get("z"), zs = u.searchParams.get("zs");
     if (z) { if (!ZLIST.test(z)) { res.statusCode = 400; return res.end("bad"); } return json(res, await zList(z)); }
+    if (u.searchParams.get("usage") === "1") {
+      await readUsage(true);
+      let lib = false; try { lib = typeof require("@vercel/blob").put === "function"; } catch (e) {}
+      return json(res, { month: U.m, usedMB: Math.round((U.total + U.pend) / 1048576), capMB: Math.round(CAP / 1048576), counter: !!blobHost() && lib }, 0);
+    }
     const lr = u.searchParams.get("lr");
     if (lr) {
       if (!/^ar\/library\/\d{1,6}\/show\/\d{1,7}\/?$/.test(lr)) { res.statusCode = 400; return res.end("bad"); }
