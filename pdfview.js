@@ -86,8 +86,9 @@
       if (!doc) return;
       var n = Math.max(1, Math.min(doc.numPages, parseInt(go.value, 10) || 1));
       var el = pagesEl.querySelector('[data-p="' + n + '"]');
-      if (el) el.scrollIntoView({ block: "start" });
+      if (el) { var y = el.getBoundingClientRect().top + window.pageYOffset - 130; window.scrollTo({ top: y, behavior: "instant" }); }
     };
+    go.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); go.onchange(); go.blur(); } };
 
     fetch("/api/moe?p=" + encodeURIComponent(opt.page)).then(function (r) {
       if (!r.ok) throw 0; return r.json();
