@@ -1175,12 +1175,12 @@ function vAllBooks(g){
  AB={g:g,sub:"",q:"",fav:!!keepFav};
  var h=crumb([["الصف "+GN[g],"#/g/"+g],["كتب كل المواد"]])+
  '<h2 class="pt">كتب كل المواد · الصف '+GN[g]+'</h2>'+
- '<p class="sub">الكتب الرسمية من مكتبة المناهج بوزارة التعليم بسلطنة عُمان. تُفتح من مصدر الوزارة مباشرة.</p>'+
+ '<p class="sub">الكتب الرسمية من مكتبة المناهج بوزارة التعليم بسلطنة عُمان، وتُقرأ صفحاتها داخل التطبيق.</p>'+
  '<div class="fchips" role="tablist" aria-label="اختيار الصف">'+GRADES.map(function(x){return '<button class="'+(x===g?"on":"")+'" onclick="location.hash=\'#/moe/'+x+'\'">الصف '+GN[x]+'</button>'}).join("")+'</div>'+
  '<div class="searchbar"><input id="abq" type="search" placeholder="ابحث عن كتاب أو مادة…" aria-label="بحث في الكتب" value="'+esc(AB.q)+'" oninput="AB.q=this.value;renderABList()"></div>'+
  '<div id="absubs" class="fchips"><button class="'+(!AB.sub?"on":"")+'" data-s="" onclick="abSetSub(\'\')">كل المواد</button><button id="abfav" class="'+(AB.fav?"on":"")+'" onclick="abToggleFav()">⭐ مفضلتي</button></div>'+
  '<div class="sec">أقسام مواد الصف '+GN[g]+'</div><div id="abgrid"><div class="skel"></div></div><div class="sec">كل كتب الصف</div><div class="countline" id="abcount" aria-live="polite"></div><div id="ablist"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>'+
- '<div class="banner info" style="margin-top:14px"><span aria-hidden="true">'+svg("info")+'</span><div>هذه كتب PDF رسمية من الوزارة لكل المواد، وتُفتح من مصدر الوزارة مباشرة: تحتاج نتاً عند فتحها ما لم تحفظها بنفسك على جهازك أثناء الاتصال. أما الأسئلة التفاعلية فهي في الكتاب التفاعلي لكل مادة حسب ما يتوفر لصفك، وداخل التطبيق تعمل أقسام صفك المحمّلة دون نت من زر «حمّل صفّي للعمل دون نت» في الرئيسية.</div></div>';
+ '<div class="banner info" style="margin-top:14px"><span aria-hidden="true">'+svg("info")+'</span><div>هذه كتب PDF رسمية من الوزارة لكل المواد، وتُقرأ صفحاتها داخل التطبيق، وتحتاج نتاً عند قراءتها. تقدر تحفظ أي كتاب على جهازك من زر «تحميل الكتاب». أما الأسئلة التفاعلية فهي في الكتاب التفاعلي لكل مادة حسب ما يتوفر لصفك، وداخل التطبيق تعمل أقسام صفك المحمّلة دون نت من زر «حمّل صفّي للعمل دون نت» في الرئيسية.</div></div>';
  frame(h);
  loadCatalog().then(function(){
   if(location.hash!=="#/moe/"+g&&location.hash!=="#/moe")return; /* بدّل الصف أثناء التحميل: لا تخلط أزرار صفين */
