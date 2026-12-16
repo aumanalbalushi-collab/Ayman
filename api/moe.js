@@ -139,7 +139,6 @@ module.exports = async (req, res) => {
         if (!m) throw new Error("no pdf");
         name = m[1]; memo.set(p, name);
       }
-      await readUsage(); if (over()) { res.statusCode = 429; return res.end("cap"); }
       return json(res, { f: name, url: HOST + "files/manaheg/" + name, size: await sizeOf("files/manaheg/", name) }, 86400);
     }
     const dir = DIRS[u.searchParams.get("d") || "manaheg"];

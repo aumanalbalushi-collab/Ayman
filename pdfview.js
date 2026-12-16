@@ -13,6 +13,7 @@
   }
   var MOE = "https://home.moe.gov.om/", DIRP = { manaheg: "files/manaheg/", zawity: "files/zawity/", library: "images/library/file/" };
   /* رابط الملف نفسه عند الوزارة: للتحميل وللاحتياط إذا تعطل العرض داخل التطبيق (لا يستهلك من حساب التطبيق) */
+  var CF = "https://manhaj-books.aumanalbalushi.workers.dev/";
   function direct(dir, f) { return MOE + (DIRP[dir] || DIRP.manaheg) + encodeURIComponent(f); }
   function ar(n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
 
@@ -108,19 +109,21 @@
     })).then(function (j) {
       opt.fileUrl = direct(dir, j.f);
       if (opt.onFile) opt.onFile(opt.fileUrl);
-      var q = "/api/moe?d=" + dir + "&f=" + encodeURIComponent(j.f);
-      return Promise.all([loadLib(), j.size ? j.size : fetch(q + "&sz=1").then(function (r) {
-        if (!r.ok) throw 0; return r.json();
-      }).then(function (o) { return o.size; })]).then(function (a) {
+      /* القارئ الأساسي على Cloudflare المجاني؛ إذا تعطل نرجع لوسيط التطبيق (بسقفه الشهري) ثم لرابط الوزارة */
+      var qs = "?d=" + dir + "&f=" + encodeURIComponent(j.f), cf = CF + qs, vc = "/api/moe" + qs, q = cf;
+      function getSize(base) { return fetch(base + "&sz=1").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (o) { return o.size; }); }
+      return Promise.all([loadLib(), getSize(cf).catch(function () { q = vc; return j.size || getSize(vc); })]).then(function (a) {
         var lib = a[0], size = a[1], CH = 262144;
         if (!(size > 0)) throw 0;
         /* أجزاء ثابتة العنوان (٢٥٦ كيلوبايت) يحفظها المتصفح، فلا يُعاد تنزيل جزء سبق تنزيله */
         var tr = new lib.PDFDataRangeTransport(size, null);
         tr.requestDataRange = function (begin, end) {
           var a0 = Math.floor(begin / CH), a1 = Math.floor((end - 1) / CH), jobs = [];
-          for (var c = a0; c <= a1; c++) jobs.push(fetch(q + "&c=" + c).then(function (r) {
-            if (!r.ok) throw r.status; return r.arrayBuffer();
-          }));
+          function part(c) {
+            return fetch(q + "&c=" + c).then(function (r) { if (!r.ok) throw r.status; return r.arrayBuffer(); })
+              .catch(function (e) { if (q === vc) throw e; q = vc; return part(c); });
+          }
+          for (var c = a0; c <= a1; c++) jobs.push(part(c));
           Promise.all(jobs).then(function (bufs) {
             var all = new Uint8Array(bufs.reduce(function (n, b) { return n + b.byteLength; }, 0)), o = 0;
             bufs.forEach(function (b) { all.set(new Uint8Array(b), o); o += b.byteLength; });
