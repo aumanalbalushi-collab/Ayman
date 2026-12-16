@@ -19,11 +19,11 @@
   window.mountPdfViewer = function (root, opt) {
     var token = {}; root.__pdfTok = token;
     root.innerHTML =
-      '<div class="pv-bar"><span class="pv-count" aria-live="polite">جارٍ فتح الكتاب…</span>' +
+      '<div class="pv-bar"><span class="pv-count" aria-live="polite">جارٍ الفتح…</span>' +
       '<div class="pv-tools"><button type="button" class="pv-btn" data-z="-1" aria-label="تصغير">−</button>' +
       '<button type="button" class="pv-btn" data-z="1" aria-label="تكبير">+</button>' +
       '<label class="pv-go">صفحة <input type="number" min="1" inputmode="numeric" aria-label="اذهب إلى صفحة"></label></div></div>' +
-      '<div class="pv-pages"><div class="card empty" role="status"><b>جارٍ تحميل صفحات الكتاب…</b><div class="skel" style="margin-top:12px"></div><div class="skel"></div></div></div>';
+      '<div class="pv-pages"><div class="card empty" role="status"><b>جارٍ تحميل الصفحات…</b><div class="skel" style="margin-top:12px"></div><div class="skel"></div></div></div>';
     var pagesEl = root.querySelector(".pv-pages"), countEl = root.querySelector(".pv-count");
     var zoom = 1, doc = null, ratio = 1.414, rendered = {}, io = null, cio = null;
 
@@ -32,12 +32,12 @@
       /* إذا تعطل العرض داخل التطبيق (أو انتهى حد الخطة المجانية) يفتح الكتاب من رابط الوزارة تلقائياً كما كان */
       var to = opt.fileUrl || opt.fallback;
       if (to && navigator.onLine !== false && !opt.noAuto) {
-        pagesEl.innerHTML = '<div class="card empty" role="status"><b>نفتح الكتاب من موقع الوزارة…</b></div>';
+        pagesEl.innerHTML = '<div class="card empty" role="status"><b>نفتحه من رابط الوزارة…</b></div>';
         countEl.textContent = "";
         setTimeout(function () { if (root.__pdfTok === token) location.href = to; }, 900);
         return;
       }
-      pagesEl.innerHTML = '<div class="card empty" role="alert"><b>تعذّر عرض الكتاب داخل التطبيق الآن.</b>' +
+      pagesEl.innerHTML = '<div class="card empty" role="alert"><b>تعذّر العرض داخل التطبيق الآن.</b>' +
         '<p class="sub" style="margin:8px 0 0">تأكد من الاتصال ثم أعد المحاولة، أو حمّل الملف على جهازك.</p>' +
         '<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" type="button" data-retry>إعادة المحاولة</button>' +
         (opt.fileUrl ? '<a class="btn ghost" href="' + opt.fileUrl + '" target="_blank" rel="noopener">فتح الملف</a>' :
