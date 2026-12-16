@@ -73,6 +73,11 @@ module.exports = async (req, res) => {
     const p = u.searchParams.get("p"), f = u.searchParams.get("f");
     const z = u.searchParams.get("z"), zs = u.searchParams.get("zs");
     if (z) { if (!ZLIST.test(z)) { res.statusCode = 400; return res.end("bad"); } return json(res, await zList(z)); }
+    if (u.searchParams.get("cors") === "1") { /* مؤقت: هل ترسل الوزارة رؤوس CORS؟ */
+      const r = await fetch(HOST + "files/manaheg/ict-g01-cls1-arabic-f1p1.pdf", { method: "GET", headers: Object.assign({ Origin: "https://manhaj-sigma.vercel.app", Range: "bytes=0-99" }, UA) });
+      const o = {}; r.headers.forEach(function (v, k) { o[k] = v; }); o.status = r.status;
+      return json(res, o, 1);
+    }
     const lr = u.searchParams.get("lr");
     if (lr) {
       if (!/^ar\/library\/\d{1,6}\/show\/\d{1,7}\/?$/.test(lr)) { res.statusCode = 400; return res.end("bad"); }
