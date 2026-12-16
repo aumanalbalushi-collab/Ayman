@@ -20,7 +20,7 @@ function txt(h) {
 async function getHtml(path) {
   const r = await fetch(HOST + path, { headers: UA, redirect: "follow" });
   if (!r.ok) throw new Error("page " + r.status);
-  const t = await r.text();
+  const t = (await r.text()).replace(/<!--[\s\S]*?-->/g, " ");
   const i = t.indexOf("<main");
   return i >= 0 ? t.slice(i) : t;
 }
@@ -62,9 +62,7 @@ async function zShow(path) {
   let m;
   while ((m = re.exec(h))) {
     if (seen[m[1]]) continue; seen[m[1]] = 1;
-    const before = txt(h.slice(Math.max(0, m.index - 600), m.index)).split(/\s{2,}/).pop();
-    const words = before.split(" ").slice(-6).join(" ").replace(/^.*مشاهدة\s*/, "");
-    files.push({ f: m[1], kind: /pdf$/i.test(m[1]) ? "pdf" : "audio", label: words || "" });
+    files.push({ f: m[1], kind: /pdf$/i.test(m[1]) ? "pdf" : "audio", label: "" });
   }
   return { title: title, files: files };
 }

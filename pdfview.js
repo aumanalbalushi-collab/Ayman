@@ -163,7 +163,7 @@
       root.innerHTML = d.files.map(function (x, i) {
         var dl = direct("zawity", x.f);
         if (x.kind === "audio") return '<div class="card" style="margin-bottom:12px"><b>' + esc(x.label || "تسجيل الاستماع") + '</b><audio controls preload="none" style="width:100%;margin-top:10px" src="' + dl + '"></audio><div class="row" style="margin-top:8px"><a class="btn ghost sm" href="' + dl + '" target="_blank" rel="noopener">تحميل التسجيل</a></div></div>';
-        return '<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between;align-items:center"><b>' + esc(x.label || ("الملف " + ar(i + 1))) + '</b><a class="btn ghost sm" href="' + dl + '" target="_blank" rel="noopener">تحميل</a></div><div class="zwpdf" data-f="' + esc(x.f) + '"></div></div>';
+        return '<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between;align-items:center"><b>' + esc(x.label || (d.files.length > 1 ? "الملف " + ar(i + 1) : "الامتحان")) + '</b><a class="btn ghost sm" href="' + dl + '" target="_blank" rel="noopener">تحميل</a></div><div class="zwpdf" data-f="' + esc(x.f) + '"></div></div>';
       }).join("");
       root.querySelectorAll(".zwpdf").forEach(function (el) { window.mountPdfViewer(el, { file: el.getAttribute("data-f"), dir: "zawity" }); });
     }).catch(function () { errBox(root, function () { window.mountZShow(root, path, setHead); }, path); });
