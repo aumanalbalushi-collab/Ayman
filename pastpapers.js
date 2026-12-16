@@ -79,9 +79,9 @@ var ZAWITY = {
   ],
   notes: [
     "المكتبة الرسمية للصفوف ٥–١٢ فقط؛ لا امتحانات سابقة رسمية فيها للصفوف ١–٤ (وهي بلا امتحان نهاية فصل أصلاً بنظام العام الدراسي).",
-    "المواد المذكورة لكل صف هي ما ظهر في قوائم الصف الرسمية وقت التحقق، وليست حصراً رسمياً؛ الترشيح النهائي بالمادة داخل الموقع الرسمي.",
+    "المواد المذكورة لكل صف هي ما ظهر في قوائم الصف الرسمية وقت التحقق، وليست حصراً رسمياً؛ اختر المادة من قائمة العام والفصل.",
     "ملفات ٥–٩ مصنفة غالباً بالمحافظة والدور الأول/الثاني والفترة الصباحية/المسائية؛ اختر محافظتك إن وُجدت.",
-    "الروابط تحتاج إنترنت وتفتح في موقع الوزارة؛ التطبيق لا يعيد استضافة الملفات ولا يجمع عنك شيئاً عند فتحها من جهته."
+    "الامتحانات تُفتح داخل التطبيق وتحتاج إنترنت؛ التطبيق لا يجمع عنك شيئاً عند فتحها."
   ]
 };
 var DOC_GENERAL = "https://home.moe.gov.om/images/library/file/Book383808.pdf";
@@ -339,7 +339,13 @@ function download(name,content,type){
   a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(u)},4000);
 }
+function inApp(url){
+  var m=String(url||"").match(/^https:\/\/home\.moe\.gov\.om\/ar\/zawity\/(\d+)(?:\/page\/(\d+))?$/);
+  return m?"#/zw/"+m[1]+(m[2]?"/page/"+m[2]:""):null;
+}
 function extLink(url,label,cls){
+  var a=inApp(url);
+  if(a)return '<a class="'+(cls||"btn")+'" href="'+a+'">'+esc(label)+'</a>';
   return '<a class="'+(cls||"btn")+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>';
 }
 
@@ -354,34 +360,33 @@ function vPast(g){
   }).join("");
   var years=info.years.map(function(y){
     var inner='<b>'+AR(y[0])+'</b><span>'+window.arN(y[1],"ملف")+'</span>';
-    return y[2]?'<a class="pp-year" href="'+esc(y[2])+'" target="_blank" rel="noopener noreferrer">'+inner+
-        '<small>رابط رسمي مباشر ↗</small></a>'
-      :'<div class="pp-year"><b>'+AR(y[0])+'</b><span>'+window.arN(y[1],"ملف")+'</span>'+
-        '<small>اختره داخل صفحة الصف الرسمية</small></div>';
+    return y[2]?'<a class="pp-year" href="'+inApp(y[2])+'">'+inner+
+        '<small>افتح امتحانات هذا العام</small></a>'
+      :'<a class="pp-year" href="'+inApp(info.url)+'">'+inner+
+        '<small>اختره من صفحة الصف</small></a>';
   }).join("");
   var deep=ZAWITY.deepLinks.filter(function(d){return d.g===g}).map(function(d){
-    return '<li>'+extLink(d.url,d.label+" ↗","pp-deeplink")+'</li>';
+    return '<li>'+extLink(d.url,d.label,"pp-deeplink")+'</li>';
   }).join("");
   frame(crumbHome("امتحانات سابقة واستماع")+
    '<h2 class="pt">امتحانات سابقة واستماع — رسمية</h2>'+
    '<p class="sub">من مكتبة «زاويتي» الرسمية لوزارة التعليم: '+
      window.arN(ZAWITY.totalFiles,"ملف")+' من الامتحانات للصفوف ٥–١٢ (أسئلة ونماذج إجابة وتسجيلات/نصوص استماع إنجليزية)، '+
-     'مرشحة بالصف والعام الدراسي والفصل الدراسي والمادة. الروابط تحتاج إنترنت وتفتح في موقع الوزارة؛ '+
-     'تحققنا منها في '+AR(ZAWITY.verifiedOn)+' والأعداد كما عرضها الموقع وقتها.</p>'+
+     'مرتبة بالصف والعام الدراسي والفصل الدراسي والمادة. تُفتح داخل التطبيق وتحتاج إنترنت.</p>'+
    '<div class="pp-chips" role="group" aria-label="اختيار الصف">'+chips+'</div>'+
    '<div class="card pp-hero"><div><b>الصف '+esc(info.name)+' — '+window.arN(info.files,"ملف")+' من الامتحانات</b>'+
    '<p class="sub" style="margin:6px 0 0">مواد ظهرت في قوائم هذا الصف: '+esc(info.subjects.join("، "))+'.</p></div>'+
-   extLink(info.url,"افتح امتحانات الصف "+info.name+" في زاويتي ↗")+'</div>'+
+   extLink(info.url,"افتح امتحانات الصف "+info.name)+'</div>'+
    '<div class="sec">حسب العام الدراسي</div><div class="pp-years">'+years+'</div>'+
-   (deep?'<div class="sec">روابط رسمية مباشرة متحقق منها</div><ul class="pp-deep">'+deep+'</ul>':"")+
+   (deep?'<div class="sec">اختصارات</div><ul class="pp-deep">'+deep+'</ul>':"")+
    '<div class="sec">استماع اللغة الإنجليزية</div><div class="card">'+
    '<p style="margin:0 0 8px">'+esc(info.listening)+'.</p>'+
    '<p class="sub" style="margin:0 0 10px">الاستماع عنصر رسمي في تقويم الإنجليزية (في الأساسية ١١: ١٥٪ و١٢: ١٥٪ من عناصر المادة). '+
    'طريقة تدريب تنظيمية: اسمع مرة للفكرة العامة، ثم أجب، ثم قارن بنص الاستماع/نموذج الإجابة، وسجّل الكلمات التي فاتتك.</p>'+
-   extLink(info.url,"استماع وأسئلة الصف "+info.name+" ↗","btn ghost")+'</div>'+
+   extLink(info.url,"استماع وأسئلة الصف "+info.name,"btn ghost")+'</div>'+
    '<div class="sec">كيف تصل لامتحان مادتك؟</div><div class="card"><ol class="pp-steps">'+
-   '<li>افتح صفحة صفك الرسمية أعلاه.</li>'+
-   '<li>رشّح بالعام الدراسي ثم الفصل الدراسي ثم المادة (مرشحات الموقع الرسمي).</li>'+
+   '<li>افتح امتحانات صفك أعلاه.</li>'+
+   '<li>اختر العام الدراسي ثم الفصل الدراسي ثم المادة.</li>'+
    '<li>حمّل «الأسئلة» وحلّها بوقت الامتحان، ثم قارن بـ«نموذج الإجابة».</li>'+
    '<li>وثّق نتيجتك في <a href="#/portfolio/'+g+'">ملف أعمالي</a> لترى تقدمك.</li></ol></div>'+
    '<div class="card pp-note"><b>حدود صريحة</b><ul>'+

@@ -1127,6 +1127,46 @@ function openMoeBook(k){
  S.recent=[k].concat(S.recent.filter(function(x){return x!==k})).slice(0,8);save();
  location.hash="#/pdf/"+encodeURIComponent(k);
 }
+/* أي رابط باقٍ لموقع الوزارة يُفتح داخل التطبيق لا في موقع الوزارة */
+function moeInApp(u){
+ var m;
+ if((m=u.match(/^https?:\/\/home\.moe\.gov\.om\/images\/library\/file\/([A-Za-z0-9._-]+\.pdf)$/)))return "#/doc/"+encodeURIComponent(m[1]);
+ if((m=u.match(/^https?:\/\/home\.moe\.gov\.om\/ar\/library\/(\d+)\/show\/(\d+)\/?$/)))return "#/doc/lib-"+m[1]+"-"+m[2];
+ if((m=u.match(/^https?:\/\/home\.moe\.gov\.om\/ar\/zawity\/(\d+)(?:\/page\/(\d+))?$/)))return "#/zw/"+m[1]+(m[2]?"/page/"+m[2]:"");
+ if((m=u.match(/^https?:\/\/home\.moe\.gov\.om\/ar\/zawity\/(\d+)\/show\/(\d+)$/)))return "#/zwi/"+m[1]+"/"+m[2];
+ if((m=u.match(/^https?:\/\/home\.moe\.gov\.om\/ar\/manaheg\/\d+\/file\/\d+$/))&&window.MOE){var b=MOE.filter(function(x){return x.u===u})[0];if(b)return "#/pdf/"+encodeURIComponent(bookKey(b))}
+ return null;
+}
+document.addEventListener("click",function(e){
+ var a=e.target.closest&&e.target.closest('a[href^="https://home.moe.gov.om/"],a[href^="http://home.moe.gov.om/"]');if(!a)return;
+ var to=moeInApp(a.getAttribute("href"));if(!to)return;
+ e.preventDefault();location.hash=to;
+},true);
+function vDoc(name){
+ var target=location.hash;
+ var lib=name.match(/^lib-(\d+)-(\d+)$/);
+ if(!lib&&!/^[A-Za-z0-9._-]+\.pdf$/.test(name)){frame('<div class="card empty">لم نجد هذا الملف.</div>');return}
+ frame('<div class="card empty" role="status">جارٍ فتح الوثيقة…<div class="skel" style="margin-top:14px"></div></div>');
+ loadScriptOnce("pdfview.js").then(function(){
+  if(location.hash!==target)return;
+  frame(crumb([["الرئيسية","#/home"],["وثيقة"]])+'<h2 class="pt">وثيقة رسمية من وزارة التعليم</h2><div class="row"><a class="btn ghost sm" id="pvfile" target="_blank" rel="noopener" style="display:none">'+svg("dl")+' تحميل الوثيقة</a></div><div id="pvroot"></div>');
+  var go=function(f){window.mountPdfViewer($("#pvroot"),{file:f,dir:"library",onFile:function(u){var a=$("#pvfile");if(a){a.href=u;a.style.display=""}}})};
+  if(!lib)return go(name);
+  fetch("/api/moe?lr="+encodeURIComponent("ar/library/"+lib[1]+"/show/"+lib[2])).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+   if(location.hash!==target)return;var t=$(".pt");if(t&&j.title)t.textContent=j.title;go(j.f)}).catch(function(){var w=$("#pvroot");if(w)w.innerHTML='<div class="card empty" role="alert">تعذّر فتح الوثيقة الآن. أعد المحاولة بعد قليل.</div>'});
+ }).catch(function(){if(location.hash!==target)return;frame('<div class="card empty" role="alert">تعذّر فتح الوثيقة. تأكد من الاتصال ثم أعد المحاولة.</div>')});
+}
+/* الامتحانات السابقة داخل التطبيق (من مكتبة زاويتي) */
+function vZw(path,isItem){
+ var target=location.hash;
+ frame('<div class="card empty" role="status">جارٍ التحميل…<div class="skel" style="margin-top:14px"></div></div>');
+ loadScriptOnce("pdfview.js").then(function(){
+  if(location.hash!==target)return;
+  frame(crumb([["الامتحانات السابقة","#/past/"+(S.g||5)],["عرض"]])+'<h2 class="pt" id="zwt">'+(isItem?"الامتحان":"الامتحانات السابقة")+'</h2><p class="sub" id="zws"></p><div id="zwroot"></div>');
+  var head=function(d){var t=$("#zwt");if(t&&d.title)t.textContent=d.title;var sb=$("#zws");if(sb&&d.crumbs&&d.crumbs.length)sb.textContent=d.crumbs.map(function(c){return c.t}).join(" · ")};
+  if(isItem)window.mountZShow($("#zwroot"),path,head);else window.mountZawity($("#zwroot"),path,head);
+ }).catch(function(){if(location.hash!==target)return;frame('<div class="card empty" role="alert">تعذّر التحميل. تأكد من الاتصال ثم أعد المحاولة.</div>')});
+}
 /* قراءة كتاب الوزارة داخل التطبيق: صفحات الكتاب فقط */
 function vPdf(k){
  var target=location.hash;
@@ -1138,7 +1178,7 @@ function vPdf(k){
   if(!b||!/^\/ar\/manaheg\/\d+\/file\/\d+$/.test(path)){frame('<div class="card empty">لم نجد هذا الكتاب. <a href="#/moe/'+(S.g||5)+'" style="font-weight:800">رجوع لكتب كل المواد</a></div>');return}
   frame(crumb([["كتب الصف "+GN[b.g],"#/moe/"+b.g],[b.s]])+'<h2 class="pt">'+esc(b.t)+'</h2>'+
    '<div class="row"><a class="btn ghost sm" id="pvfile" target="_blank" rel="noopener" style="display:none">'+svg("dl")+' تحميل الكتاب</a></div><div id="pvroot"></div>');
-  window.mountPdfViewer($("#pvroot"),{page:path,title:b.t,onFile:function(u){var a=$("#pvfile");if(a){a.href=u;a.style.display=""}}});
+  window.mountPdfViewer($("#pvroot"),{page:path,title:b.t,fallback:b.u,onFile:function(u){var a=$("#pvfile");if(a){a.href=u;a.style.display=""}}});
  }).catch(function(){if(location.hash!==target)return;frame('<div class="card empty" role="alert">تعذّر فتح الكتاب. تأكد من الاتصال ثم أعد المحاولة.</div>')});
 }
 function normAr(s){return String(s||"").replace(/[ً-ٰٟ]/g,"").replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim().toLowerCase()}
@@ -1423,7 +1463,7 @@ function routeNeeds(h){
  else if(k==="report"||k==="explore"){}
  else if(k==="tools"||k==="plan"||k==="hw"||k==="grades")need.push(loadStudentTools());
  else if(k==="past"||k==="portfolio"||k==="templates")need.push(loadPastPapers());
- else if(["pick","moe","pdf","subject","ibook","assess","spec"].indexOf(k)<0)dg(S.g); /* مسار مجهول = الرئيسية */
+ else if(["pick","moe","pdf","zw","zwi","doc","subject","ibook","assess","spec"].indexOf(k)<0)dg(S.g); /* مسار مجهول = الرئيسية */
  return need;
 }
 function route(){
@@ -1459,7 +1499,7 @@ function routeNow(){
   if(k!=="moe")AB_FAV_ONCE=false; /* علم المفضلة لا يعيش إلا لتنقّل واحد مباشر لكتب كل المواد */
   if(k!=="read")RD={};
   var g=parseInt(h[1],10);
-  if(GN[g]&&k!=="g"&&S.g!==g&&k!=="spec"){S.g=g;save()}
+  if(GN[g]&&k!=="g"&&S.g!==g&&k!=="spec"&&k!=="zw"&&k!=="zwi"){S.g=g;save()}
   if(k==="home")vHome();
   else if(k==="pick")vPick();
   else if(k==="g")vGrade(g);
@@ -1468,6 +1508,9 @@ function routeNow(){
   else if(k==="lib")vLib(g);
   else if(k==="moe")vAllBooks(g||S.g||5);
   else if(k==="pdf")vPdf(h.slice(1).join("/"));
+  else if(k==="zw")vZw("ar/zawity/"+(parseInt(h[1],10)||0)+(h[2]==="page"&&parseInt(h[3],10)?"/page/"+parseInt(h[3],10):""),false);
+  else if(k==="doc")vDoc(h[1]||"");
+  else if(k==="zwi")vZw("ar/zawity/"+(parseInt(h[1],10)||0)+"/show/"+(parseInt(h[2],10)||0),true);
   else if(k==="subject")vSubject(g||S.g||5,h[2]||"");
   else if(k==="ibook")vIBook(g||S.g||5,h[2]||"");
   else if(k==="notes")vNotes(g);

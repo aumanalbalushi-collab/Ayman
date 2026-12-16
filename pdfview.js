@@ -11,6 +11,9 @@
     LIB.catch(function () { LIB = null; });
     return LIB;
   }
+  var MOE = "https://home.moe.gov.om/", DIRP = { manaheg: "files/manaheg/", zawity: "files/zawity/", library: "images/library/file/" };
+  /* رابط الملف نفسه عند الوزارة: للتحميل وللاحتياط إذا تعطل العرض داخل التطبيق (لا يستهلك من حساب التطبيق) */
+  function direct(dir, f) { return MOE + (DIRP[dir] || DIRP.manaheg) + encodeURIComponent(f); }
   function ar(n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
 
   window.mountPdfViewer = function (root, opt) {
@@ -26,10 +29,19 @@
 
     function fail() {
       if (root.__pdfTok !== token) return;
+      /* إذا تعطل العرض داخل التطبيق (أو انتهى حد الخطة المجانية) يفتح الكتاب من رابط الوزارة تلقائياً كما كان */
+      var to = opt.fileUrl || opt.fallback;
+      if (to && navigator.onLine !== false && !opt.noAuto) {
+        pagesEl.innerHTML = '<div class="card empty" role="status"><b>نفتح الكتاب من موقع الوزارة…</b></div>';
+        countEl.textContent = "";
+        setTimeout(function () { if (root.__pdfTok === token) location.href = to; }, 900);
+        return;
+      }
       pagesEl.innerHTML = '<div class="card empty" role="alert"><b>تعذّر عرض الكتاب داخل التطبيق الآن.</b>' +
-        '<p class="sub" style="margin:8px 0 0">تأكد من الاتصال ثم أعد المحاولة، أو افتح ملف الكتاب مباشرة.</p>' +
+        '<p class="sub" style="margin:8px 0 0">تأكد من الاتصال ثم أعد المحاولة، أو حمّل الملف على جهازك.</p>' +
         '<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" type="button" data-retry>إعادة المحاولة</button>' +
-        (opt.fileUrl ? '<a class="btn ghost" href="' + opt.fileUrl + '" target="_blank" rel="noopener">فتح ملف الكتاب</a>' : "") + "</div></div>";
+        (opt.fileUrl ? '<a class="btn ghost" href="' + opt.fileUrl + '" target="_blank" rel="noopener">فتح الملف</a>' :
+          (opt.fallback ? '<a class="btn ghost" href="' + opt.fallback + '" target="_blank" rel="noopener">فتح الكتاب</a>' : "")) + "</div></div>";
       var r = pagesEl.querySelector("[data-retry]");
       if (r) r.onclick = function () { window.mountPdfViewer(root, opt); };
       countEl.textContent = "";
@@ -90,13 +102,14 @@
     };
     go.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); go.onchange(); go.blur(); } };
 
-    fetch("/api/moe?p=" + encodeURIComponent(opt.page)).then(function (r) {
+    var dir = opt.dir || "manaheg";
+    (opt.file ? Promise.resolve({ f: opt.file }) : fetch("/api/moe?p=" + encodeURIComponent(opt.page)).then(function (r) {
       if (!r.ok) throw 0; return r.json();
-    }).then(function (j) {
-      opt.fileUrl = j.url;
-      if (opt.onFile) opt.onFile(j.url);
+    })).then(function (j) {
+      opt.fileUrl = direct(dir, j.f);
+      if (opt.onFile) opt.onFile(opt.fileUrl);
       return loadLib().then(function (lib) {
-        return lib.getDocument({ url: "/api/moe?f=" + encodeURIComponent(j.f), rangeChunkSize: 262144,
+        return lib.getDocument({ url: "/api/moe?d=" + dir + "&f=" + encodeURIComponent(j.f), rangeChunkSize: 262144,
           disableAutoFetch: true, disableStream: true, isEvalSupported: false }).promise;
       });
     }).then(function (d) {
@@ -109,5 +122,50 @@
         layout();
       });
     }).catch(fail);
+  };
+
+  /* الامتحانات السابقة (زاويتي) داخل التطبيق: قوائم الوزارة بشكل التطبيق */
+  function esc(x) { return String(x == null ? "" : x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function errBox(root, retry, path) {
+    if (path && navigator.onLine !== false) {
+      root.innerHTML = '<div class="card empty" role="status"><b>نفتح الصفحة من موقع الوزارة…</b></div>';
+      setTimeout(function () { location.href = MOE + path; }, 900);
+      return;
+    }
+    root.innerHTML = '<div class="card empty" role="alert"><b>تعذّر تحميل القائمة الآن.</b><p class="sub" style="margin:8px 0 0">تأكد من الاتصال ثم أعد المحاولة.</p><div class="row" style="justify-content:center;margin-top:12px"><button class="btn" type="button">إعادة المحاولة</button></div></div>';
+    root.querySelector("button").onclick = retry;
+  }
+  window.mountZawity = function (root, path, setHead) {
+    root.innerHTML = '<div class="card empty" role="status">جارٍ تحميل الامتحانات…<div class="skel" style="margin-top:12px"></div><div class="skel"></div></div>';
+    fetch("/api/moe?z=" + encodeURIComponent(path)).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+      if (setHead) setHead(d);
+      var h = "";
+      if (d.cats.length) h += '<div class="list">' + d.cats.map(function (c) {
+        return '<a class="doc" href="#/zw/' + c.id + '"><div class="tt"><b>' + esc(c.t) + "</b>" +
+          (c.n != null ? "<small>" + ar(c.n) + " " + (c.n > 2 && c.n < 11 ? "ملفات" : "ملف") + "</small>" : "") + '</div><span class="btn sm open">فتح</span></a>';
+      }).join("") + "</div>";
+      if (d.items.length) h += '<div class="sec">الامتحانات</div><div class="list">' + d.items.map(function (it) {
+        return '<a class="doc" href="#/zwi/' + it.c + "/" + it.id + '"><div class="tt"><b>' + esc(it.t) + "</b><small>" +
+          (it.audio ? "تسجيل استماع" : "امتحان") + '</small></div><span class="btn sm open">' + (it.audio ? "استماع" : "فتح") + "</span></a>";
+      }).join("") + "</div>";
+      if (d.pages.length) h += '<div class="row" style="margin-top:12px;flex-wrap:wrap">' + d.pages.map(function (p) {
+        var m = p.p.match(/^ar\/zawity\/(\d+)(?:\/page\/(\d+)|\?(?:page|p)=(\d+))$/);
+        return m ? '<a class="btn ghost sm" href="#/zw/' + m[1] + "/page/" + (m[2] || m[3]) + '">' + esc(p.t || ar(m[2] || m[3])) + "</a>" : "";
+      }).join("") + "</div>";
+      root.innerHTML = h || '<div class="card empty">لا توجد ملفات في هذا القسم حالياً.</div>';
+    }).catch(function () { errBox(root, function () { window.mountZawity(root, path, setHead); }, path); });
+  };
+  window.mountZShow = function (root, path, setHead) {
+    root.innerHTML = '<div class="card empty" role="status">جارٍ فتح الامتحان…<div class="skel" style="margin-top:12px"></div></div>';
+    fetch("/api/moe?zs=" + encodeURIComponent(path)).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+      if (setHead) setHead(d);
+      if (!d.files.length) { root.innerHTML = '<div class="card empty">لا يوجد ملف لهذا الامتحان حالياً.</div>'; return; }
+      root.innerHTML = d.files.map(function (x, i) {
+        var dl = direct("zawity", x.f);
+        if (x.kind === "audio") return '<div class="card" style="margin-bottom:12px"><b>' + esc(x.label || "تسجيل الاستماع") + '</b><audio controls preload="none" style="width:100%;margin-top:10px" src="' + dl + '"></audio><div class="row" style="margin-top:8px"><a class="btn ghost sm" href="' + dl + '" target="_blank" rel="noopener">تحميل التسجيل</a></div></div>';
+        return '<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between;align-items:center"><b>' + esc(x.label || ("الملف " + ar(i + 1))) + '</b><a class="btn ghost sm" href="' + dl + '" target="_blank" rel="noopener">تحميل</a></div><div class="zwpdf" data-f="' + esc(x.f) + '"></div></div>';
+      }).join("");
+      root.querySelectorAll(".zwpdf").forEach(function (el) { window.mountPdfViewer(el, { file: el.getAttribute("data-f"), dir: "zawity" }); });
+    }).catch(function () { errBox(root, function () { window.mountZShow(root, path, setHead); }, path); });
   };
 })();

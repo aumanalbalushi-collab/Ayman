@@ -11,7 +11,7 @@
    ٥) خط Tajawal اللاتيني precache أيضاً (أرقام/إنجليزية دون نت).
    ٦) صفحة أوفلاين صادقة: ما يعمل وما لا يعمل (PDF الوزارة الخارجي).
    لا تتبع ولا طلبات لغير ما يطلبه التطبيق أصلاً. */
-const V="manhaj-shell-v31",RT="manhaj-rt-v1",PG="manhaj-pages-v1",DATA="manhaj-data-v1",GRADE="manhaj-grade-v1";
+const V="manhaj-shell-v32",RT="manhaj-rt-v1",PG="manhaj-pages-v1",DATA="manhaj-data-v1",GRADE="manhaj-grade-v1";
 const KEEP=[V,RT,PG,DATA,GRADE];
 const SHELL=["./","index.html","bip.js","app.css","app.js","data-core.js","manifest.json",
  "fonts/tajawal-arabic-400-v1.woff2","fonts/tajawal-arabic-500-v1.woff2","fonts/tajawal-arabic-700-v1.woff2","fonts/tajawal-arabic-800-v1.woff2",
@@ -22,7 +22,7 @@ const CHUNK=/\/(data-g\d+|ix-[a-z0-9]+|inter-g\d+|catalog|assess|examdoc|exam|st
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>Promise.allSettled(SHELL.map(u=>c.add(u)))).then(()=>self.skipWaiting()))});
 // التفعيل يمسح كاشات الهيكل القديمة فقط؛ كاش الصف والبيانات والصفحات يبقى
 // ملفات تغيّرت في هذا الإصدار: تُحذف نسختها القديمة من كاش الصف والبيانات حتى لا تظهر مرة واحدة بعد التحديث
-const STALE=/\/(i3d|pdfview)\.(js|css)$/;
+const STALE=/\/(i3d|pdfview|pastpapers)\.(js|css)$/;
 async function dropStale(){for(const n of [GRADE,DATA]){const c=await caches.open(n);for(const k of await c.keys())if(STALE.test(new URL(k.url).pathname))await c.delete(k)}}
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>KEEP.indexOf(k)<0).map(k=>caches.delete(k)))).then(dropStale).catch(()=>{}).then(()=>self.clients.claim()))});
 async function trim(name,max){const c=await caches.open(name);const ks=await c.keys();if(ks.length>max)for(const k of ks.slice(0,ks.length-max))await c.delete(k)}
