@@ -22,7 +22,7 @@
       '<label class="pv-go">صفحة <input type="number" min="1" inputmode="numeric" aria-label="اذهب إلى صفحة"></label></div></div>' +
       '<div class="pv-pages"><div class="card empty" role="status"><b>جارٍ تحميل صفحات الكتاب…</b><div class="skel" style="margin-top:12px"></div><div class="skel"></div></div></div>';
     var pagesEl = root.querySelector(".pv-pages"), countEl = root.querySelector(".pv-count");
-    var zoom = 1, doc = null, ratio = 1.414, rendered = {}, io = null;
+    var zoom = 1, doc = null, ratio = 1.414, rendered = {}, io = null, cio = null;
 
     function fail() {
       if (root.__pdfTok !== token) return;
@@ -64,10 +64,15 @@
           if (!e.isIntersecting) return;
           var n = +e.target.getAttribute("data-p");
           renderPage(n); if (n < N) renderPage(n + 1);
-          countEl.textContent = "صفحة " + ar(n) + " من " + ar(N);
         });
       }, { root: null, rootMargin: "600px 0px" });
-      pagesEl.querySelectorAll(".pv-page").forEach(function (el) { io.observe(el); });
+      if (cio) cio.disconnect();
+      cio = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (e.isIntersecting) countEl.textContent = "صفحة " + ar(+e.target.getAttribute("data-p")) + " من " + ar(N);
+        });
+      }, { root: null, rootMargin: "-45% 0px -50% 0px" });
+      pagesEl.querySelectorAll(".pv-page").forEach(function (el) { io.observe(el); cio.observe(el); });
     }
     root.querySelectorAll("[data-z]").forEach(function (b) {
       b.onclick = function () {
