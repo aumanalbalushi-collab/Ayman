@@ -22,6 +22,12 @@ module.exports = async (req, res) => {
   try {
     const u = new URL(req.url, "http://x");
     const p = u.searchParams.get("p"), f = u.searchParams.get("f");
+    const raw = u.searchParams.get("raw");
+    if (raw && /^ar\/zawity\/[0-9a-z\/?=&]{1,60}$/.test(raw)) { /* مؤقت للفحص */
+      const r = await fetch(HOST + raw, { headers: UA }); const t = await r.text();
+      const i = Math.max(0, t.indexOf("<main")); res.setHeader("Content-Type", "text/plain; charset=utf-8");
+      return res.end(t.slice(i, i + 30000));
+    }
     if (p) {
       if (!PAGE.test(p)) { res.statusCode = 400; return res.end("bad"); }
       const name = await resolve(p);
