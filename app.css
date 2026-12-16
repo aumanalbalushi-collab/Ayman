@@ -1320,3 +1320,14 @@ html[data-band="senior"] .wel .wm{font-size:52px}
 /* زر تثبيت صغير في الترويسة لكل الصفحات */
 .chipx.inst{color:var(--accent-ink)}.chipx.inst svg{width:18px;height:18px}
 @media (max-width:360px){.chipx.xp{display:none}}
+/* قارئ كتب الوزارة داخل التطبيق */
+.pv-bar{position:sticky;top:64px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--bg,#fff);padding:8px 2px;border-bottom:1px solid rgba(20,42,91,.12)}
+.pv-count{font-weight:800}
+.pv-tools{display:flex;align-items:center;gap:6px}
+.pv-btn{min-width:40px;height:40px;border-radius:12px;border:1px solid rgba(20,42,91,.2);background:transparent;font:inherit;font-size:20px;font-weight:800;color:inherit;cursor:pointer}
+.pv-go{display:flex;align-items:center;gap:6px;font-weight:700}
+.pv-go input{width:64px;height:40px;border-radius:12px;border:1px solid rgba(20,42,91,.2);text-align:center;font:inherit;background:transparent;color:inherit}
+.pv-pages{overflow-x:auto;margin-top:10px}
+.pv-inner{display:flex;flex-direction:column;gap:10px;min-width:100%}
+.pv-page{position:relative;width:100%;background:#fff;border-radius:8px;box-shadow:0 1px 6px rgba(20,42,91,.15);overflow:hidden;display:flex;align-items:center;justify-content:center;color:#8a93a8}
+.pv-page canvas{display:block;width:100%;height:100%}

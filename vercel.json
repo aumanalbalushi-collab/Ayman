@@ -113,6 +113,19 @@
           "value": "font/woff2"
         }
       ]
+    },
+    {
+      "source": "/pdfjs/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000"
+        },
+        {
+          "key": "Content-Type",
+          "value": "text/javascript; charset=utf-8"
+        }
+      ]
     }
   ],
   "buildCommand": "for f in fonts/*.woff2.b64; do base64 -d \"$f\" > \"${f%.b64}\"; done",

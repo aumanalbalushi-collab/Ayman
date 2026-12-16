@@ -1,0 +1,107 @@
+/* قارئ كتب الوزارة داخل التطبيق: صفحات الكتاب فقط (PDF) بدون واجهة موقع الوزارة.
+   يجلب الملف عبر /api/moe (وسيط مقيّد بمكتبة المناهج) ويرسمه بـ pdf.js محلياً. */
+(function () {
+  var LIB = null;
+  function loadLib() {
+    if (LIB) return LIB;
+    LIB = import("/pdfjs/pdf.min.mjs").then(function (m) {
+      m.GlobalWorkerOptions.workerSrc = "/pdfjs/pdf.worker.min.mjs";
+      return m;
+    });
+    LIB.catch(function () { LIB = null; });
+    return LIB;
+  }
+  function ar(n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+
+  window.mountPdfViewer = function (root, opt) {
+    var token = {}; root.__pdfTok = token;
+    root.innerHTML =
+      '<div class="pv-bar"><span class="pv-count" aria-live="polite">جارٍ فتح الكتاب…</span>' +
+      '<div class="pv-tools"><button type="button" class="pv-btn" data-z="-1" aria-label="تصغير">−</button>' +
+      '<button type="button" class="pv-btn" data-z="1" aria-label="تكبير">+</button>' +
+      '<label class="pv-go">صفحة <input type="number" min="1" inputmode="numeric" aria-label="اذهب إلى صفحة"></label></div></div>' +
+      '<div class="pv-pages"><div class="card empty" role="status"><b>جارٍ تحميل صفحات الكتاب…</b><div class="skel" style="margin-top:12px"></div><div class="skel"></div></div></div>';
+    var pagesEl = root.querySelector(".pv-pages"), countEl = root.querySelector(".pv-count");
+    var zoom = 1, doc = null, ratio = 1.414, rendered = {}, io = null;
+
+    function fail() {
+      if (root.__pdfTok !== token) return;
+      pagesEl.innerHTML = '<div class="card empty" role="alert"><b>تعذّر عرض الكتاب داخل التطبيق الآن.</b>' +
+        '<p class="sub" style="margin:8px 0 0">تأكد من الاتصال ثم أعد المحاولة، أو افتح ملف الكتاب مباشرة.</p>' +
+        '<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" type="button" data-retry>إعادة المحاولة</button>' +
+        (opt.fileUrl ? '<a class="btn ghost" href="' + opt.fileUrl + '" target="_blank" rel="noopener">فتح ملف الكتاب</a>' : "") + "</div></div>";
+      var r = pagesEl.querySelector("[data-retry]");
+      if (r) r.onclick = function () { window.mountPdfViewer(root, opt); };
+      countEl.textContent = "";
+    }
+    function renderPage(n) {
+      if (rendered[n] || !doc) return;
+      rendered[n] = 1;
+      var slot = pagesEl.querySelector('[data-p="' + n + '"]');
+      doc.getPage(n).then(function (pg) {
+        if (root.__pdfTok !== token) return;
+        var w = slot.clientWidth || pagesEl.clientWidth || 360;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var vp0 = pg.getViewport({ scale: 1 });
+        var vp = pg.getViewport({ scale: (w * dpr) / vp0.width });
+        var c = document.createElement("canvas");
+        c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+        c.setAttribute("aria-label", "صفحة " + ar(n));
+        return pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise.then(function () {
+          slot.style.aspectRatio = vp0.width + "/" + vp0.height;
+          slot.innerHTML = ""; slot.appendChild(c);
+        });
+      }).catch(function () { rendered[n] = 0; });
+    }
+    function layout() {
+      var N = doc.numPages, h = "";
+      for (var i = 1; i <= N; i++) h += '<div class="pv-page" data-p="' + i + '" style="aspect-ratio:1/' + ratio + '"><span>' + ar(i) + "</span></div>";
+      pagesEl.innerHTML = '<div class="pv-inner" style="width:' + (zoom * 100) + '%">' + h + "</div>";
+      rendered = {};
+      if (io) io.disconnect();
+      io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          var n = +e.target.getAttribute("data-p");
+          renderPage(n); if (n < N) renderPage(n + 1);
+          countEl.textContent = "صفحة " + ar(n) + " من " + ar(N);
+        });
+      }, { root: null, rootMargin: "600px 0px" });
+      pagesEl.querySelectorAll(".pv-page").forEach(function (el) { io.observe(el); });
+    }
+    root.querySelectorAll("[data-z]").forEach(function (b) {
+      b.onclick = function () {
+        if (!doc) return;
+        zoom = Math.max(1, Math.min(3, zoom + 0.5 * +b.getAttribute("data-z")));
+        layout();
+      };
+    });
+    var go = root.querySelector(".pv-go input");
+    go.onchange = function () {
+      if (!doc) return;
+      var n = Math.max(1, Math.min(doc.numPages, parseInt(go.value, 10) || 1));
+      var el = pagesEl.querySelector('[data-p="' + n + '"]');
+      if (el) el.scrollIntoView({ block: "start" });
+    };
+
+    fetch("/api/moe?p=" + encodeURIComponent(opt.page)).then(function (r) {
+      if (!r.ok) throw 0; return r.json();
+    }).then(function (j) {
+      opt.fileUrl = j.url;
+      if (opt.onFile) opt.onFile(j.url);
+      return loadLib().then(function (lib) {
+        return lib.getDocument({ url: "/api/moe?f=" + encodeURIComponent(j.f), rangeChunkSize: 262144,
+          disableAutoFetch: true, disableStream: true, isEvalSupported: false }).promise;
+      });
+    }).then(function (d) {
+      if (root.__pdfTok !== token) return;
+      doc = d;
+      return d.getPage(1).then(function (p) {
+        var v = p.getViewport({ scale: 1 }); ratio = v.height / v.width;
+        go.max = d.numPages;
+        countEl.textContent = "صفحة ١ من " + ar(d.numPages);
+        layout();
+      });
+    }).catch(fail);
+  };
+})();

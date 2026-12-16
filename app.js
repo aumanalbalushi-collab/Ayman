@@ -1125,7 +1125,21 @@ function toggleFav(k){var i=S.fav.indexOf(k);if(i>-1)S.fav.splice(i,1);else S.fa
 function openMoeBook(k){
  var b=(MOE||[]).filter(function(x){return bookKey(x)===k})[0];if(!b)return;
  S.recent=[k].concat(S.recent.filter(function(x){return x!==k})).slice(0,8);save();
- loadScriptOnce("offline.js").then(function(){offGuardExternal(b.u,b.t)},function(){window.open(b.u,"_blank","noopener")});
+ location.hash="#/pdf/"+encodeURIComponent(k);
+}
+/* قراءة كتاب الوزارة داخل التطبيق: صفحات الكتاب فقط */
+function vPdf(k){
+ var target=location.hash;
+ frame('<div class="card empty" role="status">جارٍ فتح الكتاب…<div class="skel" style="margin-top:14px"></div></div>');
+ Promise.all([loadCatalog(),loadScriptOnce("pdfview.js")]).then(function(){
+  if(location.hash!==target)return;
+  var b=(MOE||[]).filter(function(x){return bookKey(x)===k})[0];
+  var path=b?String(b.u).replace(/^https:\/\/home\.moe\.gov\.om/,""):"";
+  if(!b||!/^\/ar\/manaheg\/\d+\/file\/\d+$/.test(path)){frame('<div class="card empty">لم نجد هذا الكتاب. <a href="#/moe/'+(S.g||5)+'" style="font-weight:800">رجوع لكتب كل المواد</a></div>');return}
+  frame(crumb([["كتب الصف "+GN[b.g],"#/moe/"+b.g],[b.s]])+'<h2 class="pt">'+esc(b.t)+'</h2>'+
+   '<div class="row"><a class="btn ghost sm" id="pvfile" target="_blank" rel="noopener" style="display:none">'+svg("dl")+' تحميل الكتاب</a></div><div id="pvroot"></div>');
+  window.mountPdfViewer($("#pvroot"),{page:path,title:b.t,onFile:function(u){var a=$("#pvfile");if(a){a.href=u;a.style.display=""}}});
+ }).catch(function(){if(location.hash!==target)return;frame('<div class="card empty" role="alert">تعذّر فتح الكتاب. تأكد من الاتصال ثم أعد المحاولة.</div>')});
 }
 function normAr(s){return String(s||"").replace(/[ً-ٰٟ]/g,"").replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim().toLowerCase()}
 function abSubjects(g){var seen={},out=[];(MOE||[]).forEach(function(b){if(b.g===g&&!seen[b.s]){seen[b.s]=1;out.push(b.s)}});return out}
@@ -1409,7 +1423,7 @@ function routeNeeds(h){
  else if(k==="report"||k==="explore"){}
  else if(k==="tools"||k==="plan"||k==="hw"||k==="grades")need.push(loadStudentTools());
  else if(k==="past"||k==="portfolio"||k==="templates")need.push(loadPastPapers());
- else if(["pick","moe","subject","ibook","assess","spec"].indexOf(k)<0)dg(S.g); /* مسار مجهول = الرئيسية */
+ else if(["pick","moe","pdf","subject","ibook","assess","spec"].indexOf(k)<0)dg(S.g); /* مسار مجهول = الرئيسية */
  return need;
 }
 function route(){
@@ -1453,6 +1467,7 @@ function routeNow(){
   else if(k==="read")vRead(h[1],h[2]);
   else if(k==="lib")vLib(g);
   else if(k==="moe")vAllBooks(g||S.g||5);
+  else if(k==="pdf")vPdf(h.slice(1).join("/"));
   else if(k==="subject")vSubject(g||S.g||5,h[2]||"");
   else if(k==="ibook")vIBook(g||S.g||5,h[2]||"");
   else if(k==="notes")vNotes(g);
