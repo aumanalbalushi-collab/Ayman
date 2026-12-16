@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "name": "manhaj",
+  "dependencies": {
+    "@vercel/blob": "2.9.0"
+  }
+}

@@ -108,8 +108,27 @@
     })).then(function (j) {
       opt.fileUrl = direct(dir, j.f);
       if (opt.onFile) opt.onFile(opt.fileUrl);
-      return loadLib().then(function (lib) {
-        return lib.getDocument({ url: "/api/moe?d=" + dir + "&f=" + encodeURIComponent(j.f), rangeChunkSize: 262144,
+      var q = "/api/moe?d=" + dir + "&f=" + encodeURIComponent(j.f);
+      return Promise.all([loadLib(), j.size ? j.size : fetch(q + "&sz=1").then(function (r) {
+        if (!r.ok) throw 0; return r.json();
+      }).then(function (o) { return o.size; })]).then(function (a) {
+        var lib = a[0], size = a[1], CH = 262144;
+        if (!(size > 0)) throw 0;
+        /* أجزاء ثابتة العنوان (٢٥٦ كيلوبايت) يحفظها المتصفح، فلا يُعاد تنزيل جزء سبق تنزيله */
+        var tr = new lib.PDFDataRangeTransport(size, null);
+        tr.requestDataRange = function (begin, end) {
+          var a0 = Math.floor(begin / CH), a1 = Math.floor((end - 1) / CH), jobs = [];
+          for (var c = a0; c <= a1; c++) jobs.push(fetch(q + "&c=" + c).then(function (r) {
+            if (!r.ok) throw r.status; return r.arrayBuffer();
+          }));
+          Promise.all(jobs).then(function (bufs) {
+            var all = new Uint8Array(bufs.reduce(function (n, b) { return n + b.byteLength; }, 0)), o = 0;
+            bufs.forEach(function (b) { all.set(new Uint8Array(b), o); o += b.byteLength; });
+            var st = begin - a0 * CH;
+            tr.onDataRange(begin, all.slice(st, st + (end - begin)));
+          }).catch(function () { if (root.__pdfTok === token) fail(); });
+        };
+        return lib.getDocument({ range: tr, length: size, rangeChunkSize: CH,
           disableAutoFetch: true, disableStream: true, isEvalSupported: false }).promise;
       });
     }).then(function (d) {
