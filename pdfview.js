@@ -14,6 +14,19 @@
   var MOE = "https://home.moe.gov.om/", DIRP = { manaheg: "files/manaheg/", zawity: "files/zawity/", library: "images/library/file/" };
   /* رابط الملف نفسه عند الوزارة: للتحميل وللاحتياط إذا تعطل العرض داخل التطبيق (لا يستهلك من حساب التطبيق) */
   var CF = "https://manhaj-books.aumanalbalushi.workers.dev/";
+  /* نسخة الكتب الخاصة بالتطبيق على GitHub (مجانية): تفتح الكتب دون الاعتماد على موقع الوزارة */
+  var BK = "https://raw.githubusercontent.com/aumanalbalushi-collab/Ayman/" + (localStorage.getItem("manhaj-bk-ref") || "books") + "/", bkIdx = null;
+  function loadIdx() {
+    if (bkIdx) return Promise.resolve(bkIdx);
+    var t = null; try { t = JSON.parse(localStorage.getItem("manhaj-bk") || "null"); } catch (e) {}
+    var p = fetch(BK + "index.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (o) { bkIdx = o; try { localStorage.setItem("manhaj-bk", JSON.stringify(o)); } catch (e) {} return o; });
+    if (t && t.files) { bkIdx = t; p.catch(function () {}); return Promise.resolve(t); }
+    var to = new Promise(function (r) { setTimeout(function () { r({ pages: {}, files: {} }); }, 6000); });
+    return Promise.race([p, to]).catch(function () { return { pages: {}, files: {} }; });
+  }
+  window.pvLoadIdx = loadIdx;
+  function mirror(dir, f) { return dir === "manaheg" && bkIdx && bkIdx.files && bkIdx.files[f] ? BK + "m/" + encodeURIComponent(f) : ""; }
   function direct(dir, f) { return MOE + (DIRP[dir] || DIRP.manaheg) + encodeURIComponent(f); }
   function ar(n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
 
@@ -32,6 +45,24 @@
     function openLink() { done(); var w = null; try { w = window.open(link, "_blank", "noopener"); } catch (e) {} if (!w) location.href = link; }
     if (btn) btn.__busy = 1;
     say("جارٍ التجهيز…");
+    function deliver(blob) {
+      var name = safeName(title), file = null;
+      try { file = new File([blob], name, { type: "application/pdf" }); } catch (e) {}
+      if (isIOS() && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        done();
+        return navigator.share({ files: [file], title: name }).catch(function () {});
+      }
+      var u = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+      done(); if (window.toast) toast("تم تحميل الملف على جهازك");
+    }
+    loadIdx().then(function () {
+      var mu = mirror(dir, f); if (!mu) throw 0;
+      link = mu; say("جارٍ التحميل…");
+      return fetch(mu).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return deliver(new Blob([b], { type: "application/pdf" })); });
+    }).catch(viaProxy);
+    function viaProxy() {
     function size() {
       return fetch(bases[bi] + "&sz=1").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (o) { return o.size; })
         .catch(function (e) { if (bi < 1) { bi = 1; return size(); } throw e; });
@@ -47,18 +78,10 @@
       }
       function worker() { if (next >= N) return Promise.resolve(); var c = next++; return one(c).then(worker); }
       return Promise.all([worker(), worker(), worker(), worker()]).then(function () {
-        var name = safeName(title), blob = new Blob(parts, { type: "application/pdf" }), file = null;
-        try { file = new File([blob], name, { type: "application/pdf" }); } catch (e) {}
-        if (isIOS() && file && navigator.canShare && navigator.canShare({ files: [file] })) {
-          done();
-          return navigator.share({ files: [file], title: name }).catch(function () {});
-        }
-        var u = URL.createObjectURL(blob), a = document.createElement("a");
-        a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
-        done(); if (window.toast) toast("تم تحميل الملف على جهازك");
+        return deliver(new Blob(parts, { type: "application/pdf" }));
       });
     }).catch(openLink);
+    }
   };
   /* يحوّل أي رابط «تحميل» يحمل data-pvd/data-pvf إلى تحميل داخل التطبيق */
   document.addEventListener("click", function (e) {
@@ -430,10 +453,13 @@
     go.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); go.onchange(); go.blur(); } };
 
     var dir = opt.dir || "manaheg";
-    (opt.file ? Promise.resolve({ f: opt.file }) : fetch("/api/moe?p=" + encodeURIComponent(opt.page)).then(function (r) {
-      if (!r.ok) throw 0; return r.json();
+    (opt.file ? Promise.resolve({ f: opt.file }) : loadIdx().then(function (ix) {
+      var f = opt.page && ix.pages && ix.pages[opt.page];
+      if (f) return { f: f };
+      return fetch("/api/moe?p=" + encodeURIComponent(opt.page)).then(function (r) { if (!r.ok) throw 0; return r.json(); });
     })).then(function (j) {
-      opt.fileUrl = direct(dir, j.f);
+      var mu = mirror(dir, j.f);
+      opt.fileUrl = mu || direct(dir, j.f);
       if (opt.onFile) opt.onFile(opt.fileUrl);
       sxKey = String(j.f).replace(/\.pdf$/i, "");
       loadSX(j.f).then(function (o) {
@@ -443,6 +469,22 @@
       });
       if (opt.dl) { opt.dl.href = opt.fileUrl; opt.dl.setAttribute("data-pvd", dir); opt.dl.setAttribute("data-pvf", j.f); opt.dl.setAttribute("data-pvn", opt.title || ""); opt.dl.style.display = ""; }
       /* القارئ الأساسي على Cloudflare المجاني؛ إذا تعطل نرجع لوسيط التطبيق (بسقفه الشهري) ثم لرابط الوزارة */
+      if (mu) return loadLib().then(function (lib) { return viaMirror(lib, mu, bkIdx.files[j.f]); }).catch(function () { return viaProxy(); });
+      return viaProxy();
+      /* من النسخة الخاصة: أجزاء بطلبات Range (حيث يسمح المتصفح)، وإلا الملف كاملاً تدريجياً */
+      function viaMirror(lib, mu, size) {
+        var base = { rangeChunkSize: 262144, disableAutoFetch: true, isEvalSupported: false };
+        return fetch(mu, { headers: { Range: "bytes=0-1023" } }).then(function (r) { return r.status === 206; }, function () { return false; }).then(function (rg) {
+          if (!rg) return lib.getDocument(Object.assign({ url: mu }, base)).promise;
+          var tr = new lib.PDFDataRangeTransport(size, null);
+          tr.requestDataRange = function (begin, end) {
+            fetch(mu, { headers: { Range: "bytes=" + begin + "-" + (end - 1) } }).then(function (r) { if (r.status !== 206) throw 0; return r.arrayBuffer(); })
+              .then(function (b) { tr.onDataRange(begin, new Uint8Array(b)); }).catch(function () { if (root.__pdfTok === token) fail(); });
+          };
+          return lib.getDocument(Object.assign({ range: tr, length: size, disableStream: true }, base)).promise;
+        });
+      }
+      function viaProxy() {
       var qs = "?d=" + dir + "&f=" + encodeURIComponent(j.f), cf = CF + qs, vc = "/api/moe" + qs, q = cf;
       function getSize(base) { return fetch(base + "&sz=1").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (o) { return o.size; }); }
       return Promise.all([loadLib(), getSize(cf).catch(function () { q = vc; return j.size || getSize(vc); })]).then(function (a) {
@@ -467,6 +509,7 @@
         return lib.getDocument({ range: tr, length: size, rangeChunkSize: CH,
           disableAutoFetch: true, disableStream: true, isEvalSupported: false }).promise;
       });
+      }
     }).then(function (d) {
       if (root.__pdfTok !== token) return;
       doc = d;
