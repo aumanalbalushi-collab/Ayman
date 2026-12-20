@@ -11,7 +11,7 @@ for f in sorted(glob.glob('sx-src/*.json')):
             o['k']=[];used=[]
             for i,t in enumerate(v['k']):
                 b=(P.get('k') or [])[i] if i<len(P.get('k') or []) else 0
-                if b and b in used:b=0
+                if b and (b in used or b[1]<5 or b[3]-b[1]>6):b=0  # لا نغطي عنوان الصفحة أو كتلة كبيرة
                 if b:used.append(b)
                 o['k'].append([t[0],t[1]]+([b] if b else []))
         if v.get('q'):

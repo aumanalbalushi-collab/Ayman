@@ -1,1 +1,1 @@
-window.__SX_INDEX={"ict-g09-cls9-student-p1-bio": "d6d39da8", "ict-g09-cls9-student-p1-chemistry": "560de872", "ict-g09-cls9-student-p1-physics": "3c489ada"};
+window.__SX_INDEX={"ict-g07-cls7-science-talib-p1": "8d13f0d4", "ict-g09-cls9-student-p1-bio": "d6d39da8", "ict-g09-cls9-student-p1-chemistry": "4a21bb64", "ict-g09-cls9-student-p1-physics": "b1d3a050"};
