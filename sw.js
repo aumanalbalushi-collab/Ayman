@@ -11,7 +11,7 @@
    ٥) خط Tajawal اللاتيني precache أيضاً (أرقام/إنجليزية دون نت).
    ٦) صفحة أوفلاين صادقة: ما يعمل وما لا يعمل (PDF الوزارة الخارجي).
    لا تتبع ولا طلبات لغير ما يطلبه التطبيق أصلاً. */
-const V="manhaj-shell-v38",RT="manhaj-rt-v1",PG="manhaj-pages-v1",DATA="manhaj-data-v1",GRADE="manhaj-grade-v1";
+const V="manhaj-shell-v39",RT="manhaj-rt-v1",PG="manhaj-pages-v1",DATA="manhaj-data-v1",GRADE="manhaj-grade-v1";
 const KEEP=[V,RT,PG,DATA,GRADE];
 const SHELL=["./","index.html","bip.js","app.css","app.js","data-core.js","manifest.json",
  "fonts/tajawal-arabic-400-v1.woff2","fonts/tajawal-arabic-500-v1.woff2","fonts/tajawal-arabic-700-v1.woff2","fonts/tajawal-arabic-800-v1.woff2",

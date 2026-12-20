@@ -1,5 +1,5 @@
 # يبني ملفات sx/*.js من sx-src (محتوى من نص الكتاب) و sx-pos (مواضع العناصر على الصفحة من التعرف الضوئي)
-import json,glob,os,hashlib
+import re,json,glob,os,hashlib
 os.makedirs('sx',exist_ok=True);ix={}
 for f in sorted(glob.glob('sx-src/*.json')):
     d=json.load(open(f));n=os.path.basename(f)[:-5]
@@ -20,6 +20,9 @@ for f in sorted(glob.glob('sx-src/*.json')):
                 assert len(q['o'])>=3 and len(set(q['o']))==len(q['o']),(n,pg)
                 p=(P.get('q') or [])[i] if i<len(P.get('q') or []) else 0
                 r={"q":q["q"],"o":q["o"]}  # why نص مرجعي لتحديد الموضع فقط ولا يُعرض
+                a0=q["o"][0];nz=lambda t:re.sub('[\u064b-\u0652ـ]','',t)
+                for t in v.get('k') or []:
+                    if len(a0)>2 and (nz(a0) in nz(t[0]+' '+t[1]) or (len(nz(t[0]))>4 and nz(t[0]) in nz(a0))):r["ex"]=t[0]+": "+t[1];break
                 if p:r["p"]=p
                 o['q'].append(r)
         if v.get('x'):

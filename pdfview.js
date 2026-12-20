@@ -205,7 +205,7 @@
           var ok = b.getAttribute("data-ok") === "1"; b.classList.add(ok ? "ok" : "no");
           if (!ok) { b.disabled = true; return; }
           c.querySelectorAll(".px-o button").forEach(function (x) { x.disabled = true; });
-          var w = c.querySelector(".px-why"); if (o.q.why) { w.hidden = false; w.textContent = o.q.why; }
+          var w = c.querySelector(".px-why"); w.hidden = false; w.textContent = o.q.ex ? o.q.ex : "الإجابة الصحيحة: " + b.textContent;
           if (!done(o)) { mark(o, 10); if (window.toast) try { toast("إجابة صحيحة! +١٠ نقاط"); } catch (e) {} }
         };
       });
