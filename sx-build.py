@@ -19,7 +19,7 @@ for f in sorted(glob.glob('sx-src/*.json')):
             for i,q in enumerate(v['q']):
                 assert len(q['o'])>=3 and len(set(q['o']))==len(q['o']),(n,pg)
                 p=(P.get('q') or [])[i] if i<len(P.get('q') or []) else 0
-                r={"q":q["q"],"o":q["o"],"why":q.get("why","")}
+                r={"q":q["q"],"o":q["o"]}  # why نص مرجعي لتحديد الموضع فقط ولا يُعرض
                 if p:r["p"]=p
                 o['q'].append(r)
         if v.get('x'):
