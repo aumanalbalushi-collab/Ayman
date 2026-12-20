@@ -1,0 +1,26 @@
+# ينسخ كتب تطبيق منهج من موقع الوزارة إلى هذا الفرع (مجاني، مرة لكل كتاب).
+# يشتغل عند الدفع لهذا الفرع، وينتظر حتى يرد موقع الوزارة (فحص كل 20 دقيقة) ثم ينسخ ما لم يُنسخ.
+name: manhaj-books-mirror
+on:
+  push:
+    branches: [books]
+    paths: [".github/workflows/manhaj-books-mirror.yml", "mirror_books.py", "retry.txt"]
+permissions:
+  contents: write
+concurrency:
+  group: manhaj-books-mirror
+  cancel-in-progress: false
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - name: Mirror books
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          git config --global user.name "manhaj-bot"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git clone -q --filter=blob:none --sparse --depth 1 --branch books "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" b
+          python3 b/mirror_books.py b
