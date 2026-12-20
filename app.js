@@ -1142,7 +1142,7 @@ function moeInApp(u){
  return null;
 }
 document.addEventListener("click",function(e){
- var a=e.target.closest&&e.target.closest('a[href^="https://home.moe.gov.om/"],a[href^="http://home.moe.gov.om/"]');if(!a)return;
+ var a=e.target.closest&&e.target.closest('a[href^="https://home.moe.gov.om/"],a[href^="http://home.moe.gov.om/"]');if(!a||a.hasAttribute("data-ext"))return; /* data-ext: رابط تحقق صريح يفتح موقع الوزارة نفسه (كتاب غير متاح) */
  var to=moeInApp(a.getAttribute("href"));if(!to)return;
  e.preventDefault();location.hash=to;
 },true);
@@ -1218,7 +1218,7 @@ function bookSheet(k){
  var h='<h3>'+esc(b.t)+'</h3><p class="sub">'+esc(b.s)+(b.term?" · "+esc(b.term):"")+' · الصف '+GN[b.g]+' — من مكتبة المناهج، وزارة التعليم (فحص الحالة ٢٠٢٦-١٢-٢٠)</p>';
  if(none){
   h+='<div class="banner info"><span aria-hidden="true">'+svg("info")+'</span><div>هذا الكتاب <b>غير متاح من الوزارة حالياً</b> — ملفه غير مرفوع بعد في مكتبة المناهج، فلا يفتح هنا حتى ترفعه الوزارة. تقدر تتحقق بنفسك من موقع الوزارة.</div></div>'+
-  '<div class="row" style="margin-top:14px"><a class="btn ghost" href="'+esc(b.u)+'" target="_blank" rel="noopener noreferrer">تحقق في موقع الوزارة</a><button class="btn" onclick="closeSheet()">حسناً</button></div>';
+  '<div class="row" style="margin-top:14px"><a class="btn ghost" data-ext="1" href="'+esc(b.u)+'" target="_blank" rel="noopener noreferrer">تحقق في موقع الوزارة</a><button class="btn" onclick="closeSheet()">حسناً</button></div>';
  }else{
   if(big||slow)h+='<div class="banner info"><span aria-hidden="true">'+svg("warn")+'</span><div>حجم الكتاب '+(st&&st.sz?fmtMB(st.sz):"كبير")+' — يُفضَّل Wi-Fi، وقد يطول فتحه على الجوال'+(slow?"، واتصالك الحالي بطيء أو موفّر للبيانات":"")+'.</div></div>';
   if(!navigator.onLine)h+='<div class="banner info"><span aria-hidden="true">'+svg("info")+'</span><div>أنت دون نت الآن: كتب الوزارة تحتاج نتاً عند قراءتها أول مرة. ما حفظته على جهازك يفتح من ملفات جهازك.</div></div>';
