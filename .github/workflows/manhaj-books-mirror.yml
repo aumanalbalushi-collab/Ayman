@@ -19,6 +19,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          SHARD: "0"
+          BRANCH: books
         run: |
           git config --global user.name "manhaj-bot"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
