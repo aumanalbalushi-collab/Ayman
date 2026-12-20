@@ -66,8 +66,121 @@
     e.preventDefault(); window.pvSave(a.getAttribute("data-pvd") || "manaheg", a.getAttribute("data-pvf"), a.getAttribute("data-pvn"), a);
   });
 
+  /* ===== الكتاب التفاعلي لكتب الوزارة (العلوم وغيرها): مصطلحات وأسئلة من الكتاب نفسه لكل صفحة ===== */
+  var SXI = null, SXD = {};
+  window.__SX_BOOK = function (f, o) { SXD[f] = o; };
+  function sxIndex() {
+    if (SXI) return SXI;
+    SXI = new Promise(function (ok) {
+      if (window.__SX_INDEX) return ok(window.__SX_INDEX);
+      var sc = document.createElement("script"); sc.src = "/sx/index.js";
+      sc.onload = function () { ok(window.__SX_INDEX || {}); }; sc.onerror = function () { SXI = null; ok({}); };
+      document.head.appendChild(sc);
+    });
+    return SXI;
+  }
+  function loadSX(f) {
+    var k = String(f).replace(/\.pdf$/i, "");
+    return sxIndex().then(function (ix) {
+      if (!ix[k]) return null; if (SXD[k]) return SXD[k];
+      return new Promise(function (ok) {
+        var sc = document.createElement("script"); sc.src = "/sx/" + k + ".js?v=" + ix[k];
+        sc.onload = function () { ok(SXD[k] || null); }; sc.onerror = function () { ok(null); };
+        document.head.appendChild(sc);
+      });
+    });
+  }
+  function shuf(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function sxStore(k) { try { return JSON.parse(localStorage.getItem("sx:" + k) || "{}") || {}; } catch (e) { return {}; } }
+  function sxSave(k, o) { try { localStorage.setItem("sx:" + k, JSON.stringify(o)); } catch (e) {} }
+  function addPins(R, slot, n, onFS) {
+    R.forEach(function (r) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "pv-pin";
+      b.style.left = r[0] + "%"; b.style.top = r[1] + "%"; b.setAttribute("aria-label", "كبّر الشكل"); b.textContent = "⤢";
+      b.onclick = function (e) { e.stopPropagation(); onFS(n, [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2]); };
+      slot.appendChild(b);
+    });
+  }
+  /* يكتشف صور وأشكال الصفحة نفسها من ملف الكتاب ويضع عليها زرّ تكبير (لكل الكتب بلا بيانات إضافية) */
+  function autoPins(pg, vp0, slot, n, onFS) {
+    if (!LIB || slot.__pins) return;
+    LIB.then(function (lib) {
+      var O = lib.OPS; return pg.getOperatorList().then(function (ol) {
+        if (slot.__pins || !slot.querySelector("canvas")) return;
+        var st = [], m = [1, 0, 0, 1, 0, 0], R = [], W = vp0.width, H = vp0.height;
+        function mul(a, b) { return [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]]; }
+        for (var i = 0; i < ol.fnArray.length; i++) {
+          var f = ol.fnArray[i], a = ol.argsArray[i];
+          if (f === O.save) st.push(m); else if (f === O.restore) m = st.pop() || m;
+          else if (f === O.transform) m = mul(m, a);
+          else if (f === O.paintFormXObjectBegin) { st.push(m); if (a && a[0]) m = mul(m, a[0]); }
+          else if (f === O.paintFormXObjectEnd) m = st.pop() || m;
+          else if (f === O.paintImageXObject || f === O.paintInlineImageXObject) {
+            var xs = [], ys = [];
+            [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(function (p) {
+              var v = vp0.convertToViewportPoint(m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]); xs.push(v[0]); ys.push(v[1]);
+            });
+            var r = [Math.max(0, Math.min.apply(0, xs) / W * 100), Math.max(0, Math.min.apply(0, ys) / H * 100), Math.min(100, Math.max.apply(0, xs) / W * 100), Math.min(100, Math.max.apply(0, ys) / H * 100)];
+            var w = r[2] - r[0], h = r[3] - r[1];
+            if (w >= 12 && h >= 6 && w * h >= 250 && w * h < 7000) R.push(r);
+          }
+        }
+        for (var k = 0; k < R.length; k++) for (var j = k + 1; j < R.length; j++) {
+          var A = R[k], B = R[j];
+          if (A[0] < B[2] + 1 && B[0] < A[2] + 1 && A[1] < B[3] + 1 && B[1] < A[3] + 1) { R[k] = [Math.min(A[0], B[0]), Math.min(A[1], B[1]), Math.max(A[2], B[2]), Math.max(A[3], B[3])]; R.splice(j, 1); j = k; }
+        }
+        R = R.filter(function (r) { return (r[2] - r[0]) * (r[3] - r[1]) < 7000; }).slice(0, 6);
+        if (R.length && !slot.__pins) { slot.__pins = 1; addPins(R, slot, n, onFS); }
+      });
+    }).catch(function () {});
+  }
+  /* شريط تحت الصفحة: مصطلحات الصفحة + أسئلتها؛ ودبابيس على الأشكال تفتحها مكبّرة */
+  function decorate(sx, key, n, slot, doc, onFS) {
+    var pd = sx.p && sx.p[n]; if (!pd || slot.__sx) return; slot.__sx = 1;
+    if (pd.f && pd.f.length && !slot.__pins) { slot.__pins = 1; addPins(pd.f, slot, n, onFS); }
+    var K = pd.k || [], Q = pd.q || [];
+    if (!K.length && !Q.length) return;
+    var bar = document.createElement("div"); bar.className = "pv-sx";
+    bar.innerHTML = (K.length ? '<button type="button" class="pv-sxb" data-t="k">مصطلحات الصفحة <b>' + ar(K.length) + "</b></button>" : "") +
+      (Q.length ? '<button type="button" class="pv-sxb q" data-t="q">اختبر فهمك <b>' + ar(Q.length) + "</b></button>" : "") + '<div class="pv-sxp" hidden></div>';
+    slot.parentNode.insertBefore(bar, slot.nextSibling);
+    var pan = bar.querySelector(".pv-sxp"), open = "";
+    bar.querySelectorAll(".pv-sxb").forEach(function (b) {
+      b.onclick = function () {
+        var t = b.getAttribute("data-t");
+        if (open === t) { open = ""; pan.hidden = true; return; }
+        open = t; pan.hidden = false;
+        if (t === "k") pan.innerHTML = K.map(function (x) { return '<div class="pv-term"><b>' + esc(x[0]) + "</b><span>" + esc(x[1]) + "</span></div>"; }).join("") + (sx.src ? '<div class="pv-src">من ' + esc(sx.src) + "</div>" : "");
+        else quiz();
+      };
+    });
+    function quiz() {
+      var st = sxStore(key);
+      pan.innerHTML = Q.map(function (q, i) {
+        var id = n + "." + i, ops = shuf(q.o.map(function (o, j) { return [o, j === 0]; }));
+        return '<div class="pv-q" data-i="' + i + '"><div class="pv-qq">' + esc(q.q) + "</div>" + ops.map(function (o) {
+          return '<button type="button" class="pv-op" data-ok="' + (o[1] ? 1 : 0) + '">' + esc(o[0]) + "</button>";
+        }).join("") + '<div class="pv-why" hidden></div>' + (st[id] ? '<div class="pv-done">أجبت عنه صحيحاً من قبل ✓</div>' : "") + "</div>";
+      }).join("");
+      pan.querySelectorAll(".pv-q").forEach(function (box) {
+        var i = +box.getAttribute("data-i"), q = Q[i], id = n + "." + i, done = false;
+        box.querySelectorAll(".pv-op").forEach(function (b) {
+          b.onclick = function () {
+            if (done) return;
+            var ok = b.getAttribute("data-ok") === "1"; b.classList.add(ok ? "ok" : "no");
+            if (!ok) { b.disabled = true; return; }
+            done = true; box.querySelectorAll(".pv-op").forEach(function (x) { x.disabled = true; });
+            var w = box.querySelector(".pv-why"); if (q.why) { w.hidden = false; w.textContent = q.why; }
+            var st2 = sxStore(key);
+            if (!st2[id]) { st2[id] = 1; sxSave(key, st2); if (window.dayT) { try { dayT("q", 10); if (window.save) save(); } catch (e) {} } }
+          };
+        });
+      });
+    }
+  }
+
   /* ===== عرض الصفحة بملء الشاشة: تكبير الأشكال والصور والمعادلات بإصبعين أو ضغطتين ===== */
-  function openFS(doc, n, onMove) {
+  function openFS(doc, n, onMove, focus) {
     var N = doc.numPages, z = 1, box = document.createElement("div");
     box.className = "pv-fs"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "عرض الصفحة مكبرة");
     box.innerHTML = '<div class="pv-fsbar"><button type="button" class="pv-fsb" data-x aria-label="إغلاق">✕</button><span class="pv-fsn"></span>' +
@@ -92,7 +205,11 @@
         var v0 = pg.getViewport({ scale: 1 }), want = Math.min(3200, Math.max(1600, (sc.clientWidth || 400) * Math.min(window.devicePixelRatio || 1, 2) * 2));
         var vp = pg.getViewport({ scale: want / v0.width }), c = document.createElement("canvas");
         c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
-        return pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise.then(function () { if (my === tok) { inner.innerHTML = ""; inner.appendChild(c); } });
+        return pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise.then(function () {
+          if (my !== tok) return; inner.innerHTML = ""; inner.appendChild(c);
+          if (focus) { var f0 = focus; focus = null; z = 2.5; inner.style.width = "250%";
+            sc.scrollLeft = f0[0] / 100 * inner.offsetWidth - sc.clientWidth / 2; sc.scrollTop = f0[1] / 100 * inner.offsetHeight - sc.clientHeight / 2; }
+        });
       }).catch(function () { if (my === tok) inner.innerHTML = '<div class="pv-fsl">تعذّر عرض الصفحة. أغلق وحاول مجدداً.</div>'; });
     }
     function close() { tok++; box.remove(); document.documentElement.style.overflow = ""; document.removeEventListener("keydown", key); }
@@ -127,7 +244,9 @@
       '<div class="pv-hint">اضغط أي صفحة لعرضها بملء الشاشة وتكبير الأشكال والصور<span class="pv-res"></span></div>' +
       '<div class="pv-pages"><div class="card empty" role="status"><b>جارٍ تحميل الصفحات…</b><div class="skel" style="margin-top:12px"></div><div class="skel"></div></div></div>';
     var pagesEl = root.querySelector(".pv-pages"), countEl = root.querySelector(".pv-count");
-    var zoom = 1, doc = null, ratio = 1.414, rendered = {}, io = null, cio = null;
+    var zoom = 1, doc = null, ratio = 1.414, rendered = {}, io = null, cio = null, sx = null, sxKey = "";
+    function fsAt(n, pt) { openFS(doc, n, seen, pt); }
+    function deco(n) { if (!sx) return; var sl = pagesEl.querySelector('[data-p="' + n + '"]'); if (sl && sl.querySelector("canvas")) decorate(sx, sxKey, n, sl, doc, fsAt); }
 
     function fail() {
       if (root.__pdfTok !== token) return;
@@ -163,7 +282,8 @@
         c.setAttribute("aria-label", "صفحة " + ar(n));
         return pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise.then(function () {
           slot.style.aspectRatio = vp0.width + "/" + vp0.height;
-          slot.innerHTML = ""; slot.appendChild(c);
+          slot.innerHTML = ""; slot.__sx = 0; slot.__pins = 0; slot.appendChild(c); deco(n);
+          setTimeout(function () { if (!(sx && sx.p && sx.p[n] && sx.p[n].f)) autoPins(pg, vp0, slot, n, fsAt); }, 400);
           /* روابط الكتاب نفسه (فيديوهات ومواقع وإحالات داخلية) تعمل بالضغط */
           return pg.getAnnotations({ intent: "display" }).then(function (an) {
             an.forEach(function (a) {
@@ -252,6 +372,12 @@
     })).then(function (j) {
       opt.fileUrl = direct(dir, j.f);
       if (opt.onFile) opt.onFile(opt.fileUrl);
+      sxKey = String(j.f).replace(/\.pdf$/i, "");
+      loadSX(j.f).then(function (o) {
+        if (!o || root.__pdfTok !== token) return; sx = o;
+        if (opt.onSX) opt.onSX(o);
+        for (var k in rendered) if (rendered[k]) deco(+k);
+      });
       if (opt.dl) { opt.dl.href = opt.fileUrl; opt.dl.setAttribute("data-pvd", dir); opt.dl.setAttribute("data-pvf", j.f); opt.dl.setAttribute("data-pvn", opt.title || ""); opt.dl.style.display = ""; }
       /* القارئ الأساسي على Cloudflare المجاني؛ إذا تعطل نرجع لوسيط التطبيق (بسقفه الشهري) ثم لرابط الوزارة */
       var qs = "?d=" + dir + "&f=" + encodeURIComponent(j.f), cf = CF + qs, vc = "/api/moe" + qs, q = cf;

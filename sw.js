@@ -17,7 +17,7 @@ const SHELL=["./","index.html","bip.js","app.css","app.js","data-core.js","manif
  "fonts/tajawal-arabic-400-v1.woff2","fonts/tajawal-arabic-500-v1.woff2","fonts/tajawal-arabic-700-v1.woff2","fonts/tajawal-arabic-800-v1.woff2",
  "fonts/tajawal-latin-400-v1.woff2","fonts/tajawal-latin-500-v1.woff2","fonts/tajawal-latin-700-v1.woff2","fonts/tajawal-latin-800-v1.woff2",
  "icon-192.png","emblem.png" /* icon-512 (214KB) خارج precache: أيقونة manifest/OG فقط، تبقى في حزمة الصف الاختيارية */];
-const CHUNK=/\/(data-g\d+|ix-[a-z0-9]+|inter-g\d+|catalog|assess|examdoc|exam|student-tools|offline|offline-sizes|essay|essay-g\d+|i3d|ibook-essay|ibook-essay-ui|manual|pastpapers|outcomes-national|pdfview)\.(js|css)$|\/pdfjs\/[a-z.]+\.mjs$|\/maps\/[a-z-]+\.webp$/;
+const CHUNK=/\/(data-g\d+|ix-[a-z0-9]+|inter-g\d+|catalog|assess|examdoc|exam|student-tools|offline|offline-sizes|essay|essay-g\d+|i3d|ibook-essay|ibook-essay-ui|manual|pastpapers|outcomes-national|pdfview)\.(js|css)$|\/pdfjs\/[a-z.]+\.mjs$|\/maps\/[a-z-]+\.webp$|\/sx\/[A-Za-z0-9._-]+\.js$/;
 // تثبيت متسامح: غياب ملف واحد (أيقونة مثلاً) لا يُفشل الـSW كله
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>Promise.allSettled(SHELL.map(u=>c.add(u)))).then(()=>self.skipWaiting()))});
 // التفعيل يمسح كاشات الهيكل القديمة فقط؛ كاش الصف والبيانات والصفحات يبقى
