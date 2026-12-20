@@ -15,18 +15,53 @@
   /* رابط الملف نفسه عند الوزارة: للتحميل وللاحتياط إذا تعطل العرض داخل التطبيق (لا يستهلك من حساب التطبيق) */
   var CF = "https://manhaj-books.aumanalbalushi.workers.dev/";
   /* نسخة الكتب الخاصة بالتطبيق على GitHub (مجانية): تفتح الكتب دون الاعتماد على موقع الوزارة */
-  var BK = "https://raw.githubusercontent.com/aumanalbalushi-collab/Ayman/" + (localStorage.getItem("manhaj-bk-ref") || "books") + "/", bkIdx = null;
+  /* الكتب موزعة على ٣ مستودعات (حد GitHub للمستودع الواحد)، والكتاب الأكبر من 90 ميجا محفوظ أجزاء متتالية تجميعها = الملف نفسه */
+  var RAW = "https://raw.githubusercontent.com/aumanalbalushi-collab/";
+  var BKS = [RAW + "Ayman/books/", RAW + "manhaj-books-2/main/", RAW + "manhaj-books-3/main/"], bkIdx = null;
+  function merge(list) {
+    var o = { pages: {}, files: {} };
+    list.forEach(function (ix, k) {
+      if (!ix) return;
+      for (var p in ix.pages || {}) o.pages[p] = ix.pages[p];
+      for (var f in ix.files || {}) { var v = ix.files[f]; if (v && v.sha) o.files[f] = { n: v.n, parts: v.parts || null, b: k }; }
+    });
+    return o;
+  }
   function loadIdx() {
     if (bkIdx) return Promise.resolve(bkIdx);
-    var t = null; try { t = JSON.parse(localStorage.getItem("manhaj-bk") || "null"); } catch (e) {}
-    var p = fetch(BK + "index.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
-      .then(function (o) { bkIdx = o; try { localStorage.setItem("manhaj-bk", JSON.stringify(o)); } catch (e) {} return o; });
+    var t = null; try { t = JSON.parse(localStorage.getItem("manhaj-bk3") || "null"); } catch (e) {}
+    var p = Promise.all(BKS.map(function (b) {
+      return fetch(b + "index.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    })).then(function (a) { var o = merge(a); bkIdx = o; try { localStorage.setItem("manhaj-bk3", JSON.stringify(o)); } catch (e) {} return o; });
     if (t && t.files) { bkIdx = t; p.catch(function () {}); return Promise.resolve(t); }
     var to = new Promise(function (r) { setTimeout(function () { r({ pages: {}, files: {} }); }, 6000); });
     return Promise.race([p, to]).catch(function () { return { pages: {}, files: {} }; });
   }
   window.pvLoadIdx = loadIdx;
-  function mirror(dir, f) { return dir === "manaheg" && bkIdx && bkIdx.files && bkIdx.files[f] ? BK + "m/" + encodeURIComponent(f) : ""; }
+  function ent(dir, f) { return dir === "manaheg" && bkIdx && bkIdx.files && bkIdx.files[f] || null; }
+  function purl(e, f, i) { return BKS[e.b] + "m/" + encodeURIComponent(f) + (e.parts ? "." + ("00" + i).slice(-3) : ""); }
+  function mirror(dir, f) { var e = ent(dir, f); return e ? purl(e, f, 0) : ""; }
+  /* بايتات [begin,end) من نسختنا، عبر الأجزاء إن وُجدت */
+  function rangeGet(e, f, begin, end) {
+    var segs = [], P = e.parts || [e.n], off = 0;
+    P.forEach(function (sz, i) {
+      var a = Math.max(begin, off), b = Math.min(end, off + sz);
+      if (a < b) segs.push(fetch(purl(e, f, i), { headers: { Range: "bytes=" + (a - off) + "-" + (b - off - 1) } })
+        .then(function (r) { if (r.status !== 206) throw 0; return r.arrayBuffer(); }));
+      off += sz;
+    });
+    return Promise.all(segs).then(function (bufs) {
+      var out = new Uint8Array(end - begin), o = 0;
+      bufs.forEach(function (x) { out.set(new Uint8Array(x), o); o += x.byteLength; });
+      if (o !== end - begin) throw 0;
+      return out;
+    });
+  }
+  function wholeGet(e, f) {
+    var P = e.parts || [e.n];
+    return Promise.all(P.map(function (sz, i) { return fetch(purl(e, f, i)).then(function (r) { if (!r.ok) throw 0; return r.blob(); }); }))
+      .then(function (bs) { var b = new Blob(bs, { type: "application/pdf" }); if (b.size !== e.n) throw 0; return b; });
+  }
   function direct(dir, f) { return MOE + (DIRP[dir] || DIRP.manaheg) + encodeURIComponent(f); }
   function ar(n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
 
@@ -58,9 +93,9 @@
       done(); if (window.toast) toast("تم تحميل الملف على جهازك");
     }
     loadIdx().then(function () {
-      var mu = mirror(dir, f); if (!mu) throw 0;
-      link = mu; say("جارٍ التحميل…");
-      return fetch(mu).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return deliver(new Blob([b], { type: "application/pdf" })); });
+      var e = ent(dir, f); if (!e) throw 0;
+      say("جارٍ التحميل…");
+      return wholeGet(e, f).then(deliver);
     }).catch(viaProxy);
     function viaProxy() {
     function size() {
@@ -469,19 +504,21 @@
       });
       if (opt.dl) { opt.dl.href = opt.fileUrl; opt.dl.setAttribute("data-pvd", dir); opt.dl.setAttribute("data-pvf", j.f); opt.dl.setAttribute("data-pvn", opt.title || ""); opt.dl.style.display = ""; }
       /* القارئ الأساسي على Cloudflare المجاني؛ إذا تعطل نرجع لوسيط التطبيق (بسقفه الشهري) ثم لرابط الوزارة */
-      if (mu) return loadLib().then(function (lib) { return viaMirror(lib, mu, bkIdx.files[j.f]); }).catch(function () { opt.fileUrl = direct(dir, j.f); return viaProxy(); });
+      if (mu) return loadLib().then(function (lib) { return viaMirror(lib, ent(dir, j.f), j.f); }).catch(function () { opt.fileUrl = direct(dir, j.f); return viaProxy(); });
       return viaProxy();
       /* من النسخة الخاصة: أجزاء بطلبات Range (حيث يسمح المتصفح)، وإلا الملف كاملاً تدريجياً */
-      function viaMirror(lib, mu, size) {
+      function viaMirror(lib, e, f) {
         var base = { rangeChunkSize: 262144, disableAutoFetch: true, isEvalSupported: false };
-        return fetch(mu, { headers: { Range: "bytes=0-1023" } }).then(function (r) { return r.status === 206; }, function () { return false; }).then(function (rg) {
-          if (!rg) return lib.getDocument(Object.assign({ url: mu }, base)).promise;
-          var tr = new lib.PDFDataRangeTransport(size, null);
+        return rangeGet(e, f, 0, Math.min(1024, e.n)).then(function () { return true; }, function () { return false; }).then(function (rg) {
+          if (!rg) {
+            if (!e.parts) return lib.getDocument(Object.assign({ url: purl(e, f, 0) }, base)).promise;
+            return wholeGet(e, f).then(function (bl) { return bl.arrayBuffer(); }).then(function (ab) { return lib.getDocument(Object.assign({ data: new Uint8Array(ab) }, base)).promise; });
+          }
+          var tr = new lib.PDFDataRangeTransport(e.n, null);
           tr.requestDataRange = function (begin, end) {
-            fetch(mu, { headers: { Range: "bytes=" + begin + "-" + (end - 1) } }).then(function (r) { if (r.status !== 206) throw 0; return r.arrayBuffer(); })
-              .then(function (b) { tr.onDataRange(begin, new Uint8Array(b)); }).catch(function () { if (root.__pdfTok === token) fail(); });
+            rangeGet(e, f, begin, end).then(function (u) { tr.onDataRange(begin, u); }).catch(function () { if (root.__pdfTok === token) fail(); });
           };
-          return lib.getDocument(Object.assign({ range: tr, length: size, disableStream: true }, base)).promise;
+          return lib.getDocument(Object.assign({ range: tr, length: e.n, disableStream: true }, base)).promise;
         });
       }
       function viaProxy() {
