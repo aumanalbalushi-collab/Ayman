@@ -1,0 +1,13 @@
+name: moe-probe
+on: { push: { branches: [books-test] } }
+permissions: { contents: write }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for i in 1 2 3; do curl -s -m 30 -o /dev/null -w "%{http_code} %{time_total}\n" https://home.moe.gov.om/ar/manaheg/144/file/164 || echo fail; done > r.txt
+          curl -s -m 20 -o /dev/null -w "ip %{remote_ip}\n" https://home.moe.gov.om/ >> r.txt || echo ipfail >> r.txt
+          curl -s https://ifconfig.me >> r.txt || true
+          cat r.txt
+          git init -q -b probe-result . 2>/dev/null || true
