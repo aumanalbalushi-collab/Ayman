@@ -11,18 +11,18 @@
    ٥) خط Tajawal اللاتيني precache أيضاً (أرقام/إنجليزية دون نت).
    ٦) صفحة أوفلاين صادقة: ما يعمل وما لا يعمل (PDF الوزارة الخارجي).
    لا تتبع ولا طلبات لغير ما يطلبه التطبيق أصلاً. */
-const V="manhaj-shell-v40",RT="manhaj-rt-v1",PG="manhaj-pages-v1",DATA="manhaj-data-v1",GRADE="manhaj-grade-v1";
+const V="manhaj-shell-v41",RT="manhaj-rt-v1",PG="manhaj-pages-v1",DATA="manhaj-data-v1",GRADE="manhaj-grade-v1";
 const KEEP=[V,RT,PG,DATA,GRADE];
 const SHELL=["./","index.html","bip.js","app.css","app.js","data-core.js","manifest.json",
  "fonts/tajawal-arabic-400-v1.woff2","fonts/tajawal-arabic-500-v1.woff2","fonts/tajawal-arabic-700-v1.woff2","fonts/tajawal-arabic-800-v1.woff2",
  "fonts/tajawal-latin-400-v1.woff2","fonts/tajawal-latin-500-v1.woff2","fonts/tajawal-latin-700-v1.woff2","fonts/tajawal-latin-800-v1.woff2",
  "icon-192.png","emblem.png" /* icon-512 (214KB) خارج precache: أيقونة manifest/OG فقط، تبقى في حزمة الصف الاختيارية */];
-const CHUNK=/\/(data-g\d+|ix-[a-z0-9]+|inter-g\d+|catalog|assess|examdoc|exam|student-tools|offline|offline-sizes|essay|essay-g\d+|i3d|ibook-essay|ibook-essay-ui|manual|pastpapers|outcomes-national|pdfview)\.(js|css)$|\/pdfjs\/[a-z.]+\.mjs$|\/maps\/[a-z-]+\.webp$|\/sx\/[A-Za-z0-9._-]+\.js$/;
+const CHUNK=/\/(data-g\d+|ix-[a-z0-9]+|inter-g\d+|catalog|assess|examdoc|exam|student-tools|offline|offline-sizes|essay|essay-g\d+|i3d|ibook-essay|ibook-essay-ui|manual|pastpapers|outcomes-national|national-exams-ui|book-status|pdfview)\.(js|css)$|\/pdfjs\/[a-z.]+\.mjs$|\/maps\/[a-z-]+\.webp$|\/sx\/[A-Za-z0-9._-]+\.js$/;
 // تثبيت متسامح: غياب ملف واحد (أيقونة مثلاً) لا يُفشل الـSW كله
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>Promise.allSettled(SHELL.map(u=>c.add(u)))).then(()=>self.skipWaiting()))});
 // التفعيل يمسح كاشات الهيكل القديمة فقط؛ كاش الصف والبيانات والصفحات يبقى
 // ملفات تغيّرت في هذا الإصدار: تُحذف نسختها القديمة من كاش الصف والبيانات حتى لا تظهر مرة واحدة بعد التحديث
-const STALE=/\/(i3d|pdfview|pastpapers)\.(js|css)$/;
+const STALE=/\/(i3d|pdfview|pastpapers|app|catalog|inter-g\d+|essay-g\d+|ix-[a-z0-9]+|offline|offline-sizes|national-exams-ui|book-status)\.(js|css)$|\/index\.html$/;
 async function dropStale(){for(const n of [GRADE,DATA]){const c=await caches.open(n);for(const k of await c.keys())if(STALE.test(new URL(k.url).pathname))await c.delete(k)}}
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>KEEP.indexOf(k)<0).map(k=>caches.delete(k)))).then(dropStale).catch(()=>{}).then(()=>self.clients.claim()))});
 async function trim(name,max){const c=await caches.open(name);const ks=await c.keys();if(ks.length>max)for(const k of ks.slice(0,ks.length-max))await c.delete(k)}

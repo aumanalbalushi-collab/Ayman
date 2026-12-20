@@ -1,0 +1,31 @@
+/* منهج — مرحلة ١٠: واجهة الاختبارات الوطنية ومخرجات التعلم.
+   كحلي/ذهبي + Tajawal موروث من app.css؛ متغيرات التطبيق مع بدائل،
+   تعمل في الوضعين الفاتح والداكن. أهداف لمس ≥44px وتركيز ظاهر. */
+.nx-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.nx-chip{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:8px 14px;
+  border-radius:999px;border:1.5px solid var(--line-strong,#71809F);
+  color:var(--heading,#0E2148);font-weight:700;text-decoration:none;background:var(--surface,#fff)}
+.nx-chip.on{background:var(--brand,#142A5B);border-color:var(--brand,#142A5B);color:#fff;
+  box-shadow:inset 0 -3px 0 var(--gold,#D7A649)}
+.nx-star{color:var(--gold,#D7A649)}
+.nx-chip:focus-visible,.nx-grade:focus-visible,.nx-link:focus-visible{
+  outline:3px solid var(--gold,#D7A649);outline-offset:2px}
+.nx-hero{border-top:4px solid var(--gold,#D7A649)}
+.nx-owner{color:var(--mut,#4E5B7A);font-weight:700;margin-top:-6px}
+.nx-list{margin:8px 0;padding-inline-start:20px;line-height:1.95}
+.nx-note{background:var(--accent-bg,#FBF3DE);border-radius:12px;padding:10px 14px;line-height:1.9}
+.nx-tag{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12.5px;font-weight:700}
+.nx-tag.off{background:var(--brand,#142A5B);color:#fff}
+.nx-grades{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
+.nx-grade{display:flex;flex-direction:column;gap:2px;padding:14px;border-radius:16px;
+  border:1.5px solid var(--line-strong,#71809F);text-decoration:none;color:inherit;
+  background:var(--surface,#fff);min-height:44px}
+.nx-grade b{color:var(--heading,#0E2148);font-size:18px}
+.nx-grade small{color:var(--mut,#4E5B7A)}
+.nx-grade.on{border-color:var(--gold,#D7A649);box-shadow:inset 0 -3px 0 var(--gold,#D7A649)}
+.nx-srcs{margin:8px 0;padding-inline-start:20px;line-height:1.9}
+.nx-srcs small{display:block;color:var(--mut,#4E5B7A)}
+.nx-link{color:var(--brand-ink,#142A5B);font-weight:700}
+.nx-gaps{border:1.5px dashed var(--gold,#D7A649)}
+.nx-next{color:var(--mut,#4E5B7A)}
+@media print{.nx-chips{display:none}}

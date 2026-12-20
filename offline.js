@@ -75,6 +75,10 @@ function offBundleList(g, bookIds) {
   add("ibook-essay.css", "سؤال مقالي لكل جزئية في الكتاب");
   add("pastpapers.js", "امتحانات سابقة وملف أعمالي وقوالب");
   add("pastpapers.css", "امتحانات سابقة وملف أعمالي وقوالب");
+  add("outcomes-national.js", "بيانات الاختبارات الوطنية ومخرجات التعلم");
+  add("national-exams-ui.js", "واجهة الاختبارات الوطنية ومخرجات التعلم");
+  add("national-exams-ui.css", "واجهة الاختبارات الوطنية ومخرجات التعلم");
+  add("book-status.js", "حالة كتب الوزارة وأحجامها");
   if (g >= 5) add("manual.js", "أسئلة مقالية يدوية لجزئيات الكتاب");
   /* المقالي: ملف لكل صف ١–١٢ (مرحلة ٨ شملت ١–٤) */
   add("essay-g" + g + ".js", "بنك الأسئلة المقالية", { alt: "essay.js" });

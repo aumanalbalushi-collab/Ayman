@@ -1395,3 +1395,10 @@ html[data-band="senior"] .wel .wm{font-size:52px}
 .px-ch button.used{opacity:.3;pointer-events:none}
 .px-ol{margin:8px 0;padding-inline-start:22px;line-height:2;font-weight:800;color:var(--ok,#1E8A4C)}
 .px-done{text-align:center;padding:6px 0}.px-done .big{font-size:40px;line-height:1.3}
+
+/* مرحلة ١٠: غلاف كتاب مولّد (لا أغلفة عند الوزارة) + شارة حجم/حالة */
+.bk-cover{flex:none;width:52px;height:68px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;text-align:center;color:#fff;background:linear-gradient(160deg,hsl(var(--h,220) 55% 38%),hsl(var(--h,220) 65% 22%));border-inline-start:4px solid var(--gold,#D7A649);box-shadow:var(--sh-xs)}
+.bk-cover b{font-size:20px;line-height:1.1}
+.bk-cover small{font-size:9.5px;line-height:1.25;opacity:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bk-badge{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--surface-2);color:var(--mut);border:1px solid var(--line)}
+.bk-badge.none{background:var(--warnbg,#FBF0D3);color:var(--warn,#7A4E00);border-color:var(--gold-500,#C08F2A)}

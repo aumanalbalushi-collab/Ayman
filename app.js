@@ -59,7 +59,7 @@ var KEY="manhaj.v1";
 var S;
 function load(){try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
  if(!S||typeof S!=="object")S={};
- S.read=S.read||{};S.bm=S.bm||{};S.notes=S.notes||{};S.hist=S.hist||[];S.wrong=S.wrong||{};S.streak=S.streak||{last:"",n:0};S.off=S.off||{};S.ok=S.ok||{};S.cp=S.cp||{};S.pm=S.pm||{};S.rm=S.rm||"day";S.rz=S.rz||100;S.fav=S.fav||[];S.recent=S.recent||[];S.tasks=S.tasks||[];S.theme=S.theme||"";S.iq=S.iq||{};}
+ S.read=S.read||{};S.bm=S.bm||{};S.notes=S.notes||{};S.hist=S.hist||[];S.wrong=S.wrong||{};S.streak=S.streak||{last:"",n:0};S.off=S.off||{};S.ok=S.ok||{};S.cp=S.cp||{};S.pm=S.pm||{};S.rm=S.rm||"day";S.rz=S.rz||100;S.fav=S.fav||[];S.recent=S.recent||[];/* مرحلة ١٠: هجرة مفاتيح عنواني إنجليزية ٩ بعد توحيدهما مع الوزارة */var REN={"9|English - Gold Experience Oman 9A Student Book - الصف التاسع - الفصل الأول":"9|English - Class Book - الصف التاسع - الفصل الأول (1)","9|English - Gold Experience Oman 9A Workbook - الصف التاسع - الفصل الأول":"9|English - Skills Book - الصف التاسع - الفصل الأول (1)"};S.fav=S.fav.map(function(k){return REN[k]||k});S.recent=S.recent.map(function(k){return REN[k]||k});S.tasks=S.tasks||[];S.theme=S.theme||"";S.iq=S.iq||{};}
 var SAVE_WARNED=false;function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!SAVE_WARNED){SAVE_WARNED=true;try{toast("تنبيه: تعذّر حفظ تقدّمك على هذا الجهاز (مساحة ممتلئة أو وضع خاص). أكمل، لكن قد لا يُحفظ التقدم بعد إغلاق الصفحة.")}catch(x){}}}}
 load();
 function applyTheme(){if(S.theme==="dark")document.documentElement.setAttribute("data-theme","dark");else document.documentElement.removeAttribute("data-theme")}
@@ -231,7 +231,7 @@ function vHome(){
  cont+'<a class="abk" href="#/moe/'+g+'"><span class="ii">'+svg("grid")+'</span><div><b>كتب كل المواد</b><small>كتب الصف '+GN[g]+' الرسمية من مكتبة وزارة التعليم — ابحث وفلتر حسب المادة</small></div><span class="ia">'+svg("play")+'</span></a>'+'<a class="ibk" href="#/full/'+g+'"><span class="ii">'+svg("quiz")+'</span><div><b>اختبر نفسك — اختبار كامل</b><small>موضوعي ومقالي بمؤقّت، ثم ورقة تقرير تحمّلها</small></div><span class="ia">'+svg("play")+'</span></a>'+(S.fullLast?'<div class="row"><a class="btn ghost sm" href="#/report">ورقة تقريري الأخيرة</a></div>':'')+recentHome()+'<div class="sech"><div class="sec">مواد الصف '+GN[g]+'</div><a href="#/moe/'+g+'">كل الكتب</a></div><div id="homesubs"><div class="skel"></div></div>'+prac+'<div id="sthome"></div>'+tasksHome()+
  (bks.length?'<div class="sech"><div class="sec">مسار التعلّم · الدراسات الاجتماعية</div><a href="#/books/'+g+'">الكتاب التفاعلي</a></div>'+chips+(pb?lessonPath(pb):''):'')+
  '<div class="sech"><div class="sec">استكشف</div></div><div class="explore">'+
- '<a class="ex t-book" href="#/moe/'+g+'">'+ico("grid")+'كتب كل المواد</a>'+(g>=5?'<a class="ex t-note" href="#/notes/'+g+'">'+ico("note")+'ملخصات الدروس</a><a class="ex" href="#/play/'+g+'">'+ico("game")+'ألعاب وتحديات</a>':'')+'<a class="ex" href="#/explore/'+g+'">'+ico("map")+'خرائط ومجسّمات 3D</a>'+'<a class="ex" href="#/lib/'+g+'">'+ico("dl")+'المكتبة</a>'+(g>=5?'<a class="ex" href="#/past/'+g+'">'+ico("quiz")+'امتحانات سابقة واستماع</a>':'')+'<a class="ex" href="#/portfolio/'+g+'">'+ico("note")+'ملف أعمالي</a><a class="ex" href="#/templates/'+g+'">'+ico("spec")+'قوالب بمعايير رسمية</a>'+'<a class="ex" href="#/assess/'+g+'">'+ico("spec")+'وثيقة التقويم</a>'+(g>=5?'<a class="ex" href="#/spec/'+band(g)+'">'+ico("spec")+'مواصفات الامتحان</a>':'')+'</div>'+
+ '<a class="ex t-book" href="#/moe/'+g+'">'+ico("grid")+'كتب كل المواد</a>'+(g>=5?'<a class="ex t-note" href="#/notes/'+g+'">'+ico("note")+'ملخصات الدروس</a><a class="ex" href="#/play/'+g+'">'+ico("game")+'ألعاب وتحديات</a>':'')+'<a class="ex" href="#/explore/'+g+'">'+ico("map")+'خرائط ومجسّمات 3D</a>'+'<a class="ex" href="#/lib/'+g+'">'+ico("dl")+'المكتبة</a>'+(g>=5?'<a class="ex" href="#/past/'+g+'">'+ico("quiz")+'امتحانات سابقة واستماع</a>':'')+'<a class="ex" href="#/portfolio/'+g+'">'+ico("note")+'ملف أعمالي</a><a class="ex" href="#/templates/'+g+'">'+ico("spec")+'قوالب بمعايير رسمية</a>'+'<a class="ex" href="#/assess/'+g+'">'+ico("spec")+'وثيقة التقويم</a>'+'<a class="ex" href="#/national/'+g+'">'+ico("spec")+'اختبارات وطنية ومخرجات</a>'+(g>=5?'<a class="ex" href="#/spec/'+band(g)+'">'+ico("spec")+'مواصفات الامتحان</a>':'')+'</div>'+
  '<div id="offcard"></div>'+(!STANDALONE?'<div class="card row" style="margin-top:16px">'+ico("inst")+'<div style="flex:1;min-width:160px"><b style="color:var(--navy2)">ثبّت «منهج» على جوالك</b><div style="font-size:13.5px;color:var(--mut)">يفتح كأي تطبيق. وحمّل صفك من بطاقة العمل دون نت ليعمل التطبيق دون إنترنت.</div></div><button class="btn gold sm" onclick="doInstall()">تثبيت</button></div>':''));
  loadCatalog().then(function(){var w=$("#homesubs");if(w)w.innerHTML=subjectGrid(g)}).catch(function(){var w=$("#homesubs");if(w)w.innerHTML='<div class="card empty">تعذّر تحميل المواد. <a href="#/moe/'+g+'" style="font-weight:800">افتح كتب كل المواد</a></div>'});
  fillStudentToolsHome(g);loadOfflineCard();scheduleWarm(g); /* تدفئة كاش صف الطالب بعد الخمول (مرحلة ٦) */
@@ -905,13 +905,16 @@ function vSubject(g,subject){
  '<p class="sub">قسم مستقل لهذه المادة في صفك: كتبها الرسمية، وتقويمها، ومفضلتك منها.</p>'+
  '<div id="subbody"><div class="skel"></div><div class="skel"></div></div>';
  frame(h);
+ var target=location.hash;
  loadCatalog().then(function(){
+  if(location.hash!==target)return; /* بدّل المادة/الصف أثناء التحميل: لا تكتب فوق صفحة أخرى */
   var w=$("#subbody");if(!w)return;
   var books=(MOE||[]).filter(function(b){return b.g===g&&b.s===subject});
   if(!books.length){w.innerHTML='<div class="card empty">لا توجد كتب لهذه المادة في الصف '+GN[g]+' ضمن مكتبة الوزارة.<br><a class="btn" style="margin-top:12px" href="#/moe/'+g+'">رجوع لكتب كل المواد</a></div>';return}
   var favN=books.filter(isFav).length;
   var doc=assessDocFor(subject);
   loadAssess().then(function(){
+   if(location.hash!==target)return;
    var dw=$("#subdist");if(!dw)return;
    var ad=assessFor(subject,g);
    if(ad&&ad.table)dw.innerHTML='<b>تقسيم درجات '+esc(subject)+' · الصف '+GN[g]+'</b>'+distTable(ad);
@@ -939,8 +942,9 @@ function vSubject(g,subject){
   }
   out+='<div class="sec">مفضلتي من هذه المادة</div><div class="card">'+(favN?('لديك '+window.arN(favN,"كتاب")+' مفضل من '+esc(subject)+' في الصف '+GN[g]+'. <a href="#/moe/'+g+'" onclick="abFavLink()" style="font-weight:800">عرض المفضلة</a>'):'لا كتب مفضلة من هذه المادة بعد. اضغط نجمة أي كتاب لحفظه في قسمك.')+'</div>';
   w.innerHTML=out;
-  if(!isSocial)loadInteractive(g).then(function(){var t=$("#subtrain");if(t)t.innerHTML=ibookTile(g,subject)+tile("#/full/"+g+"/"+encodeURIComponent(subject),"quiz","اختبر نفسك — اختبار كامل","موضوعي ومقالي بمؤقّت، ثم ورقة تقرير تحمّلها")}).catch(function(){});
+  if(!isSocial)loadInteractive(g).then(function(){if(location.hash!==target)return;var t=$("#subtrain");if(t)t.innerHTML=ibookTile(g,subject)+tile("#/full/"+g+"/"+encodeURIComponent(subject),"quiz","اختبر نفسك — اختبار كامل","موضوعي ومقالي بمؤقّت، ثم ورقة تقرير تحمّلها")}).catch(function(){});
  }).catch(function(){
+  if(location.hash!==target)return;
   var w=$("#subbody");if(w)w.innerHTML='<div class="card empty">تعذّر تحميل كتب المادة. تأكد من الاتصال.<br><button class="btn" style="margin-top:12px" onclick="route()">إعادة المحاولة</button></div>';
  });
 }
@@ -1112,7 +1116,7 @@ function abFavLink(){AB.sub="";AB.q="";AB.fav=true;AB_FAV_ONCE=true}
 function loadCatalog(){
  if(MOE&&MOE.length)return Promise.resolve(MOE);
  if(MOE_P)return MOE_P;
- MOE_P=loadScriptOnce("catalog.js").then(function(){
+ MOE_P=Promise.all([loadScriptOnce("catalog.js"),loadScriptOnce("book-status.js").catch(function(){return null})]).then(function(){
    var c=window.MOE_CATALOG;
    if(c&&c.length){MOE=c;return MOE}
    MOE=null;MOE_P=null;delete SCRIPT_P["catalog.js"];throw new Error("catalog-empty"); /* كتالوج فارغ لا يلتصق: يظهر زر إعادة المحاولة */
@@ -1193,11 +1197,36 @@ function abFiltered(){
   return true;
  });
 }
+/* مرحلة ١٠: حالة الكتاب من تدقيق 2026-12-20 (book-status.js) — غلاف مولّد وشارة حجم/حالة.
+   القارئ الحيّ (نسخة التطبيق ثم الوزارة) يبقى طريق القراءة؛ «احفظ على جهازي» رابط PDF الرسمي. */
+function bookStatus(b){return (window.BOOK_STATUS||{})[b.u]||null}
+function fmtMB(sz){if(!sz)return"";var mb=sz/1048576;return AR(mb>=10?Math.round(mb):Math.round(mb*10)/10)+" MB"}
+function coverHue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
 function abRow(b){
- var k=bookKey(b),fav=isFav(b);
- return '<div class="doc">'+ico("book","sm")+'<div class="tt"><b>'+esc(b.t)+'</b><small>'+esc(b.s)+(b.term?" · "+esc(b.term):"")+' · الصف '+GN[b.g]+'</small></div>'+
+ var k=bookKey(b),fav=isFav(b),st=bookStatus(b),none=st&&st.st==="none";
+ var badge=none?'<span class="bk-badge none">غير متاح من الوزارة حالياً</span>':(st&&st.sz?'<span class="bk-badge">'+fmtMB(st.sz)+'</span>':"");
+ return '<div class="doc">'+
+ '<span class="bk-cover" aria-hidden="true" style="--h:'+coverHue(b.s)+'"><b>'+esc(b.s.slice(0,1))+'</b><small>'+esc(b.s)+'</small></span>'+
+ '<div class="tt"><b>'+esc(b.t)+'</b><small>'+esc(b.s)+(b.term?" · "+esc(b.term):"")+' · الصف '+GN[b.g]+'</small>'+badge+'</div>'+
  '<button class="favbtn'+(fav?" on":"")+'" aria-label="'+(fav?"إزالة من المفضلة":"إضافة للمفضلة")+'" aria-pressed="'+fav+'" onclick="toggleFav(this.getAttribute(\'data-k\'))" data-k="'+esc(k)+'">'+svg("star")+'</button>'+
- '<button class="btn sm open" onclick="openMoeBook(this.getAttribute(\'data-k\'))" data-k="'+esc(k)+'">فتح الكتاب</button></div>';
+ '<button class="btn sm open" onclick="bookSheet(this.getAttribute(\'data-k\'))" data-k="'+esc(k)+'" aria-label="فتح '+esc(b.t)+(none?" — غير متاح من الوزارة حالياً":(st&&st.sz?" — حجمه "+fmtMB(st.sz):""))+'">فتح الكتاب</button></div>';
+}
+function bookSheet(k){
+ var b=(MOE||[]).filter(function(x){return bookKey(x)===k})[0];if(!b)return;
+ var st=bookStatus(b),none=st&&st.st==="none",big=st&&st.sz>20*1048576;
+ var slow=navigator.connection&&(navigator.connection.saveData||/(^|-)2g$/.test(navigator.connection.effectiveType||""));
+ var h='<h3>'+esc(b.t)+'</h3><p class="sub">'+esc(b.s)+(b.term?" · "+esc(b.term):"")+' · الصف '+GN[b.g]+' — من مكتبة المناهج، وزارة التعليم (فحص الحالة ٢٠٢٦-١٢-٢٠)</p>';
+ if(none){
+  h+='<div class="banner info"><span aria-hidden="true">'+svg("info")+'</span><div>هذا الكتاب <b>غير متاح من الوزارة حالياً</b> — ملفه غير مرفوع بعد في مكتبة المناهج، فلا يفتح هنا حتى ترفعه الوزارة. تقدر تتحقق بنفسك من موقع الوزارة.</div></div>'+
+  '<div class="row" style="margin-top:14px"><a class="btn ghost" href="'+esc(b.u)+'" target="_blank" rel="noopener noreferrer">تحقق في موقع الوزارة</a><button class="btn" onclick="closeSheet()">حسناً</button></div>';
+ }else{
+  if(big||slow)h+='<div class="banner info"><span aria-hidden="true">'+svg("warn")+'</span><div>حجم الكتاب '+(st&&st.sz?fmtMB(st.sz):"كبير")+' — يُفضَّل Wi-Fi، وقد يطول فتحه على الجوال'+(slow?"، واتصالك الحالي بطيء أو موفّر للبيانات":"")+'.</div></div>';
+  if(!navigator.onLine)h+='<div class="banner info"><span aria-hidden="true">'+svg("info")+'</span><div>أنت دون نت الآن: كتب الوزارة تحتاج نتاً عند قراءتها أول مرة. ما حفظته على جهازك يفتح من ملفات جهازك.</div></div>';
+  h+='<div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn" onclick="closeSheet();openMoeBook(this.getAttribute(\'data-k\'))" data-k="'+esc(k)+'">اقرأ الآن داخل التطبيق</button>'+
+  (st&&st.pdf?'<a class="btn ghost" href="'+esc(st.pdf)+'" target="_blank" rel="noopener noreferrer">احفظ على جهازي'+(st.sz?" ("+fmtMB(st.sz)+")":"")+'</a>':"")+'</div>'+
+  '<p class="sub" style="margin-top:10px">«احفظ على جهازي» يفتح ملف PDF الرسمي من موقع الوزارة: على أندرويد يبدأ التحميل، وعلى آيفون اختر مشاركة ← حفظ في الملفات. داخل متصفح إنستقرام افتح الرابط في Chrome أو Safari أولاً.</p>';
+ }
+ sheet(h);
 }
 function renderABList(){
  var w=$("#ablist");if(!w||!MOE)return;
@@ -1216,7 +1245,7 @@ function vAllBooks(g){
  var h=crumb([["الصف "+GN[g],"#/g/"+g],["كتب كل المواد"]])+
  '<h2 class="pt">كتب كل المواد · الصف '+GN[g]+'</h2>'+
  '<p class="sub">الكتب الرسمية من مكتبة المناهج بوزارة التعليم بسلطنة عُمان، وتُقرأ صفحاتها داخل التطبيق.</p>'+
- '<div class="fchips" role="tablist" aria-label="اختيار الصف">'+GRADES.map(function(x){return '<button class="'+(x===g?"on":"")+'" onclick="location.hash=\'#/moe/'+x+'\'">الصف '+GN[x]+'</button>'}).join("")+'</div>'+
+ '<div class="fchips" role="group" aria-label="اختيار الصف">'+GRADES.map(function(x){return '<button class="'+(x===g?"on":"")+'"'+(x===g?' aria-current="true"':"")+' onclick="location.hash=\'#/moe/'+x+'\'">الصف '+GN[x]+'</button>'}).join("")+'</div>'+
  '<div class="searchbar"><input id="abq" type="search" placeholder="ابحث عن كتاب أو مادة…" aria-label="بحث في الكتب" value="'+esc(AB.q)+'" oninput="AB.q=this.value;renderABList()"></div>'+
  '<div id="absubs" class="fchips"><button class="'+(!AB.sub?"on":"")+'" data-s="" onclick="abSetSub(\'\')">كل المواد</button><button id="abfav" class="'+(AB.fav?"on":"")+'" onclick="abToggleFav()">⭐ مفضلتي</button></div>'+
  '<div class="sec">أقسام مواد الصف '+GN[g]+'</div><div id="abgrid"><div class="skel"></div></div><div class="sec">كل كتب الصف</div><div class="countline" id="abcount" aria-live="polite"></div><div id="ablist"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>'+
@@ -1317,7 +1346,7 @@ function warmList(g){
  if(cur&&!MANHAJ_LOADED.ix[cur.id])list.push("ix-"+cur.id+".js");
  if(INTER_GRADES.indexOf(g)>-1&&!MANHAJ_LOADED.inter[g])list.push("inter-g"+g+".js");
  bks.forEach(function(b){if((!cur||b.id!==cur.id)&&!MANHAJ_LOADED.ix[b.id])list.push("ix-"+b.id+".js")});
- list.push("assess.js","examdoc.js","exam.js","student-tools.js","offline.js","offline-sizes.js","i3d.js","i3d.css","ibook-essay.js","ibook-essay-ui.js","ibook-essay.css","pastpapers.js","pastpapers.css");
+ list.push("assess.js","examdoc.js","exam.js","student-tools.js","offline.js","offline-sizes.js","i3d.js","i3d.css","ibook-essay.js","ibook-essay-ui.js","ibook-essay.css","pastpapers.js","pastpapers.css","outcomes-national.js","national-exams-ui.js","national-exams-ui.css","book-status.js");
  list.push("essay-g"+g+".js");
  if(g>=5)list.push("manual.js");
  return list;
@@ -1407,6 +1436,28 @@ function loadI3D(){
  return I3D_P;
 }
 var PP_P=null;
+var NX_P=null;
+function loadNational(){
+ if(window.NX&&window.OUTCOMES_NATIONAL)return Promise.resolve(window.NX);
+ if(NX_P)return NX_P;
+ loadCssOnce("national-exams-ui.css");
+ NX_P=loadScriptOnce("outcomes-national.js").then(function(){return loadScriptOnce("national-exams-ui.js")})
+  .then(function(){return window.NX},function(e){NX_P=null;throw e});
+ return NX_P;
+}
+function vNational(g){
+ if(!GN[g])g=S.g||7;
+ frame(crumb([["الصف "+GN[g],"#/g/"+g],["الاختبارات الوطنية ومخرجات التعلم"]])+
+  '<div id="nxbody"><div class="card empty" role="status" aria-live="polite">جارٍ تحميل بيانات الاختبارات الوطنية…<div class="skel" style="margin-top:14px"></div></div></div>');
+ var target=location.hash;
+ loadNational().then(function(nx){
+  var w=$("#nxbody");if(!w||location.hash!==target)return;
+  w.innerHTML=nx.html(g);
+ }).catch(function(){
+  var w=$("#nxbody");if(!w||location.hash!==target)return;
+  w.innerHTML='<div class="card empty" role="alert"><b>تعذّر تحميل هذا القسم.</b><p class="sub">تأكد من الاتصال ثم أعد المحاولة؛ ما فتحته من قبل يعمل بدون نت.</p><div class="row"><button class="btn" onclick="route()">إعادة المحاولة</button><a class="btn ghost" href="#/home">العودة للرئيسية</a></div></div>';
+ });
+}
 function loadPastPapers(){
  if(window.PP)return Promise.resolve(window.PP);
  if(PP_P)return PP_P;
@@ -1463,6 +1514,7 @@ function routeNeeds(h){
  else if(k==="report"||k==="explore"){}
  else if(k==="tools"||k==="plan"||k==="hw"||k==="grades")need.push(loadStudentTools());
  else if(k==="past"||k==="portfolio"||k==="templates")need.push(loadPastPapers());
+ else if(k==="national")need.push(loadNational());
  else if(["pick","moe","pdf","zw","zwi","doc","subject","ibook","assess","spec"].indexOf(k)<0)dg(S.g); /* مسار مجهول = الرئيسية */
  return need;
 }
@@ -1499,7 +1551,7 @@ function routeNow(){
   if(k!=="moe")AB_FAV_ONCE=false; /* علم المفضلة لا يعيش إلا لتنقّل واحد مباشر لكتب كل المواد */
   if(k!=="read")RD={};
   var g=parseInt(h[1],10);
-  if(GN[g]&&k!=="g"&&S.g!==g&&k!=="spec"&&k!=="zw"&&k!=="zwi"){S.g=g;save()}
+  if(GN[g]&&k!=="g"&&S.g!==g&&k!=="spec"&&k!=="national"&&k!=="zw"&&k!=="zwi"){S.g=g;save()}
   if(k==="home")vHome();
   else if(k==="pick")vPick();
   else if(k==="g")vGrade(g);
@@ -1533,6 +1585,7 @@ function routeNow(){
   else if(k==="grades")ST.vGrades(g||S.g||5);
   else if(k==="explore")vExplore(g||S.g||5);
   else if(k==="past")PP.vPast(g||S.g||9);
+  else if(k==="national")vNational(g||S.g||7);
   else if(k==="portfolio")PP.vPortfolio(g||S.g||5);
   else if(k==="templates")PP.vTemplates(g||S.g||5,h[2]||"");
   else if(k==="me")vMe();
