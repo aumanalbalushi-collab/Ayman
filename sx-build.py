@@ -1,0 +1,32 @@
+# يبني ملفات sx/*.js من sx-src (محتوى من نص الكتاب) و sx-pos (مواضع العناصر على الصفحة من التعرف الضوئي)
+import json,glob,os,hashlib
+os.makedirs('sx',exist_ok=True);ix={}
+for f in sorted(glob.glob('sx-src/*.json')):
+    d=json.load(open(f));n=os.path.basename(f)[:-5]
+    pos=json.load(open(f'sx-pos/{n}.json')) if os.path.exists(f'sx-pos/{n}.json') else {}
+    out={"src":d["src"],"p":{}}
+    for pg,v in d['p'].items():
+        P=pos.get(pg,{});o={}
+        if v.get('k'):
+            o['k']=[];used=[]
+            for i,t in enumerate(v['k']):
+                b=(P.get('k') or [])[i] if i<len(P.get('k') or []) else 0
+                if b and b in used:b=0
+                if b:used.append(b)
+                o['k'].append([t[0],t[1]]+([b] if b else []))
+        if v.get('q'):
+            o['q']=[]
+            for i,q in enumerate(v['q']):
+                assert len(q['o'])>=3 and len(set(q['o']))==len(q['o']),(n,pg)
+                p=(P.get('q') or [])[i] if i<len(P.get('q') or []) else 0
+                r={"q":q["q"],"o":q["o"],"why":q.get("why","")}
+                if p:r["p"]=p
+                o['q'].append(r)
+        if v.get('x'):o['x']=v['x']
+        out['p'][pg]=o
+    js='__SX_BOOK('+json.dumps(n)+','+json.dumps(out,ensure_ascii=False,separators=(',',':'))+');\n'
+    open(f'sx/{n}.js','w').write(js);ix[n]=hashlib.md5(js.encode()).hexdigest()[:8]
+    nq=sum(len(v.get('q',[])) for v in out['p'].values());npos=sum(1 for v in out['p'].values() for q in v.get('q',[]) if 'p' in q)
+    nk=sum(len(v.get('k',[])) for v in out['p'].values());nkb=sum(1 for v in out['p'].values() for k in v.get('k',[]) if len(k)>2)
+    print(n,'pages',len(out['p']),'q',nq,'placed',npos,'terms',nk,'boxes',nkb,'acts',sum(len(v.get('x',[])) for v in out['p'].values()))
+open('sx/index.js','w').write('window.__SX_INDEX='+json.dumps(ix)+';\n')
