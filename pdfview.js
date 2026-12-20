@@ -15,7 +15,7 @@
   /* رابط الملف نفسه عند الوزارة: للتحميل وللاحتياط إذا تعطل العرض داخل التطبيق (لا يستهلك من حساب التطبيق) */
   var CF = "https://manhaj-books.aumanalbalushi.workers.dev/";
   /* نسخة الكتب الخاصة بالتطبيق على GitHub (مجانية): تفتح الكتب دون الاعتماد على موقع الوزارة */
-  var BK = "https://raw.githubusercontent.com/aumanalbalushi-collab/Ayman/" + (localStorage.getItem("manhaj-bk-ref") || "books") + "/", bkIdx = null;
+  var BK = "https://raw.githubusercontent.com/aumanalbalushi-collab/Ayman/" + (localStorage.getItem("manhaj-bk-ref") || "books-test") + "/", bkIdx = null;
   function loadIdx() {
     if (bkIdx) return Promise.resolve(bkIdx);
     var t = null; try { t = JSON.parse(localStorage.getItem("manhaj-bk") || "null"); } catch (e) {}
