@@ -1,4 +1,5 @@
 # أدوات بناء طبقة التفاعل لكتب العلوم: تعرّف ضوئي على صفحات كتاب الوزارة وأماكن الأسطر
+export OMP_THREAD_LIMIT=1
 cd /vercel/w; mkdir -p box tb /vercel/srv /vercel/in
 (sudo dnf install -y tesseract tesseract-langpack-ara >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-ara)) > inst.log 2>&1
 pip install -q pymupdf > pip.log 2>&1
@@ -12,7 +13,7 @@ for i,p in enumerate(d):
   if i>=10: p.get_pixmap(dpi=140,colorspace=f.csGRAY).save('tb/$n/%03d.png'%(i+1))
 "
   rm -f $n.pdf
-  ls tb/$n/*.png | xargs -P 2 -I{} sh -c 'tesseract {} {} -l ara --psm 3 tsv >/dev/null 2>&1; rm -f {}'
+  ls tb/$n/*.png | xargs -P 4 -I{} sh -c 'tesseract {} {} -l ara --psm 3 tsv >/dev/null 2>&1; rm -f {}'
   python3 /vercel/t/lines.py $n
   python3 - $n <<'PY'
 import json,sys
