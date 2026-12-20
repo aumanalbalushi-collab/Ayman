@@ -138,44 +138,107 @@
   function decorate(sx, key, n, slot, doc, onFS) {
     var pd = sx.p && sx.p[n]; if (!pd || slot.__sx) return; slot.__sx = 1;
     if (pd.f && pd.f.length && !slot.__pins) { slot.__pins = 1; addPins(pd.f, slot, n, onFS); }
-    var K = pd.k || [], Q = pd.q || [];
-    if (!K.length && !Q.length) return;
-    var bar = document.createElement("div"); bar.className = "pv-sx";
-    bar.innerHTML = (K.length ? '<button type="button" class="pv-sxb" data-t="k">مصطلحات الصفحة <b>' + ar(K.length) + "</b></button>" : "") +
-      (Q.length ? '<button type="button" class="pv-sxb q" data-t="q">اختبر فهمك <b>' + ar(Q.length) + "</b></button>" : "") + '<div class="pv-sxp" hidden></div>';
-    slot.parentNode.insertBefore(bar, slot.nextSibling);
-    var pan = bar.querySelector(".pv-sxp"), open = "";
-    bar.querySelectorAll(".pv-sxb").forEach(function (b) {
-      b.onclick = function () {
-        var t = b.getAttribute("data-t");
-        if (open === t) { open = ""; pan.hidden = true; return; }
-        open = t; pan.hidden = false;
-        if (t === "k") pan.innerHTML = K.map(function (x) { return '<div class="pv-term"><b>' + esc(x[0]) + "</b><span>" + esc(x[1]) + "</span></div>"; }).join("") + (sx.src ? '<div class="pv-src">من ' + esc(sx.src) + "</div>" : "");
-        else quiz();
-      };
+    var K = pd.k || [], Q = pd.q || [], X = (pd.x || []);
+    /* عناصر الصفحة بنفس أسلوب كتاب الدراسات: مصطلح يُكشف، سؤال على النص، نشاط تصنيف/ترتيب */
+    var it = [];
+    K.forEach(function (t, i) { it.push({ t: "r", id: "k" + i, ti: t[0], tx: t[1], b: t[2] }); });
+    Q.forEach(function (q, i) { it.push({ t: "q", id: "q" + i, q: q, p: q.p }); });
+    X.forEach(function (o, i) { it.push({ t: o.t, id: "x" + i, o: o }); });
+    if (!it.length) return;
+    function st() { return sxStore(key); }
+    function done(o) { return !!st()[n + "." + o.id]; }
+    function mark(o, pts) { var s2 = st(), id = n + "." + o.id; if (s2[id]) return; s2[id] = 1; sxSave(key, s2); if (pts && window.dayT) { try { dayT("q", pts); if (window.save) save(); } catch (e) {} } upd(); }
+    var lay = document.createElement("div"); lay.className = "px-l"; slot.appendChild(lay);
+    it.forEach(function (o, i) {
+      var el;
+      if (o.t === "r" && o.b) {
+        el = document.createElement("button"); el.type = "button"; el.className = "px-rv" + (done(o) ? " open" : "");
+        el.style.left = o.b[0] + "%"; el.style.top = o.b[1] + "%"; el.style.width = (o.b[2] - o.b[0]) + "%"; el.style.height = Math.max(2.2, o.b[3] - o.b[1]) + "%";
+        el.textContent = done(o) ? "" : "👁 فكّر ثم اكشف";
+        el.onclick = function (e) { e.stopPropagation(); if (!el.classList.contains("open")) { el.classList.add("open"); el.textContent = ""; mark(o, 2); } show(i); };
+      } else if (o.t === "q" && o.p) {
+        el = document.createElement("button"); el.type = "button"; el.className = "px-hs" + (done(o) ? " ok" : "");
+        el.style.left = o.p[0] + "%"; el.style.top = o.p[1] + "%"; el.textContent = "؟"; el.setAttribute("aria-label", "سؤال على هذا النص");
+        el.onclick = function (e) { e.stopPropagation(); show(i); };
+      }
+      if (el) { o.el = el; lay.appendChild(el); }
     });
-    function quiz() {
-      var st = sxStore(key);
-      pan.innerHTML = Q.map(function (q, i) {
-        var id = n + "." + i, ops = shuf(q.o.map(function (o, j) { return [o, j === 0]; }));
-        return '<div class="pv-q" data-i="' + i + '"><div class="pv-qq">' + esc(q.q) + "</div>" + ops.map(function (o) {
-          return '<button type="button" class="pv-op" data-ok="' + (o[1] ? 1 : 0) + '">' + esc(o[0]) + "</button>";
-        }).join("") + '<div class="pv-why" hidden></div>' + (st[id] ? '<div class="pv-done">أجبت عنه صحيحاً من قبل ✓</div>' : "") + "</div>";
-      }).join("");
-      pan.querySelectorAll(".pv-q").forEach(function (box) {
-        var i = +box.getAttribute("data-i"), q = Q[i], id = n + "." + i, done = false;
-        box.querySelectorAll(".pv-op").forEach(function (b) {
+    var bar = document.createElement("div"); bar.className = "pv-sx";
+    bar.innerHTML = '<button type="button" class="px-bar"></button>';
+    slot.parentNode.insertBefore(bar, slot.nextSibling);
+    var bb = bar.querySelector(".px-bar");
+    function upd() {
+      var left = it.filter(function (o) { return !done(o); }).length;
+      bb.innerHTML = left ? '<b>' + ar(left) + '</b>استكشف الصفحة: مصطلحات وأسئلة وأنشطة من الكتاب' : '<b>✓</b>أنجزت تفاعلات هذه الصفحة';
+      bb.classList.toggle("all", !left);
+      it.forEach(function (o) { if (o.el && o.t === "q") o.el.classList.toggle("ok", done(o)); if (o.el && o.t === "r" && done(o)) { o.el.classList.add("open"); o.el.textContent = ""; } });
+    }
+    upd();
+    bb.onclick = function () { var k = 0; for (var j = 0; j < it.length; j++) if (!done(it[j])) { k = j; break; } show(k); };
+    function nav(i) {
+      return '<div class="px-nv">' + (i > 0 ? '<button type="button" class="btn ghost sm" data-g="' + (i - 1) + '">السابق</button>' : "") +
+        (i < it.length - 1 ? '<button type="button" class="btn sm" data-g="' + (i + 1) + '">التالي</button>' : '<button type="button" class="btn sm" data-x>تم</button>') +
+        "<small>" + ar(i + 1) + " من " + ar(it.length) + "</small></div>";
+    }
+    function show(i) {
+      var o = it[i], c = document.querySelector(".px-card");
+      if (!c) { c = document.createElement("div"); c.className = "px-card"; c.setAttribute("role", "dialog"); document.body.appendChild(c); }
+      if (o.el && o.el.scrollIntoView) try { o.el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}
+      var h = '<button type="button" class="px-x" aria-label="إغلاق" data-x>×</button>';
+      if (o.t === "r") {
+        h += '<h4>' + esc(o.ti) + '</h4>' + (done(o) ? '<p>' + esc(o.tx) + '</p>' : '<p class="px-m">فكّر في معنى المصطلح أولاً، ثم اكشف.</p><button type="button" class="btn sm" data-rv>اكشف التعريف</button>');
+      } else if (o.t === "q") {
+        var q = o.q, ops = shuf(q.o.map(function (t, j) { return [t, j === 0]; }));
+        h += '<h4>سؤال على هذا النص</h4><p>' + esc(q.q) + '</p><div class="px-o">' + ops.map(function (x) { return '<button type="button" data-ok="' + (x[1] ? 1 : 0) + '">' + esc(x[0]) + "</button>"; }).join("") + '</div><div class="px-why" hidden></div>';
+      } else if (o.t === "s") {
+        h += '<div data-act></div>';
+      } else if (o.t === "o") {
+        h += '<div data-act></div>';
+      }
+      c.innerHTML = h + nav(i);
+      c.querySelectorAll("[data-x]").forEach(function (b) { b.onclick = function () { c.remove(); }; });
+      c.querySelectorAll("[data-g]").forEach(function (b) { b.onclick = function () { show(+b.getAttribute("data-g")); }; });
+      var rv = c.querySelector("[data-rv]");
+      if (rv) rv.onclick = function () { if (o.el) { o.el.classList.add("open"); o.el.textContent = ""; } mark(o, 2); show(i); };
+      if (o.t === "q") c.querySelectorAll(".px-o button").forEach(function (b) {
+        b.onclick = function () {
+          var ok = b.getAttribute("data-ok") === "1"; b.classList.add(ok ? "ok" : "no");
+          if (!ok) { b.disabled = true; return; }
+          c.querySelectorAll(".px-o button").forEach(function (x) { x.disabled = true; });
+          var w = c.querySelector(".px-why"); if (o.q.why) { w.hidden = false; w.textContent = o.q.why; }
+          if (!done(o)) { mark(o, 10); if (window.toast) try { toast("إجابة صحيحة! +١٠ نقاط"); } catch (e) {} }
+        };
+      });
+      if (o.t === "s") sortAct(c.querySelector("[data-act]"), o, i);
+      if (o.t === "o") ordAct(c.querySelector("[data-act]"), o, i);
+    }
+    function sortAct(box, o, i) {
+      var A = o.o, k = 0, okc = 0, items = shuf(A.items);
+      function step() {
+        if (k >= items.length) { mark(o, 0); box.innerHTML = '<div class="px-done"><div class="big">🎉</div><h4>' + (okc === items.length ? "ممتاز! كل إجاباتك صحيحة" : "انتهى النشاط") + '</h4><p>أصبت ' + ar(okc) + " من " + ar(items.length) + "</p></div>"; return; }
+        var x = items[k];
+        box.innerHTML = '<h4>' + esc(A.ti) + '</h4><small class="px-m">' + ar(k + 1) + " من " + ar(items.length) + '</small><div class="px-it">' + esc(x[0]) + '</div><div class="px-bn">' + A.bins.map(function (t, j) { return '<button type="button" data-b="' + j + '">' + esc(t) + "</button>"; }).join("") + "</div>";
+        box.querySelectorAll("[data-b]").forEach(function (b) {
           b.onclick = function () {
-            if (done) return;
-            var ok = b.getAttribute("data-ok") === "1"; b.classList.add(ok ? "ok" : "no");
-            if (!ok) { b.disabled = true; return; }
-            done = true; box.querySelectorAll(".pv-op").forEach(function (x) { x.disabled = true; });
-            var w = box.querySelector(".pv-why"); if (q.why) { w.hidden = false; w.textContent = q.why; }
-            var st2 = sxStore(key);
-            if (!st2[id]) { st2[id] = 1; sxSave(key, st2); if (window.dayT) { try { dayT("q", 10); if (window.save) save(); } catch (e) {} } }
+            var j = +b.getAttribute("data-b"); box.querySelectorAll("[data-b]").forEach(function (y) { y.disabled = true; });
+            if (j === x[1]) { okc++; b.classList.add("ok"); if (window.dayT) try { dayT("q", 5); if (window.save) save(); } catch (e) {} } else { b.classList.add("no"); box.querySelector('[data-b="' + x[1] + '"]').classList.add("ok"); }
+            setTimeout(function () { k++; step(); }, 850);
           };
         });
-      });
+      }
+      step();
+    }
+    function ordAct(box, o, i) {
+      var A = o.o, got = [], sh = shuf(A.items);
+      function step() {
+        if (got.length === A.items.length) { mark(o, 10); box.innerHTML = '<div class="px-done"><div class="big">🎉</div><h4>رتّبتها صحيحاً</h4></div><ol class="px-ol">' + A.items.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ol>"; return; }
+        box.innerHTML = '<h4>' + esc(A.ti) + '</h4><p class="px-m">اضغط على العناصر بالترتيب الصحيح.</p>' + (got.length ? '<ol class="px-ol">' + got.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ol>" : "") +
+          '<div class="px-ch">' + sh.map(function (t, j) { return '<button type="button" data-j="' + j + '"' + (got.indexOf(t) > -1 ? ' class="used"' : "") + ">" + esc(t) + "</button>"; }).join("") + "</div>";
+        box.querySelectorAll("[data-j]").forEach(function (b) {
+          b.onclick = function () { var t = sh[+b.getAttribute("data-j")]; if (t === A.items[got.length]) { got.push(t); step(); } else { b.classList.add("no"); setTimeout(function () { b.classList.remove("no"); }, 500); } };
+        });
+      }
+      step();
     }
   }
 
