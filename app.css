@@ -1341,7 +1341,7 @@ html[data-band="senior"] .wel .wm{font-size:52px}
 .pv-fst{display:flex;gap:6px}
 .pv-fsn{font-weight:800}
 .pv-fsb{min-width:42px;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font:inherit;font-size:20px;font-weight:800;cursor:pointer}
-.pv-fsc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+.pv-fsc{flex:1;overflow:auto;direction:ltr;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
 .pv-fsi{width:100%;margin:0 auto}
 .pv-fsi canvas{display:block;width:100%;height:auto;background:#fff}
 .pv-fsl{padding:48px 16px;text-align:center}
