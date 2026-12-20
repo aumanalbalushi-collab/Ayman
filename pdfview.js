@@ -17,6 +17,106 @@
   function direct(dir, f) { return MOE + (DIRP[dir] || DIRP.manaheg) + encodeURIComponent(f); }
   function ar(n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
 
+  /* ===== تحميل حقيقي للملف داخل التطبيق: يُجمَّع من أجزاء الوسيط ويُحفظ على الجهاز باسم واضح ===== */
+  var SAVE_MAX = 25 * 1048576; /* الملفات الأكبر (بعض الكتب) تُفتح من رابط الوزارة لتُحفظ منه، حفاظاً على حدود الوسيط المجاني */
+  function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
+  function safeName(t) { return (String(t || "ملف").replace(/[\\/:*?"<>|#%]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 90) || "ملف") + ".pdf"; }
+  window.pvSave = function (dir, f, title, btn) {
+    if (!f) return;
+    var link = direct(dir, f);
+    if (btn && btn.__busy) return;
+    if (navigator.onLine === false) { alert("التحميل يحتاج اتصالاً بالإنترنت."); return; }
+    var lab = btn ? btn.innerHTML : "", qs = "?d=" + dir + "&f=" + encodeURIComponent(f), bases = [CF + qs, "/api/moe" + qs], bi = 0;
+    function say(t) { if (btn) btn.textContent = t; }
+    function done() { if (btn) { btn.__busy = 0; btn.innerHTML = lab; } }
+    function openLink() { done(); var w = null; try { w = window.open(link, "_blank", "noopener"); } catch (e) {} if (!w) location.href = link; }
+    if (btn) btn.__busy = 1;
+    say("جارٍ التجهيز…");
+    function size() {
+      return fetch(bases[bi] + "&sz=1").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (o) { return o.size; })
+        .catch(function (e) { if (bi < 1) { bi = 1; return size(); } throw e; });
+    }
+    size().then(function (n) {
+      if (!(n > 0)) throw 0;
+      if (n > SAVE_MAX) { openLink(); return; }
+      var CH = 262144, N = Math.ceil(n / CH), parts = new Array(N), next = 0, got = 0;
+      function one(c) {
+        return fetch(bases[bi] + "&c=" + c).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
+          .catch(function (e) { if (bi < 1) { bi = 1; return one(c); } throw e; })
+          .then(function (b) { parts[c] = b; got++; say("جارٍ التحميل " + ar(Math.round(got / N * 100)) + "٪"); });
+      }
+      function worker() { if (next >= N) return Promise.resolve(); var c = next++; return one(c).then(worker); }
+      return Promise.all([worker(), worker(), worker(), worker()]).then(function () {
+        var name = safeName(title), blob = new Blob(parts, { type: "application/pdf" }), file = null;
+        try { file = new File([blob], name, { type: "application/pdf" }); } catch (e) {}
+        if (isIOS() && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          done();
+          return navigator.share({ files: [file], title: name }).catch(function () {});
+        }
+        var u = URL.createObjectURL(blob), a = document.createElement("a");
+        a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+        done(); if (window.toast) toast("تم تحميل الملف على جهازك");
+      });
+    }).catch(openLink);
+  };
+  /* يحوّل أي رابط «تحميل» يحمل data-pvd/data-pvf إلى تحميل داخل التطبيق */
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("[data-pvf]"); if (!a) return;
+    e.preventDefault(); window.pvSave(a.getAttribute("data-pvd") || "manaheg", a.getAttribute("data-pvf"), a.getAttribute("data-pvn"), a);
+  });
+
+  /* ===== عرض الصفحة بملء الشاشة: تكبير الأشكال والصور والمعادلات بإصبعين أو ضغطتين ===== */
+  function openFS(doc, n, onMove) {
+    var N = doc.numPages, z = 1, box = document.createElement("div");
+    box.className = "pv-fs"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "عرض الصفحة مكبرة");
+    box.innerHTML = '<div class="pv-fsbar"><button type="button" class="pv-fsb" data-x aria-label="إغلاق">✕</button><span class="pv-fsn"></span>' +
+      '<span class="pv-fst"><button type="button" class="pv-fsb" data-z="-1" aria-label="تصغير">−</button><button type="button" class="pv-fsb" data-z="1" aria-label="تكبير">+</button>' +
+      '<button type="button" class="pv-fsb" data-m="-1" aria-label="الصفحة السابقة">‹</button><button type="button" class="pv-fsb" data-m="1" aria-label="الصفحة التالية">›</button></span></div>' +
+      '<div class="pv-fsc"><div class="pv-fsi"></div></div><div class="pv-fsh">قرّب بإصبعين أو اضغط مرتين على الشكل لتكبيره</div>';
+    document.body.appendChild(box); document.documentElement.style.overflow = "hidden";
+    var sc = box.querySelector(".pv-fsc"), inner = box.querySelector(".pv-fsi"), lab = box.querySelector(".pv-fsn"), tok = 0;
+    function setZ(nz, cx, cy) {
+      nz = Math.max(1, Math.min(4, nz)); if (nz === z) return;
+      var r = sc.getBoundingClientRect(); cx = cx == null ? r.width / 2 : cx - r.left; cy = cy == null ? r.height / 2 : cy - r.top;
+      var fx = (sc.scrollLeft + cx) / (inner.offsetWidth || 1), fy = (sc.scrollTop + cy) / (inner.offsetHeight || 1);
+      z = nz; inner.style.width = (z * 100) + "%";
+      sc.scrollLeft = fx * inner.offsetWidth - cx; sc.scrollTop = fy * inner.offsetHeight - cy;
+    }
+    function show(k) {
+      n = Math.max(1, Math.min(N, k)); lab.textContent = "صفحة " + ar(n) + " من " + ar(N); var my = ++tok;
+      inner.innerHTML = '<div class="pv-fsl">جارٍ التكبير…</div>'; z = 1; inner.style.width = "100%"; sc.scrollTop = 0;
+      if (onMove) onMove(n);
+      doc.getPage(n).then(function (pg) {
+        if (my !== tok) return;
+        var v0 = pg.getViewport({ scale: 1 }), want = Math.min(3200, Math.max(1600, (sc.clientWidth || 400) * Math.min(window.devicePixelRatio || 1, 2) * 2));
+        var vp = pg.getViewport({ scale: want / v0.width }), c = document.createElement("canvas");
+        c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+        return pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise.then(function () { if (my === tok) { inner.innerHTML = ""; inner.appendChild(c); } });
+      }).catch(function () { if (my === tok) inner.innerHTML = '<div class="pv-fsl">تعذّر عرض الصفحة. أغلق وحاول مجدداً.</div>'; });
+    }
+    function close() { tok++; box.remove(); document.documentElement.style.overflow = ""; document.removeEventListener("keydown", key); }
+    function key(e) { if (e.key === "Escape") close(); else if (e.key === "ArrowLeft") show(n + 1); else if (e.key === "ArrowRight") show(n - 1); }
+    document.addEventListener("keydown", key);
+    box.querySelector("[data-x]").onclick = close;
+    box.querySelectorAll("[data-z]").forEach(function (b) { b.onclick = function () { setZ(z + 0.75 * +b.getAttribute("data-z")); }; });
+    box.querySelectorAll("[data-m]").forEach(function (b) { b.onclick = function () { show(n + +b.getAttribute("data-m")); }; });
+    var lastT = 0, pd = 0, pz = 1;
+    function dist(e) { var a = e.touches[0], b = e.touches[1]; return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); }
+    sc.addEventListener("touchstart", function (e) { if (e.touches.length === 2) { pd = dist(e); pz = z; } }, { passive: true });
+    sc.addEventListener("touchmove", function (e) {
+      if (e.touches.length === 2 && pd) { e.preventDefault(); setZ(pz * dist(e) / pd, (e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2); }
+    }, { passive: false });
+    sc.addEventListener("touchend", function (e) {
+      if (e.touches.length < 2) pd = 0;
+      if (e.touches.length || e.changedTouches.length !== 1) return;
+      var t = Date.now(), p = e.changedTouches[0];
+      if (t - lastT < 320) { setZ(z > 1.2 ? 1 : 2.5, p.clientX, p.clientY); lastT = 0; } else lastT = t;
+    }, { passive: true });
+    sc.addEventListener("dblclick", function (e) { setZ(z > 1.2 ? 1 : 2.5, e.clientX, e.clientY); });
+    show(n);
+  }
+
   window.mountPdfViewer = function (root, opt) {
     var token = {}; root.__pdfTok = token;
     root.innerHTML =
@@ -24,6 +124,7 @@
       '<div class="pv-tools"><button type="button" class="pv-btn" data-z="-1" aria-label="تصغير">−</button>' +
       '<button type="button" class="pv-btn" data-z="1" aria-label="تكبير">+</button>' +
       '<label class="pv-go">صفحة <input type="number" min="1" inputmode="numeric" aria-label="اذهب إلى صفحة"></label></div></div>' +
+      '<div class="pv-hint">اضغط أي صفحة لعرضها بملء الشاشة وتكبير الأشكال والصور<span class="pv-res"></span></div>' +
       '<div class="pv-pages"><div class="card empty" role="status"><b>جارٍ تحميل الصفحات…</b><div class="skel" style="margin-top:12px"></div><div class="skel"></div></div></div>';
     var pagesEl = root.querySelector(".pv-pages"), countEl = root.querySelector(".pv-count");
     var zoom = 1, doc = null, ratio = 1.414, rendered = {}, io = null, cio = null;
@@ -63,6 +164,30 @@
         return pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise.then(function () {
           slot.style.aspectRatio = vp0.width + "/" + vp0.height;
           slot.innerHTML = ""; slot.appendChild(c);
+          /* روابط الكتاب نفسه (فيديوهات ومواقع وإحالات داخلية) تعمل بالضغط */
+          return pg.getAnnotations({ intent: "display" }).then(function (an) {
+            an.forEach(function (a) {
+              if (a.subtype !== "Link" || !a.rect || !(a.url || a.dest)) return;
+              var W = vp0.viewBox[2] - vp0.viewBox[0], H = vp0.viewBox[3] - vp0.viewBox[1];
+              var x0 = Math.min(a.rect[0], a.rect[2]) - vp0.viewBox[0], x1 = Math.max(a.rect[0], a.rect[2]) - vp0.viewBox[0];
+              var y0 = Math.min(a.rect[1], a.rect[3]) - vp0.viewBox[1], y1 = Math.max(a.rect[1], a.rect[3]) - vp0.viewBox[1];
+              if (pg.rotate) return;
+              var el = document.createElement("a"); el.className = "pv-lnk";
+              el.style.left = (x0 / W * 100) + "%"; el.style.width = ((x1 - x0) / W * 100) + "%";
+              el.style.top = ((H - y1) / H * 100) + "%"; el.style.height = ((y1 - y0) / H * 100) + "%";
+              if (a.url && /^https?:\/\//i.test(a.url)) { el.href = a.url; el.target = "_blank"; el.rel = "noopener"; el.setAttribute("aria-label", "رابط في الكتاب"); }
+              else if (a.dest) {
+                el.href = "#"; el.setAttribute("aria-label", "انتقال داخل الكتاب");
+                el.onclick = function (ev) {
+                  ev.preventDefault(); ev.stopPropagation();
+                  (typeof a.dest === "string" ? doc.getDestination(a.dest) : Promise.resolve(a.dest)).then(function (d) { return d && doc.getPageIndex(d[0]); })
+                    .then(function (i) { if (i >= 0) jump(i + 1); }).catch(function () {});
+                };
+              } else return;
+              el.addEventListener("click", function (ev) { ev.stopPropagation(); });
+              slot.appendChild(el);
+            });
+          }).catch(function () {});
         });
       }).catch(function () { rendered[n] = 0; });
     }
@@ -82,7 +207,10 @@
       if (cio) cio.disconnect();
       cio = new IntersectionObserver(function (es) {
         es.forEach(function (e) {
-          if (e.isIntersecting) countEl.textContent = "صفحة " + ar(+e.target.getAttribute("data-p")) + " من " + ar(N);
+          if (!e.isIntersecting) return;
+          var pn = +e.target.getAttribute("data-p");
+          countEl.textContent = "صفحة " + ar(pn) + " من " + ar(N);
+          clearTimeout(seenT); seenT = setTimeout(function () { if (root.__pdfTok === token) seen(pn); }, 1500);
         });
       }, { root: null, rootMargin: "-45% 0px -50% 0px" });
       pagesEl.querySelectorAll(".pv-page").forEach(function (el) { io.observe(el); cio.observe(el); });
@@ -95,12 +223,27 @@
       };
     });
     var go = root.querySelector(".pv-go input");
-    go.onchange = function () {
+    function jump(n) {
       if (!doc) return;
-      var n = Math.max(1, Math.min(doc.numPages, parseInt(go.value, 10) || 1));
+      n = Math.max(1, Math.min(doc.numPages, n));
       var el = pagesEl.querySelector('[data-p="' + n + '"]');
       if (el) { var y = el.getBoundingClientRect().top + window.pageYOffset - 130; window.scrollTo({ top: y, behavior: "instant" }); }
-    };
+    }
+    go.onchange = function () { jump(parseInt(go.value, 10) || 1); };
+    pagesEl.addEventListener("click", function (e) {
+      var p = e.target.closest && e.target.closest(".pv-page"); if (!p || !doc || e.target.closest(".pv-lnk")) return;
+      var n = +p.getAttribute("data-p"); openFS(doc, n, seen);
+    });
+    /* حفظ آخر صفحة لكل كتاب + نقاط هدف اليوم لكل صفحة جديدة */
+    var KEY = opt.key ? "pv:" + opt.key : "", seenMap = {};
+    try { if (KEY) seenMap = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { seenMap = {}; }
+    function seen(n) {
+      if (!KEY) return;
+      seenMap.last = n; var s = seenMap.s || (seenMap.s = []);
+      if (s.indexOf(n) < 0) { s.push(n); if (window.dayT) { try { dayT("pg", 2); if (window.save) save(); } catch (e) {} } }
+      try { localStorage.setItem(KEY, JSON.stringify(seenMap)); } catch (e) {}
+    }
+    var seenT = 0;
     go.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); go.onchange(); go.blur(); } };
 
     var dir = opt.dir || "manaheg";
@@ -109,6 +252,7 @@
     })).then(function (j) {
       opt.fileUrl = direct(dir, j.f);
       if (opt.onFile) opt.onFile(opt.fileUrl);
+      if (opt.dl) { opt.dl.href = opt.fileUrl; opt.dl.setAttribute("data-pvd", dir); opt.dl.setAttribute("data-pvf", j.f); opt.dl.setAttribute("data-pvn", opt.title || ""); opt.dl.style.display = ""; }
       /* القارئ الأساسي على Cloudflare المجاني؛ إذا تعطل نرجع لوسيط التطبيق (بسقفه الشهري) ثم لرابط الوزارة */
       var qs = "?d=" + dir + "&f=" + encodeURIComponent(j.f), cf = CF + qs, vc = "/api/moe" + qs, q = cf;
       function getSize(base) { return fetch(base + "&sz=1").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (o) { return o.size; }); }
@@ -142,6 +286,11 @@
         go.max = d.numPages;
         countEl.textContent = "صفحة ١ من " + ar(d.numPages);
         layout();
+        var last = +seenMap.last || 0, rs = root.querySelector(".pv-res");
+        if (rs && last > 1 && last <= d.numPages) {
+          rs.innerHTML = ' <button type="button" class="pv-cont">تابع من صفحة ' + ar(last) + "</button>";
+          rs.querySelector("button").onclick = function () { jump(last); rs.innerHTML = ""; };
+        }
       });
     }).catch(fail);
   };
@@ -185,9 +334,9 @@
       root.innerHTML = d.files.map(function (x, i) {
         var dl = direct("zawity", x.f);
         if (x.kind === "audio") return '<div class="card" style="margin-bottom:12px"><b>' + esc(x.label || "تسجيل الاستماع") + '</b><audio controls preload="none" style="width:100%;margin-top:10px" src="' + dl + '"></audio><div class="row" style="margin-top:8px"><a class="btn ghost sm" href="' + dl + '" target="_blank" rel="noopener">تحميل التسجيل</a></div></div>';
-        return '<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between;align-items:center"><b>' + esc(x.label || (d.files.length > 1 ? "الملف " + ar(i + 1) : "الامتحان")) + '</b><a class="btn ghost sm" href="' + dl + '" target="_blank" rel="noopener">تحميل</a></div><div class="zwpdf" data-f="' + esc(x.f) + '"></div></div>';
+        return '<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between;align-items:center"><b>' + esc(x.label || (d.files.length > 1 ? "الملف " + ar(i + 1) : "الامتحان")) + '</b><a class="btn ghost sm" href="' + dl + '" target="_blank" rel="noopener" data-pvd="zawity" data-pvf="' + esc(x.f) + '" data-pvn="' + esc((d.title || "امتحان") + (d.files.length > 1 ? " " + (i + 1) : "")) + '">تحميل</a></div><div class="zwpdf" data-f="' + esc(x.f) + '"></div></div>';
       }).join("");
-      root.querySelectorAll(".zwpdf").forEach(function (el) { window.mountPdfViewer(el, { file: el.getAttribute("data-f"), dir: "zawity" }); });
+      root.querySelectorAll(".zwpdf").forEach(function (el) { window.mountPdfViewer(el, { file: el.getAttribute("data-f"), dir: "zawity", key: "zw:" + el.getAttribute("data-f"), title: d.title }); });
     }).catch(function () { errBox(root, function () { window.mountZShow(root, path, setHead); }, path); });
   };
 })();

@@ -1331,3 +1331,18 @@ html[data-band="senior"] .wel .wm{font-size:52px}
 .pv-inner{display:flex;flex-direction:column;gap:10px;min-width:100%}
 .pv-page{position:relative;width:100%;background:#fff;border-radius:8px;box-shadow:0 1px 6px rgba(20,42,91,.15);overflow:hidden;display:flex;align-items:center;justify-content:center;color:#8a93a8}
 .pv-page canvas{display:block;width:100%;height:100%}
+/* القارئ: تلميح، متابعة، روابط الكتاب، ملء الشاشة */
+.pv-hint{font-size:13px;color:var(--muted,#5b6680);margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pv-cont{border:0;border-radius:999px;padding:6px 14px;background:#D7A649;color:#0C1B3A;font:inherit;font-weight:800;cursor:pointer}
+.pv-page{cursor:zoom-in}
+.pv-lnk{position:absolute;display:block;border-radius:4px;background:rgba(215,166,73,.18);outline:2px solid rgba(215,166,73,.7);z-index:2}
+.pv-fs{position:fixed;inset:0;z-index:1000;background:#0b1224;display:flex;flex-direction:column;color:#fff}
+.pv-fsbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:#0C1B3A}
+.pv-fst{display:flex;gap:6px}
+.pv-fsn{font-weight:800}
+.pv-fsb{min-width:42px;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font:inherit;font-size:20px;font-weight:800;cursor:pointer}
+.pv-fsc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+.pv-fsi{width:100%;margin:0 auto}
+.pv-fsi canvas{display:block;width:100%;height:auto;background:#fff}
+.pv-fsl{padding:48px 16px;text-align:center}
+.pv-fsh{font-size:12px;text-align:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));opacity:.75}

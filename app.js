@@ -1150,7 +1150,7 @@ function vDoc(name){
  loadScriptOnce("pdfview.js").then(function(){
   if(location.hash!==target)return;
   frame(crumb([["الرئيسية","#/home"],["وثيقة"]])+'<h2 class="pt">وثيقة رسمية من وزارة التعليم</h2><div class="row"><a class="btn ghost sm" id="pvfile" target="_blank" rel="noopener" style="display:none">'+svg("dl")+' تحميل الوثيقة</a></div><div id="pvroot"></div>');
-  var go=function(f){window.mountPdfViewer($("#pvroot"),{file:f,dir:"library",onFile:function(u){var a=$("#pvfile");if(a){a.href=u;a.style.display=""}}})};
+  var go=function(f){window.mountPdfViewer($("#pvroot"),{file:f,dir:"library",key:"lib:"+f,title:($(".pt")||{}).textContent,dl:$("#pvfile")})};
   if(!lib)return go(name);
   fetch("/api/moe?lr="+encodeURIComponent("ar/library/"+lib[1]+"/show/"+lib[2])).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
    if(location.hash!==target)return;var t=$(".pt");if(t&&j.title)t.textContent=j.title;go(j.f)}).catch(function(){var w=$("#pvroot");if(w)w.innerHTML='<div class="card empty" role="alert">تعذّر فتح الوثيقة الآن. أعد المحاولة بعد قليل.</div>'});
@@ -1178,7 +1178,7 @@ function vPdf(k){
   if(!b||!/^\/ar\/manaheg\/\d+\/file\/\d+$/.test(path)){frame('<div class="card empty">لم نجد هذا الكتاب. <a href="#/moe/'+(S.g||5)+'" style="font-weight:800">رجوع لكتب كل المواد</a></div>');return}
   frame(crumb([["كتب الصف "+GN[b.g],"#/moe/"+b.g],[b.s]])+'<h2 class="pt">'+esc(b.t)+'</h2>'+
    '<div class="row"><a class="btn ghost sm" id="pvfile" target="_blank" rel="noopener" style="display:none">'+svg("dl")+' تحميل الكتاب</a></div><div id="pvroot"></div>');
-  window.mountPdfViewer($("#pvroot"),{page:path,title:b.t,fallback:b.u,onFile:function(u){var a=$("#pvfile");if(a){a.href=u;a.style.display=""}}});
+  window.mountPdfViewer($("#pvroot"),{page:path,title:b.t,fallback:b.u,key:bookKey(b),dl:$("#pvfile")});
  }).catch(function(){if(location.hash!==target)return;frame('<div class="card empty" role="alert">تعذّر فتح الكتاب. تأكد من الاتصال ثم أعد المحاولة.</div>')});
 }
 function normAr(s){return String(s||"").replace(/[ً-ٰٟ]/g,"").replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim().toLowerCase()}
