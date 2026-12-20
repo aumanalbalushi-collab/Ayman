@@ -22,7 +22,14 @@ for f in sorted(glob.glob('sx-src/*.json')):
                 r={"q":q["q"],"o":q["o"],"why":q.get("why","")}
                 if p:r["p"]=p
                 o['q'].append(r)
-        if v.get('x'):o['x']=v['x']
+        if v.get('x'):
+            o['x']=[]
+            for a in v['x']:
+                a=dict(a)
+                if a['t']=='s':  # اسم الخانة يصبح رقمها كما يتوقعه المحرك
+                    a['items']=[[t,(a['bins'].index(b) if isinstance(b,str) else b)] for t,b in a['items']]
+                    assert all(0<=b<len(a['bins']) for _,b in a['items'])
+                o['x'].append(a)
         out['p'][pg]=o
     js='__SX_BOOK('+json.dumps(n)+','+json.dumps(out,ensure_ascii=False,separators=(',',':'))+');\n'
     open(f'sx/{n}.js','w').write(js);ix[n]=hashlib.md5(js.encode()).hexdigest()[:8]
