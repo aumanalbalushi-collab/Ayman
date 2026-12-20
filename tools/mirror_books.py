@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ينسخ كتب منهج (catalog.js) من موقع الوزارة إلى فرع books مرة واحدة لكل كتاب.
 يُشغَّل من GitHub Actions. الفرع: index.json + m/<اسم الملف>.pdf"""
-import json, os, re, subprocess, sys, time, urllib.request
+import hashlib, json, os, re, subprocess, sys, time, urllib.request
 
 ROOT = sys.argv[1]
 REPO = os.environ.get("REPO", "aumanalbalushi-collab/Ayman")
@@ -16,7 +16,9 @@ def get(url, tries=3, timeout=60):
     for i in range(tries):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
-                return r.read()
+                b = r.read(); n = r.headers.get("Content-Length")
+                if n is not None and int(n) != len(b): raise IOError("short read %d/%s" % (len(b), n))
+                return b
         except Exception as e:
             err = e
             time.sleep(5 * (i + 1))
@@ -27,7 +29,9 @@ def git(*a):
 
 ip = os.path.join(ROOT, "index.json")
 idx = json.load(open(ip)) if os.path.exists(ip) else {}
-idx.setdefault("pages", {}); idx.setdefault("files", {}); idx.setdefault("big", {})
+idx.setdefault("pages", {}); idx.setdefault("files", {}); idx.setdefault("big", {}); idx.setdefault("sha", {})
+# نسخة مطابقة للوزارة حرفياً: أي ملف بلا بصمة تحقق (من نسخة سابقة) يُعاد تنزيله
+for f in [f for f in idx["files"] if f not in idx["sha"]]: del idx["files"][f]
 cat = get("https://raw.githubusercontent.com/%s/manhaj-app/catalog.js" % REPO).decode("utf8")
 paths = []
 for u in re.findall(r'"u":"(https://home\.moe\.gov\.om(/ar/manaheg/\d+/file/\d+))"', cat):
@@ -53,19 +57,6 @@ def save():
     git("push", "-q", "origin", "HEAD:books"); git("sparse-checkout", "reapply")
     pend = 0; changed = 0
 
-def shrink(f, data):
-    """كتاب أكبر من 95 ميجا: نضغط صوره بنفس عدد الصفحات (ghostscript)"""
-    a, b = "/tmp/big.pdf", "/tmp/small.pdf"
-    open(a, "wb").write(data)
-    try:
-        subprocess.run(["gs", "-q", "-dNOPAUSE", "-dBATCH", "-dSAFER", "-sDEVICE=pdfwrite", "-dPDFSETTINGS=/ebook",
-                        "-dColorImageResolution=130", "-dGrayImageResolution=130", "-sOutputFile=" + b, a], check=True, timeout=1800)
-        out = open(b, "rb").read()
-        print("shrunk", f, len(data), "->", len(out))
-        return out if out.startswith(b"%PDF") and len(out) < len(data) else data
-    except Exception as e:
-        print("gs failed", f, e); return data
-
 fails = 0
 for p in todo:
     if time.time() > DEADLINE or fails >= 15: break
@@ -76,13 +67,14 @@ for p in todo:
         f = m.group(1); idx["pages"][p] = f; changed = 1
         if f in idx["files"] or f in idx["big"]: continue
         data = get(HOST + "/files/manaheg/" + f, timeout=300)
-        if not data.startswith(b"%PDF"): print("not pdf", f); fails += 1; continue
-        if len(data) > MAX_FILE: data = shrink(f, data)
+        if not data.startswith(b"%PDF") or b"%%EOF" not in data[-2048:]: print("not complete pdf", f); fails += 1; continue
+        h = hashlib.sha256(data).hexdigest()
         if len(data) > MAX_FILE: idx["big"][f] = len(data); print("big", f, len(data)); continue
         if total + len(data) > MAX_TOTAL: print("storage limit reached"); idx["full"] = 1; break
         os.makedirs(os.path.join(ROOT, "m"), exist_ok=True)
         open(os.path.join(ROOT, "m", f), "wb").write(data)
-        idx["files"][f] = len(data); total += len(data); pend += len(data); fails = 0
+        if hashlib.sha256(open(os.path.join(ROOT, "m", f), "rb").read()).hexdigest() != h: print("write mismatch", f); fails += 1; continue
+        idx["files"][f] = len(data); idx["sha"][f] = h; total += len(data); pend += len(data); fails = 0
         print("ok", f, len(data))
         if pend >= BATCH: save()
     except Exception as e:
