@@ -17,7 +17,8 @@
   /* نسخة الكتب الخاصة بالتطبيق على GitHub (مجانية): تفتح الكتب دون الاعتماد على موقع الوزارة */
   /* الكتب موزعة على ٣ مستودعات (حد GitHub للمستودع الواحد)، والكتاب الأكبر من 90 ميجا محفوظ أجزاء متتالية تجميعها = الملف نفسه */
   var RAW = "https://raw.githubusercontent.com/aumanalbalushi-collab/";
-  var BKS = [RAW + "Ayman/books/", RAW + "manhaj-books-2/main/", RAW + "manhaj-books-3/main/"], bkIdx = null;
+  /* الجزء ١ عام على GitHub مباشرة، والجزآن ٢ و٣ خاصّان يُقرآن عبر وسيط Cloudflare (المفتاح عنده هو فقط) */
+  var IDX = [RAW + "Ayman/books/index.json", CF + "?r=2&p=index.json", CF + "?r=3&p=index.json"], bkIdx = null;
   function merge(list) {
     var o = { pages: {}, files: {} };
     list.forEach(function (ix, k) {
@@ -30,8 +31,8 @@
   function loadIdx() {
     if (bkIdx) return Promise.resolve(bkIdx);
     var t = null; try { t = JSON.parse(localStorage.getItem("manhaj-bk3") || "null"); } catch (e) {}
-    var p = Promise.all(BKS.map(function (b) {
-      return fetch(b + "index.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    var p = Promise.all(IDX.map(function (b) {
+      return fetch(b, { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
     })).then(function (a) { var o = merge(a); bkIdx = o; try { localStorage.setItem("manhaj-bk3", JSON.stringify(o)); } catch (e) {} return o; });
     if (t && t.files) { bkIdx = t; p.catch(function () {}); return Promise.resolve(t); }
     var to = new Promise(function (r) { setTimeout(function () { r({ pages: {}, files: {} }); }, 6000); });
@@ -39,7 +40,10 @@
   }
   window.pvLoadIdx = loadIdx;
   function ent(dir, f) { return dir === "manaheg" && bkIdx && bkIdx.files && bkIdx.files[f] || null; }
-  function purl(e, f, i) { return BKS[e.b] + "m/" + encodeURIComponent(f) + (e.parts ? "." + ("00" + i).slice(-3) : ""); }
+  function purl(e, f, i) {
+    var sfx = e.parts ? "." + ("00" + i).slice(-3) : "";
+    return e.b ? CF + "?r=" + (e.b + 1) + "&p=" + encodeURIComponent("m/" + f + sfx) : RAW + "Ayman/books/m/" + encodeURIComponent(f) + sfx;
+  }
   function mirror(dir, f) { var e = ent(dir, f); return e ? purl(e, f, 0) : ""; }
   /* بايتات [begin,end) من نسختنا، عبر الأجزاء إن وُجدت */
   function rangeGet(e, f, begin, end) {
