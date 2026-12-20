@@ -469,7 +469,7 @@
       });
       if (opt.dl) { opt.dl.href = opt.fileUrl; opt.dl.setAttribute("data-pvd", dir); opt.dl.setAttribute("data-pvf", j.f); opt.dl.setAttribute("data-pvn", opt.title || ""); opt.dl.style.display = ""; }
       /* القارئ الأساسي على Cloudflare المجاني؛ إذا تعطل نرجع لوسيط التطبيق (بسقفه الشهري) ثم لرابط الوزارة */
-      if (mu) return loadLib().then(function (lib) { return viaMirror(lib, mu, bkIdx.files[j.f]); }).catch(function () { return viaProxy(); });
+      if (mu) return loadLib().then(function (lib) { return viaMirror(lib, mu, bkIdx.files[j.f]); }).catch(function () { opt.fileUrl = direct(dir, j.f); return viaProxy(); });
       return viaProxy();
       /* من النسخة الخاصة: أجزاء بطلبات Range (حيث يسمح المتصفح)، وإلا الملف كاملاً تدريجياً */
       function viaMirror(lib, mu, size) {
