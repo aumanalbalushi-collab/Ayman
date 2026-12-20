@@ -29,3 +29,6 @@
 .nx-gaps{border:1.5px dashed var(--gold,#D7A649)}
 .nx-next{color:var(--mut,#4E5B7A)}
 @media print{.nx-chips{display:none}}
+
+/* ملاحظات العمل الداخلية لا تُعرض للطالب */
+.nx-gaps{display:none}

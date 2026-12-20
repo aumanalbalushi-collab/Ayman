@@ -1217,6 +1217,12 @@ function bookSheet(k){
  var slow=navigator.connection&&(navigator.connection.saveData||/(^|-)2g$/.test(navigator.connection.effectiveType||""));
  var h='<h3>'+esc(b.t)+'</h3><p class="sub">'+esc(b.s)+(b.term?" · "+esc(b.term):"")+' · الصف '+GN[b.g]+' — من مكتبة المناهج، وزارة التعليم (فحص الحالة ٢٠٢٦-١٢-٢٠)</p>';
  if(none){
+  /* كتاب الدراسات الاجتماعية له نسخة تفاعلية في التطبيق نفسه (صفحات الكتاب المدرسي): نوجّه لها بدل «غير متاح» */
+  var own=b.s==="الدراسات الاجتماعية"&&b.g>=5&&b.g<=10&&b.term?("g"+b.g+"t"+(/الثاني/.test(b.term)?2:1)):"";
+  if(own){
+   h+='<div class="banner info"><span aria-hidden="true">'+svg("info")+'</span><div>ملف هذا الكتاب غير مرفوع بعد في مكتبة المناهج بالوزارة، لكن صفحاته موجودة في <b>الكتاب التفاعلي</b> داخل التطبيق، ومعها أسئلة بعد كل صفحة.</div></div>'+
+   '<div class="row" style="margin-top:14px"><a class="btn" href="#/read/'+own+'/1" onclick="closeSheet()">افتح الكتاب التفاعلي</a><button class="btn ghost" onclick="closeSheet()">إغلاق</button></div>';
+  }else
   h+='<div class="banner info"><span aria-hidden="true">'+svg("info")+'</span><div>هذا الكتاب <b>غير متاح من الوزارة حالياً</b> — ملفه غير مرفوع بعد في مكتبة المناهج، فلا يفتح هنا حتى ترفعه الوزارة. تقدر تتحقق بنفسك من موقع الوزارة.</div></div>'+
   '<div class="row" style="margin-top:14px"><a class="btn ghost" data-ext="1" href="'+esc(b.u)+'" target="_blank" rel="noopener noreferrer">تحقق في موقع الوزارة</a><button class="btn" onclick="closeSheet()">حسناً</button></div>';
  }else{
