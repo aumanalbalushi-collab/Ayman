@@ -14,6 +14,7 @@ def sub(cid, seen=()):
     out = set(own[str(cid)])
     for x in c["cats"]: out |= sub(x, seen + (cid,))
     return out
+KP = json.load(open("zkeypages.json")) if __import__("os").path.exists("zkeypages.json") else {}  # صفحة نموذج الإجابة الرسمي داخل الملف
 C, I = {}, {}
 for cid, c in cats.items():
     C[cid] = [c["t"], c["g"], c["cats"], own[cid], len(sub(int(cid)))]
@@ -23,6 +24,7 @@ for iid, it in items.items():
         e = [f["f"], "a" if f["kind"] == "audio" else "p"]
         u = f.get("u")
         if u and u != "files/zawity/" + f["f"]: e.append(u)
+        if KP.get(f["f"]): e += [None] * (3 - len(e)) + [None, KP[f["f"]]]
         fs.append(e)
     I[iid] = [it["c"], it.get("title") or it["t"], fs]
 out = {"r": {str(g): r for g, r in m["roots"].items()}, "c": C, "i": I}

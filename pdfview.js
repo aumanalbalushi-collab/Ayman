@@ -603,7 +603,7 @@
   function loadZX() {
     if (window.ZX) return Promise.resolve(window.ZX);
     if (ZXP) return ZXP;
-    ZXP = new Promise(function (ok) { var sc = document.createElement("script"); sc.src = "/zx.js?v=1"; sc.onload = function () { ok(window.ZX || null); }; sc.onerror = function () { ZXP = null; ok(null); }; document.head.appendChild(sc); });
+    ZXP = new Promise(function (ok) { var sc = document.createElement("script"); sc.src = "/zx.js?v=2"; sc.onload = function () { ok(window.ZX || null); }; sc.onerror = function () { ZXP = null; ok(null); }; document.head.appendChild(sc); });
     return ZXP;
   }
   function zxCrumbs(Z, cid) {
@@ -671,7 +671,7 @@
       root.innerHTML = fs.map(function (e, i) {
         var dl = zxUrl(e), lab = e[3];
         if (e[1] === "a") return '<div class="card" style="margin-bottom:12px"><b>' + esc(lab || "تسجيل الاستماع") + '</b><audio controls preload="none" style="width:100%;margin-top:10px" src="' + esc(dl) + '"></audio><div class="row" style="margin-top:8px"><a class="btn ghost sm" href="' + esc(dl) + '" target="_blank" rel="noopener" download>تحميل التسجيل</a></div></div>';
-        return '<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between;align-items:center"><b>' + esc(lab || (fs.length > 1 ? "الملف " + ar(i + 1) : "الملف")) + '</b><a class="btn sm" href="' + esc(dl) + '" target="_blank" rel="noopener" data-pvd="zawity" data-pvf="' + esc(e[0]) + '" data-pvn="' + esc((title || "امتحان") + (fs.length > 1 ? " " + (i + 1) : "")) + '">تحميل على جهازي</a></div><div class="zwpdf" data-f="' + esc(e[0]) + '"></div></div>';
+        return '<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between;align-items:center"><b>' + esc(lab || (fs.length > 1 ? "الملف " + ar(i + 1) : "الملف")) + '</b><a class="btn sm" href="' + esc(dl) + '" target="_blank" rel="noopener" data-pvd="zawity" data-pvf="' + esc(e[0]) + '" data-pvn="' + esc((title || "امتحان") + (fs.length > 1 ? " " + (i + 1) : "")) + '">تحميل على جهازي</a></div>' + (e[4] ? '<p class="sub" style="margin:8px 0 0">✅ نموذج الإجابة الرسمي من الوزارة داخل هذا الملف، يبدأ من صفحة ' + ar(e[4]) + '. اكتب الرقم في خانة «صفحة» للانتقال إليه.</p>' : "") + '<div class="zwpdf" data-f="' + esc(e[0]) + '"></div></div>';
       }).join("");
       root.querySelectorAll(".zwpdf").forEach(function (el) { window.mountPdfViewer(el, { file: el.getAttribute("data-f"), dir: "zawity", key: "zw:" + el.getAttribute("data-f"), title: title }); });
     });
