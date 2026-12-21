@@ -63,7 +63,7 @@ def save():
     git("add", "--sparse", "-A")
     if subprocess.run(["git", "-C", ROOT, "diff", "--cached", "--quiet"]).returncode == 0: return
     git("commit", "-qm", "books: %d copied" % len(idx["files"]))
-    git("push", "-q", "origin", "HEAD:" + os.environ.get("BRANCH", "books")); git("sparse-checkout", "reapply")
+    git("push", "-q", "origin", "HEAD:" + os.environ.get("BRANCH", "books")); git("sparse-checkout", "reapply"); os.makedirs(os.path.join(ROOT, "m"), exist_ok=True)
     pend = 0
 
 fails = 0
