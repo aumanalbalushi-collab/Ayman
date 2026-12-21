@@ -1,0 +1,18 @@
+name: zawity-debug
+on:
+  push:
+    branches: [zawity]
+    paths: [".github/workflows/zdbg.yml"]
+permissions:
+  contents: write
+jobs:
+  dbg:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p dbg
+          curl -sL -A "Mozilla/5.0 (Linux; Android 14) manhaj-reader" https://home.moe.gov.om/ar/zawity/632/show/1341 -o dbg/s1341.html
+          curl -sL -A "Mozilla/5.0 (Linux; Android 14) manhaj-reader" https://home.moe.gov.om/ar/zawity/463/show/1356 -o dbg/s1356.html
+          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
+          git add dbg && git commit -qm "debug: two listening item pages" && git push -q origin HEAD:zawity
