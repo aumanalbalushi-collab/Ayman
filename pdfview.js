@@ -603,7 +603,7 @@
   function loadZX() {
     if (window.ZX) return Promise.resolve(window.ZX);
     if (ZXP) return ZXP;
-    ZXP = new Promise(function (ok) { var sc = document.createElement("script"); sc.src = "/zx.js?v=2"; sc.onload = function () { ok(window.ZX || null); }; sc.onerror = function () { ZXP = null; ok(null); }; document.head.appendChild(sc); });
+    ZXP = new Promise(function (ok) { var sc = document.createElement("script"); sc.src = "/zx.js?v=3"; sc.onload = function () { ok(window.ZX || null); }; sc.onerror = function () { ZXP = null; ok(null); }; document.head.appendChild(sc); });
     return ZXP;
   }
   function zxCrumbs(Z, cid) {
