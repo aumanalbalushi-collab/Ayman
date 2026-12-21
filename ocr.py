@@ -22,7 +22,7 @@ def one(f):
     doc = fitz.open(stream=d, filetype="pdf"); os.makedirs("pg", exist_ok=True); jobs = []
     for i, p in enumerate(doc):
         png = "pg/%s-%d.png" % (f, i + 1); p.get_pixmap(dpi=170).save(png); jobs.append((png,))
-    with cf.ProcessPoolExecutor(4) as ex: texts = list(ex.map(ocr_page, jobs))
+    with cf.ThreadPoolExecutor(4) as ex: texts = list(ex.map(ocr_page, jobs))
     res = {str(i + 1): " ".join(t.split()) for i, t in enumerate(texts)}
     json.dump({"f": f, "pages": len(doc), "p": res}, open(out, "w"), ensure_ascii=False)
     for j in jobs: os.remove(j[0])
