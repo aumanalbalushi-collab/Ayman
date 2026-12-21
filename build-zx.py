@@ -6,13 +6,17 @@ import json, sys, urllib.request
 src = sys.argv[1] if len(sys.argv) > 1 else "https://raw.githubusercontent.com/aumanalbalushi-collab/Ayman/zawity/zmeta.json"
 m = json.load(open(src)) if not src.startswith("http") else json.loads(urllib.request.urlopen(src).read())
 items, cats = m["items"], m["cats"]
-def count(cid, seen=()):
-    c = cats.get(str(cid)); 
-    if not c or cid in seen: return 0
-    return len(c["items"]) + sum(count(x, seen + (cid,)) for x in c["cats"])
+# كل امتحان يظهر في قسمه الحقيقي فقط (صفحات الأقسام العليا عند الوزارة تعرض «أحدث الملفات» مكررة)
+own = {cid: [i for i in c["items"] if str(items.get(str(i), {}).get("c")) == cid] for cid, c in cats.items()}
+def sub(cid, seen=()):
+    c = cats.get(str(cid))
+    if not c or cid in seen: return set()
+    out = set(own[str(cid)])
+    for x in c["cats"]: out |= sub(x, seen + (cid,))
+    return out
 C, I = {}, {}
 for cid, c in cats.items():
-    C[cid] = [c["t"], c["g"], c["cats"], c["items"], count(int(cid))]
+    C[cid] = [c["t"], c["g"], c["cats"], own[cid], len(sub(int(cid)))]
 for iid, it in items.items():
     fs = []
     for f in it.get("files", []):
