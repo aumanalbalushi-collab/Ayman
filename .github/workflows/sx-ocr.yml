@@ -1,0 +1,25 @@
+name: sx-ocr
+on:
+  push:
+    branches: [sx-text]
+    paths: [".github/workflows/sx-ocr.yml", "ocr.py", "books-*.txt", "go.txt"]
+permissions:
+  contents: write
+concurrency: { group: sx-ocr, cancel-in-progress: false }
+jobs:
+  ocr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: { k: [0, 1, 2, 3, 4, 5] }
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-ara >/dev/null && pip install -q pymupdf
+      - run: python3 ocr.py "$(cat go.txt | head -1)" ${{ matrix.k }} 6
+      - name: save
+        run: |
+          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
+          git add txt; git commit -qm "sx-text: book page text (job ${{ matrix.k }})" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase origin sx-text && git push -q origin HEAD:sx-text && break; sleep $((RANDOM % 20 + 5)); done
