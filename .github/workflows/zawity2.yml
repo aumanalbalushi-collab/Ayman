@@ -1,0 +1,18 @@
+name: zawity-meta-pass2
+on:
+  push:
+    branches: [zawity]
+    paths: [".github/workflows/zawity2.yml", "zcrawl2.py"]
+permissions:
+  contents: write
+jobs:
+  meta2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 zcrawl2.py
+      - run: |
+          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
+          git pull -q --rebase origin zawity || true
+          git add zmeta.json && git commit -qm "zawity: second pass, every file link (incl. images/zawity/file audio)" && git push -q origin HEAD:zawity
