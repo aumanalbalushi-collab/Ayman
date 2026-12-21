@@ -211,9 +211,11 @@
     var K = pd.k || [], Q = pd.q || [], X = (pd.x || []);
     /* عناصر الصفحة بنفس أسلوب كتاب الدراسات: مصطلح يُكشف، سؤال على النص، نشاط تصنيف/ترتيب */
     var it = [];
+    /* التجارب أولاً (هي ما يعلن عنه شريط الصفحة)، ثم المصطلحات والأسئلة والأنشطة */
+    X.forEach(function (o, i) { if (SIMT[o.t]) it.push({ t: o.t, id: "x" + i, o: o }); });
     K.forEach(function (t, i) { it.push({ t: "r", id: "k" + i, ti: t[0], tx: t[1], b: t[2] }); });
     Q.forEach(function (q, i) { it.push({ t: "q", id: "q" + i, q: q, p: q.p }); });
-    X.forEach(function (o, i) { it.push({ t: o.t, id: "x" + i, o: o }); });
+    X.forEach(function (o, i) { if (!SIMT[o.t]) it.push({ t: o.t, id: "x" + i, o: o }); });
     if (!it.length) return;
     function st() { return sxStore(key); }
     function done(o) { return !!st()[n + "." + o.id]; }
