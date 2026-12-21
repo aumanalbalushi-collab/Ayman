@@ -27,7 +27,10 @@ def _match(a,n,pg): _q(a,n,pg); assert len(a['pairs'])>=3 and len(set(x for p_ i
 def _motion(a,n,pg): _q(a,n,pg); assert a['segs'] and all(s_['t']>0 and s_['v']>=0 for s_ in a['segs']),(n,pg,'motion')
 SIMV={'react':_react,'bal':_bal,'states':_states,'circ':_circ,'calc':_calc,'ph':_ph,'match':_match,'motion':_motion}
 os.makedirs('sx',exist_ok=True);ix={}
+import sys
+ONLY=sys.argv[1:]
 for f in sorted(glob.glob('sx-src/*.json')):
+    if ONLY and os.path.basename(f)[:-5] not in ONLY: continue
     d=json.load(open(f));n=os.path.basename(f)[:-5]
     pos=json.load(open(f'sx-pos/{n}.json')) if os.path.exists(f'sx-pos/{n}.json') else {}
     out={"src":d["src"],"p":{}}
@@ -46,8 +49,9 @@ for f in sorted(glob.glob('sx-src/*.json')):
                 assert len(q['o'])>=3 and len(set(q['o']))==len(q['o']),(n,pg)
                 p=(P.get('q') or [])[i] if i<len(P.get('q') or []) else 0
                 r={"q":q["q"],"o":q["o"]}  # why نص مرجعي لتحديد الموضع فقط ولا يُعرض
+                if q.get("ex"):r["ex"]=q["ex"]  # شرح مكتوب للإجابة له الأولوية
                 a0=q["o"][0];nz=lambda t:re.sub('[\u064b-\u0652ـ]','',t)
-                for t in v.get('k') or []:
+                for t in ([] if 'ex' in r else (v.get('k') or [])):
                     if len(a0)>2 and (nz(a0) in nz(t[0]+' '+t[1]) or (len(nz(t[0]))>4 and nz(t[0]) in nz(a0))):r["ex"]=t[0]+": "+t[1];break
                 if p:r["p"]=p
                 o['q'].append(r)
@@ -66,4 +70,4 @@ for f in sorted(glob.glob('sx-src/*.json')):
     nq=sum(len(v.get('q',[])) for v in out['p'].values());npos=sum(1 for v in out['p'].values() for q in v.get('q',[]) if 'p' in q)
     nk=sum(len(v.get('k',[])) for v in out['p'].values());nkb=sum(1 for v in out['p'].values() for k in v.get('k',[]) if len(k)>2)
     print(n,'pages',len(out['p']),'q',nq,'placed',npos,'terms',nk,'boxes',nkb,'acts',sum(len(v.get('x',[])) for v in out['p'].values()))
-open('sx/index.js','w').write('window.__SX_INDEX='+json.dumps(ix)+';\n')
+if not ONLY: open('sx/index.js','w').write('window.__SX_INDEX='+json.dumps(ix)+';\n')
