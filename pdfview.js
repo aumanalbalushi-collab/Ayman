@@ -152,6 +152,14 @@
       });
     });
   }
+  /* محاكاة العلوم: تُحمَّل عند أول تجربة فقط (وتبقى في ذاكرة التطبيق بلا نت) */
+  var SIMT = { react: 1, bal: 1, states: 1, circ: 1, calc: 1, ph: 1, match: 1, motion: 1 }, SIMP = null;
+  function loadSim() {
+    if (window.__SIM) return Promise.resolve(window.__SIM);
+    if (SIMP) return SIMP;
+    SIMP = new Promise(function (ok) { var sc = document.createElement("script"); sc.src = "/sim.js?v=2"; sc.onload = function () { ok(window.__SIM || null); }; sc.onerror = function () { SIMP = null; ok(null); }; document.head.appendChild(sc); });
+    return SIMP;
+  }
   function shuf(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function sxStore(k) { try { return JSON.parse(localStorage.getItem("sx:" + k) || "{}") || {}; } catch (e) { return {}; } }
   function sxSave(k, o) { try { localStorage.setItem("sx:" + k, JSON.stringify(o)); } catch (e) {} }
@@ -231,7 +239,8 @@
     var bb = bar.querySelector(".px-bar");
     function upd() {
       var left = it.filter(function (o) { return !done(o); }).length;
-      bb.innerHTML = left ? '<b>' + ar(left) + '</b>استكشف الصفحة: مصطلحات وأسئلة وأنشطة من الكتاب' : '<b>✓</b>أنجزت تفاعلات هذه الصفحة';
+      var nsim = it.filter(function (o) { return SIMT[o.t] && !done(o); }).length;
+      bb.innerHTML = left ? '<b>' + ar(left) + '</b>' + (nsim ? '🧪 جرّب تجربة الصفحة، ثم المصطلحات والأسئلة' : 'استكشف الصفحة: مصطلحات وأسئلة وأنشطة من الكتاب') : '<b>✓</b>أنجزت تفاعلات هذه الصفحة';
       bb.classList.toggle("all", !left);
       it.forEach(function (o) { if (o.el && o.t === "q") o.el.classList.toggle("ok", done(o)); if (o.el && o.t === "r" && done(o)) { o.el.classList.add("open"); o.el.textContent = ""; } });
     }
@@ -257,6 +266,7 @@
       } else if (o.t === "o") {
         h += '<div data-act></div>';
       }
+      if (SIMT[o.t]) h += '<div data-act></div>';
       c.innerHTML = h + nav(i);
       c.querySelectorAll("[data-x]").forEach(function (b) { b.onclick = function () { c.remove(); }; });
       c.querySelectorAll("[data-g]").forEach(function (b) { b.onclick = function () { show(+b.getAttribute("data-g")); }; });
@@ -273,6 +283,12 @@
       });
       if (o.t === "s") sortAct(c.querySelector("[data-act]"), o, i);
       if (o.t === "o") ordAct(c.querySelector("[data-act]"), o, i);
+      c.classList.toggle("sim", !!SIMT[o.t]);
+      if (SIMT[o.t]) simAct(c.querySelector("[data-act]"), o);
+    }
+    function simAct(box, o) {
+      box.innerHTML = '<p class="px-m">جارٍ تجهيز التجربة…</p>';
+      loadSim().then(function (S) { if (!S) { box.innerHTML = '<p class="px-m">تعذّر تحميل التجربة.</p>'; return; } S.run(box, o.o, function (p) { mark(o, p || 0); }); });
     }
     function sortAct(box, o, i) {
       var A = o.o, k = 0, okc = 0, items = shuf(A.items);
