@@ -1,0 +1,29 @@
+# ينسخ تسجيلات الاستماع لامتحانات الوزارة السابقة نسخة مطابقة إلى z/ في هذا الفرع.
+name: manhaj-exams-audio
+on:
+  push:
+    branches: [zaudio]
+    paths: [".github/workflows/manhaj-exams-audio.yml", "zmirror.py", "zretry.txt"]
+permissions:
+  contents: write
+concurrency:
+  group: manhaj-exams-audio
+  cancel-in-progress: false
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - name: Mirror listening audio
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          KINDS: audio
+          DIR: z
+          BRANCH: zaudio
+        run: |
+          git config --global user.name "manhaj-bot"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git clone -q --filter=blob:none --sparse --depth 1 --branch zaudio "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" b
+          cd b && git sparse-checkout add z && cd ..
+          python3 b/zmirror.py b
