@@ -18,7 +18,7 @@
   /* الكتب موزعة على ٣ مستودعات (حد GitHub للمستودع الواحد)، والكتاب الأكبر من 90 ميجا محفوظ أجزاء متتالية تجميعها = الملف نفسه */
   var RAW = "https://raw.githubusercontent.com/aumanalbalushi-collab/";
   /* الجزء ١ عام على GitHub مباشرة، والجزآن ٢ و٣ خاصّان يُقرآن عبر وسيط Cloudflare (المفتاح عنده هو فقط) */
-  var IDX = [RAW + "Ayman/books/index.json", CF + "?r=2&p=index.json", CF + "?r=3&p=index.json"], bkIdx = null;
+  var IDX = [RAW + "Ayman/books/index.json", CF + "?r=2&p=index.json", CF + "?r=3&p=index.json", RAW + "Ayman/zaudio/z/index.json"], bkIdx = null;
   function merge(list) {
     var o = { pages: {}, files: {} };
     list.forEach(function (ix, k) {
@@ -39,9 +39,10 @@
     return Promise.race([p, to]).catch(function () { return { pages: {}, files: {} }; });
   }
   window.pvLoadIdx = loadIdx;
-  function ent(dir, f) { return dir === "manaheg" && bkIdx && bkIdx.files && bkIdx.files[f] || null; }
+  function ent(dir, f) { return (dir === "manaheg" || dir === "zawity") && bkIdx && bkIdx.files && bkIdx.files[f] || null; }
   function purl(e, f, i) {
     var sfx = e.parts ? "." + ("00" + i).slice(-3) : "";
+    if (e.b === 3) return RAW + "Ayman/zaudio/z/" + encodeURIComponent(f);
     return e.b ? CF + "?r=" + (e.b + 1) + "&p=" + encodeURIComponent("m/" + f + sfx) : RAW + "Ayman/books/m/" + encodeURIComponent(f) + sfx;
   }
   function mirror(dir, f) { var e = ent(dir, f); return e ? purl(e, f, 0) : ""; }
@@ -510,7 +511,7 @@
     go.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); go.onchange(); go.blur(); } };
 
     var dir = opt.dir || "manaheg";
-    (opt.file ? Promise.resolve({ f: opt.file }) : loadIdx().then(function (ix) {
+    (opt.file ? loadIdx().then(function () { return { f: opt.file }; }) : loadIdx().then(function (ix) {
       var f = opt.page && ix.pages && ix.pages[opt.page];
       if (f) return { f: f };
       return fetch("/api/moe?p=" + encodeURIComponent(opt.page)).then(function (r) { if (!r.ok) throw 0; return r.json(); });
@@ -597,8 +598,26 @@
     root.innerHTML = '<div class="card empty" role="alert"><b>تعذّر تحميل القائمة الآن.</b><p class="sub" style="margin:8px 0 0">تأكد من الاتصال ثم أعد المحاولة.</p><div class="row" style="justify-content:center;margin-top:12px"><button class="btn" type="button">إعادة المحاولة</button></div></div>';
     root.querySelector("button").onclick = retry;
   }
-  window.mountZawity = function (root, path, setHead) {
-    root.innerHTML = '<div class="card empty" role="status">جارٍ تحميل الامتحانات…<div class="skel" style="margin-top:12px"></div><div class="skel"></div></div>';
+  /* الفهرس المحلي (zx.js) أولاً: القوائم تفتح دون موقع الوزارة، والملفات من نسختنا المطابقة؛ وإلا القائمة الحية من الوزارة */
+  var ZXP = null;
+  function loadZX() {
+    if (window.ZX) return Promise.resolve(window.ZX);
+    if (ZXP) return ZXP;
+    ZXP = new Promise(function (ok) { var sc = document.createElement("script"); sc.src = "/zx.js?v=1"; sc.onload = function () { ok(window.ZX || null); }; sc.onerror = function () { ZXP = null; ok(null); }; document.head.appendChild(sc); });
+    return ZXP;
+  }
+  function zxCrumbs(Z, cid) {
+    var out = [], seen = {}, cur = String(cid);
+    while (cur && !seen[cur]) {
+      seen[cur] = 1; var c = Z.c[cur]; if (!c) break; out.unshift({ id: +cur, t: c[0] });
+      var par = null; for (var k in Z.c) if (Z.c[k][2].indexOf(+cur) >= 0) { par = k; break; }
+      cur = par;
+    }
+    return out;
+  }
+  function zxSrc(e) { return MOE + (e[2] || DIRP.zawity + e[0]); }
+  function zxUrl(e) { return mirror("zawity", e[0]) || zxSrc(e); }
+  function liveZawity(root, path, setHead) {
     fetch("/api/moe?z=" + encodeURIComponent(path)).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
       if (setHead) setHead(d);
       var h = "";
@@ -616,18 +635,55 @@
       }).join("") + "</div>";
       root.innerHTML = h || '<div class="card empty">لا توجد ملفات في هذا القسم حالياً.</div>';
     }).catch(function () { errBox(root, function () { window.mountZawity(root, path, setHead); }, path); });
+  }
+  function nFiles(n) { return ar(n) + " " + (n > 2 && n < 11 ? "ملفات" : "ملف"); }
+  function kindOf(t, fs) { return fs.length && fs.every(function (e) { return e[1] === "a"; }) ? "استماع" : (/إجاب|اجاب/.test(t) ? "نموذج الإجابة" : "امتحان"); }
+  window.mountZawity = function (root, path, setHead) {
+    root.innerHTML = '<div class="card empty" role="status">جارٍ تحميل الامتحانات…<div class="skel" style="margin-top:12px"></div><div class="skel"></div></div>';
+    var cid = (String(path).match(/^ar\/zawity\/(\d+)/) || [])[1];
+    loadZX().then(function (Z) {
+      var c = Z && cid && Z.c[cid];
+      if (!c) return liveZawity(root, path, setHead);
+      var cr = zxCrumbs(Z, cid);
+      if (setHead) setHead({ title: c[0], crumbs: cr.slice(0, -1) });
+      var h = "";
+      if (c[2].length) h += '<div class="list">' + c[2].map(function (x) {
+        var s = Z.c[x]; if (!s) return "";
+        return '<a class="doc" href="#/zw/' + x + '"><div class="tt"><b>' + esc(s[0]) + "</b><small>" + nFiles(s[4]) + '</small></div><span class="btn sm open">فتح</span></a>';
+      }).join("") + "</div>";
+      if (c[3].length) h += '<div class="sec">الامتحانات ونماذج الإجابة</div><div class="list">' + c[3].map(function (x) {
+        var it = Z.i[x]; if (!it) return "";
+        var k = kindOf(it[1], it[2]);
+        return '<a class="doc" href="#/zwi/' + it[0] + "/" + x + '"><div class="tt"><b>' + esc(it[1]) + "</b><small>" + k + '</small></div><span class="btn sm open">' + (k === "استماع" ? "استماع" : "فتح") + "</span></a>";
+      }).join("") + "</div>";
+      root.innerHTML = h || '<div class="card empty">لا توجد ملفات في هذا القسم حالياً.</div>';
+    });
   };
+  function liveZShow(root, path, setHead) {
+    fetch("/api/moe?zs=" + encodeURIComponent(path)).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+      showFiles(root, d.title, d.files.map(function (x) { return [x.f, x.kind === "audio" ? "a" : "p", null, x.label]; }), setHead, d);
+    }).catch(function () { errBox(root, function () { window.mountZShow(root, path, setHead); }, path); });
+  }
+  function showFiles(root, title, fs, setHead, d) {
+    if (setHead) setHead(d);
+    if (!fs.length) { root.innerHTML = '<div class="card empty">لا يوجد ملف لهذا الامتحان حالياً.</div>'; return; }
+    loadIdx().then(function () {
+      root.innerHTML = fs.map(function (e, i) {
+        var dl = zxUrl(e), lab = e[3];
+        if (e[1] === "a") return '<div class="card" style="margin-bottom:12px"><b>' + esc(lab || "تسجيل الاستماع") + '</b><audio controls preload="none" style="width:100%;margin-top:10px" src="' + esc(dl) + '"></audio><div class="row" style="margin-top:8px"><a class="btn ghost sm" href="' + esc(dl) + '" target="_blank" rel="noopener" download>تحميل التسجيل</a></div></div>';
+        return '<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between;align-items:center"><b>' + esc(lab || (fs.length > 1 ? "الملف " + ar(i + 1) : "الملف")) + '</b><a class="btn sm" href="' + esc(dl) + '" target="_blank" rel="noopener" data-pvd="zawity" data-pvf="' + esc(e[0]) + '" data-pvn="' + esc((title || "امتحان") + (fs.length > 1 ? " " + (i + 1) : "")) + '">تحميل على جهازي</a></div><div class="zwpdf" data-f="' + esc(e[0]) + '"></div></div>';
+      }).join("");
+      root.querySelectorAll(".zwpdf").forEach(function (el) { window.mountPdfViewer(el, { file: el.getAttribute("data-f"), dir: "zawity", key: "zw:" + el.getAttribute("data-f"), title: title }); });
+    });
+  }
   window.mountZShow = function (root, path, setHead) {
     root.innerHTML = '<div class="card empty" role="status">جارٍ فتح الامتحان…<div class="skel" style="margin-top:12px"></div></div>';
-    fetch("/api/moe?zs=" + encodeURIComponent(path)).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
-      if (setHead) setHead(d);
-      if (!d.files.length) { root.innerHTML = '<div class="card empty">لا يوجد ملف لهذا الامتحان حالياً.</div>'; return; }
-      root.innerHTML = d.files.map(function (x, i) {
-        var dl = direct("zawity", x.f);
-        if (x.kind === "audio") return '<div class="card" style="margin-bottom:12px"><b>' + esc(x.label || "تسجيل الاستماع") + '</b><audio controls preload="none" style="width:100%;margin-top:10px" src="' + dl + '"></audio><div class="row" style="margin-top:8px"><a class="btn ghost sm" href="' + dl + '" target="_blank" rel="noopener">تحميل التسجيل</a></div></div>';
-        return '<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between;align-items:center"><b>' + esc(x.label || (d.files.length > 1 ? "الملف " + ar(i + 1) : "الامتحان")) + '</b><a class="btn ghost sm" href="' + dl + '" target="_blank" rel="noopener" data-pvd="zawity" data-pvf="' + esc(x.f) + '" data-pvn="' + esc((d.title || "امتحان") + (d.files.length > 1 ? " " + (i + 1) : "")) + '">تحميل</a></div><div class="zwpdf" data-f="' + esc(x.f) + '"></div></div>';
-      }).join("");
-      root.querySelectorAll(".zwpdf").forEach(function (el) { window.mountPdfViewer(el, { file: el.getAttribute("data-f"), dir: "zawity", key: "zw:" + el.getAttribute("data-f"), title: d.title }); });
-    }).catch(function () { errBox(root, function () { window.mountZShow(root, path, setHead); }, path); });
+    var id = (String(path).match(/\/show\/(\d+)$/) || [])[1];
+    loadZX().then(function (Z) {
+      var it = Z && id && Z.i[id];
+      if (!it || !it[2].length) return liveZShow(root, path, setHead);
+      var cr = zxCrumbs(Z, it[0]);
+      showFiles(root, it[1], it[2], setHead, { title: it[1], crumbs: cr });
+    });
   };
 })();
