@@ -2,7 +2,7 @@ name: sx-ocr
 on:
   push:
     branches: [sx-text]
-    paths: [".github/workflows/sx-ocr.yml", "ocr.py", "books-*.txt", "go.txt"]
+    paths: [".github/workflows/sx-ocr.yml", "ocr.py", "books-*.txt", "go.txt", "go2.txt"]
 permissions:
   contents: write
 concurrency: { group: sx-ocr, cancel-in-progress: false }
