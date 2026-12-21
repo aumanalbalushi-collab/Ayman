@@ -1229,10 +1229,11 @@ function bookSheet(k){
   if(big||slow)h+='<div class="banner info"><span aria-hidden="true">'+svg("warn")+'</span><div>حجم الكتاب '+(st&&st.sz?fmtMB(st.sz):"كبير")+' — يُفضَّل Wi-Fi، وقد يطول فتحه على الجوال'+(slow?"، واتصالك الحالي بطيء أو موفّر للبيانات":"")+'.</div></div>';
   if(!navigator.onLine)h+='<div class="banner info"><span aria-hidden="true">'+svg("info")+'</span><div>أنت دون نت الآن: كتب الوزارة تحتاج نتاً عند قراءتها أول مرة. ما حفظته على جهازك يفتح من ملفات جهازك.</div></div>';
   h+='<div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn" onclick="closeSheet();openMoeBook(this.getAttribute(\'data-k\'))" data-k="'+esc(k)+'">اقرأ الآن داخل التطبيق</button>'+
-  (st&&st.pdf?'<a class="btn ghost" href="'+esc(st.pdf)+'" target="_blank" rel="noopener noreferrer">احفظ على جهازي'+(st.sz?" ("+fmtMB(st.sz)+")":"")+'</a>':"")+'</div>'+
-  '<p class="sub" style="margin-top:10px">«احفظ على جهازي» يفتح ملف PDF الرسمي من موقع الوزارة: على أندرويد يبدأ التحميل، وعلى آيفون اختر مشاركة ← حفظ في الملفات. داخل متصفح إنستقرام افتح الرابط في Chrome أو Safari أولاً.</p>';
+  (st&&st.pdf?'<a class="btn ghost" href="'+esc(st.pdf)+'" target="_blank" rel="noopener noreferrer" data-pvd="manaheg" data-pvf="'+esc(st.pdf.split("/").pop())+'" data-pvn="'+esc(b.t)+'">احفظ على جهازي'+(st.sz?" ("+fmtMB(st.sz)+")":"")+'</a>':"")+'</div>'+
+  '<p class="sub" style="margin-top:10px">«احفظ على جهازي» يحمّل ملف الكتاب نفسه (نسخة مطابقة لملف الوزارة محفوظة للتطبيق): على أندرويد يُحفظ في التنزيلات، وعلى آيفون اختر مشاركة ← حفظ في الملفات. داخل متصفح إنستقرام افتح الرابط في Chrome أو Safari أولاً.</p>';
  }
  sheet(h);
+ if(!none&&st&&st.pdf)loadScriptOnce("pdfview.js");
 }
 function renderABList(){
  var w=$("#ablist");if(!w||!MOE)return;
