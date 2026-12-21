@@ -1,0 +1,17 @@
+name: zawity-meta
+on:
+  push:
+    branches: [zawity]
+    paths: [".github/workflows/zawity.yml", "zcrawl.py", "go.txt"]
+permissions:
+  contents: write
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 zcrawl.py
+      - run: |
+          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
+          git add zmeta.json && git commit -qm "zawity: index of all past exams (categories, items, files, sizes)" && git push -q origin HEAD:zawity
