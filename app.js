@@ -665,7 +665,7 @@ function pickQuestions(g,mode,param){
 function vQuiz(g,mode,param){
  if(!MODES[mode])return vExam(g);var m=modeOf(g,mode);
  var list=pickQuestions(g,mode,param);
- if(!list.length){frame(crumb([["الصف "+GN[g],"#/g/"+g],["امتحن نفسك","#/exam/"+g]])+'<div class="card empty">'+(mode==="wrong"?"لا توجد أخطاء محفوظة. أحسنت!":"لا توجد أسئلة متاحة.")+'</div><div class="row" style="justify-content:center;margin-top:12px"><a class="btn" href="#/exam/'+g+'">رجوع</a></div>');return}
+ if(!list.length){frame(crumb([["الصف "+GN[g],"#/g/"+g],["امتحن نفسك","#/exam/"+g]])+'<div class="card empty">'+(mode==="wrong"?"لا توجد أخطاء محفوظة. أحسنت!":"أسئلة هذا الصف داخل «الكتاب التفاعلي» لكل مادة: افتح الكتاب وحلّ أسئلة كل صفحة.")+'</div><div class="row" style="justify-content:center;margin-top:12px"><a class="btn" href="#/books/'+g+'">الكتاب التفاعلي</a><a class="btn ghost" href="#/exam/'+g+'">رجوع</a></div>');return}
  Q={g:g,m:m,mode:mode,param:param,list:list.map(function(q){var order=shuffle([0,1,2,3]);return{q:q,order:order,pick:null}}),i:0,fb:m.fb,done:false,start:Date.now(),left:m.min?m.min*60:0};
  clearInterval(QT);
  if(m.min)QT=setInterval(tick,1000);
