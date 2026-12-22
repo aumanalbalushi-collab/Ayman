@@ -1,5 +1,5 @@
 if(!window.arN){window.arN=function(n,w){var F={"درجة":["درجة واحدة","درجتان","درجات","درجة"],"دقيقة":["دقيقة واحدة","دقيقتان","دقائق","دقيقة"],"كتاب":["كتاب واحد","كتابان","كتب","كتاباً"],"سؤال":["سؤال واحد","سؤالان","أسئلة","سؤالاً"],"ملف":["ملف واحد","ملفان","ملفات","ملفاً"]};w=w==="ملفاً"?"ملف":w;w=w==="سؤالاً"||w==="أسئلة"?"سؤال":w;var f=F[w],x=Number(n),d=function(v){return String(v).replace(/\d/g,function(c){return "٠١٢٣٤٥٦٧٨٩"[c]}).replace(".","٫")};if(!f||isNaN(x))return d(n)+" "+w;if(x!==Math.floor(x))return d(x)+" "+f[3];if(x===1)return f[0];if(x===2)return f[1];var r=x%100;return d(x)+" "+(r>=3&&r<=10?f[2]:f[3])}}
-function QN(n){return AR(n)+' '+(n>2&&n<11?'أسئلة':'سؤالًا')}function PN(n){return AR(n)+' '+(n>2&&n<11?'صفحات':'صفحة')}
+function QN(n){return AR(n)+' '+(n>2&&n<11?'أسئلة':'سؤالًا')}function UN(n){return n===1?'وحدة واحدة':n===2?'وحدتان':AR(n)+' '+(n>2&&n<11?'وحدات':'وحدة')}function PN(n){return AR(n)+' '+(n>2&&n<11?'صفحات':'صفحة')}
 "use strict";
 /* ================= الإعدادات ================= */
 var CDN="https://raw.githubusercontent.com/aumanalbalushi-collab/Ayman/bc3c1bdfa640617dcde1a91bd7bb90797249d21c/";
@@ -246,7 +246,7 @@ function ibookGrid(g,skipSocial){
  return'<div class="grid">'+subs.map(function(s){
   var units=iqUnits(g,s),tq=units.reduce(function(a,u){return a+u.q.length},0);
   var sum=iqSummary(g,s,units);
-  return tile(ibookHref(g,s),"book",esc(s),units.length?("كتاب تفاعلي: "+AR(units.length)+" وحدة · "+QN(tq)+(sum.attempts?" · تقدّمك "+AR(sum.pct)+"٪":"")):"الكتب الرسمية للمادة · الأسئلة التفاعلية تُبنى مرحلياً وستظهر هنا");
+  return tile(ibookHref(g,s),"book",esc(s),units.length?("كتاب تفاعلي: "+UN(units.length)+" · "+QN(tq)+(sum.attempts?" · تقدّمك "+AR(sum.pct)+"٪":"")):"الكتب الرسمية للمادة · الأسئلة التفاعلية تُبنى مرحلياً وستظهر هنا");
  }).join("")+'</div>';
 }
 function vBooks(g){
@@ -993,7 +993,7 @@ function iqSummary(g,subject,units){
 function ibookTile(g,subject){
  var units=iqUnits(g,subject),sum=iqSummary(g,subject,units);
  return tile(ibookHref(g,subject),"book","الكتاب التفاعلي",
-  units.length?(AR(units.length)+" وحدة · "+QN(sum.tot)+" بتغذية راجعة فورية"+(sum.attempts?" · تقدّمك "+AR(sum.pct)+"٪":""))
+  units.length?(UN(units.length)+" · "+QN(sum.tot)+" بتغذية راجعة فورية"+(sum.attempts?" · تقدّمك "+AR(sum.pct)+"٪":""))
               :"كتب المادة الرسمية الآن، وأسئلتها التفاعلية تُبنى مرحلياً وستظهر هنا");
 }
 function vIBook(g,subject){
@@ -1035,7 +1035,7 @@ function vIBook(g,subject){
    h+='<div class="banner info"><span aria-hidden="true">'+svg("info")+'</span><div><b>أسئلة '+esc(subject)+' التفاعلية تُبنى مرحلياً</b> وستظهر هنا وحدةً وحدة. إلى أن تصل، كتب المادة الرسمية من الوزارة جاهزة لك أدناه.</div></div>';
   }
   h+='<div class="sec">كتب المادة الرسمية من الوزارة'+(books.length?' ('+AR(books.length)+')':'')+'</div>';
-  h+=books.length?'<div class="list">'+books.map(abRow).join("")+'</div><p class="sub" style="margin-top:8px">تُفتح الكتب من مصدر وزارة التعليم مباشرة.</p>'
+  h+=books.length?'<div class="list">'+books.map(abRow).join("")+'</div><p class="sub" style="margin-top:8px">تُفتح الكتب من نسخة التطبيق المطابقة لملفات الوزارة.</p>'
                   :'<div class="card empty">لا كتب لهذه المادة في الصف '+GN[g]+' ضمن مكتبة الوزارة حالياً.<br><a class="btn" style="margin-top:12px" href="#/moe/'+g+'">كتب كل المواد</a></div>';
   h+='<div class="row" style="margin-top:16px"><a class="btn ghost sm" href="#/subject/'+g+'/'+encodeURIComponent(subject)+'">صفحة المادة وتقسيم درجاتها</a><a class="btn ghost sm" href="#/assess/'+g+'">وثيقة التقويم</a></div>';
   w.innerHTML=h;
