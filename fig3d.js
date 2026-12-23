@@ -58,131 +58,168 @@
           }
           g.restore();
         });
-      }
+        return P;
+      },
+      stop: function () { auto = 0; }
     };
   }
 
-  /* ===== الشكل ٣-٩ كيمياء ١٢ ف١: ذوبان مركب أيوني في الماء (روابط أيون-ثنائي القطب) ===== */
-  function hydration() {
-    var s = 1.05, ions = [], waters = [], i, j, k;
-    var CAT = ["#E9E2FF", "#8B6CF0", "#3E2A9C"], AN = ["#E2FFE9", "#4CC27A", "#1C6B3E"];
-    var O = ["#FFD9D9", "#E5484D", "#7A1418"], HC = ["#FFFFFF", "#D9E2EC", "#8A97A6"];
+  /* ===== الشكل ٣-٩ كيمياء ١٢ ف١ ص١٢٢: الطالب يذيب مركبًا أيونيًا بنفسه =====
+     يسحب جزيئات الماء إلى الأيونات ويختار أي طرف يقابل الأيون. كل نص هنا من صفحة الكتاب. */
+  var CAT = ["#E9E2FF", "#8B6CF0", "#3E2A9C"], AN = ["#E2FFE9", "#4CC27A", "#1C6B3E"];
+  var OX = ["#FFD9D9", "#E5484D", "#7A1418"], HC = ["#FFFFFF", "#D9E2EC", "#8A97A6"];
+  function nrm(v) { var l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; }
+  function add(a, b, m) { return [a[0] + b[0] * m, a[1] + b[1] * m, a[2] + b[2] * m]; }
+  function lerp(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  function perp(n) { var a = Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]; return nrm([n[1] * a[2] - n[2] * a[1], n[2] * a[0] - n[0] * a[2], n[0] * a[1] - n[1] * a[0]]); }
+  function mol(ion, n, oFirst) {            /* oFirst: الأكسجين يقابل الأيون */
+    n = nrm(n); var p = perp(n), ca = Math.cos(0.9), sa = Math.sin(0.9), d = oFirst ? 0.95 : 1.2;
+    var o = add(ion, n, d), sg = oFirst ? 1 : -1;
+    var h1 = add(o, [sg * n[0] * ca + p[0] * sa, sg * n[1] * ca + p[1] * sa, sg * n[2] * ca + p[2] * sa], 0.42);
+    var h2 = add(o, [sg * n[0] * ca - p[0] * sa, sg * n[1] * ca - p[1] * sa, sg * n[2] * ca - p[2] * sa], 0.42);
+    return [o, h1, h2];
+  }
+  function hydLab(ui) {
+    var s = 1.05, ions = [], i, j, k;
     for (i = -1; i <= 1; i++) for (j = -1; j <= 1; j++) for (k = -1; k <= 1; k++) {
       var cat = ((i + j + k) & 1) === 0;
       ions.push({ g: [i * s, j * s, k * s], cat: cat, r: cat ? 0.32 : 0.44, c: cat ? CAT : AN, t: cat ? "+" : "−" });
     }
-    function find(a, b, c) { for (var n = 0; n < ions.length; n++) { var p = ions[n].g; if (p[0] === a * s && p[1] === b * s && p[2] === c * s) return ions[n]; } }
-    var C = find(1, 1, 0), A = find(-1, 1, 1);               /* كاتيون وأنيون على سطح الشبكة */
-    C.out = [2.7, 0.9, 0.3]; A.out = [-2.7, 0.9, 0.5];        /* موقعهما بعد الذوبان */
-    var dirsC = [[1, 0, 0], [0, 1, 0], [0.4, 0.3, 0.86], [0.4, 0.3, -0.86], [0, -1, 0], [-1, 0, 0]];
-    var dirsA = [[-1, 0, 0], [0, 1, 0], [-0.4, 0.3, 0.86], [-0.4, 0.3, -0.86], [0, -1, 0], [1, 0, 0]];
-    function nrm(v) { var l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; }
-    function add(a, b, m) { return [a[0] + b[0] * m, a[1] + b[1] * m, a[2] + b[2] * m]; }
-    function perp(n) { var a = Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]; var c = [n[1] * a[2] - n[2] * a[1], n[2] * a[0] - n[0] * a[2], n[0] * a[1] - n[1] * a[0]]; return nrm(c); }
-    function mol(ion, n, d, toIon) {          /* جزيء ماء: O وذرتا H حول اتجاه n من الأيون */
-      n = nrm(n); var o = add(ion, n, d), p = perp(n), ca = Math.cos(0.9), sa = Math.sin(0.9);
-      var sgn = toIon ? -1 : 1;              /* H نحو الأيون السالب، وبعيدًا عن الموجب */
-      var h1 = add(o, [sgn * n[0] * ca + p[0] * sa, sgn * n[1] * ca + p[1] * sa, sgn * n[2] * ca + p[2] * sa], 0.42);
-      var h2 = add(o, [sgn * n[0] * ca - p[0] * sa, sgn * n[1] * ca - p[1] * sa, sgn * n[2] * ca - p[2] * sa], 0.42);
-      if (toIon) { var sh = add([0, 0, 0], n, 0.25); o = add(o, sh, 1); h1 = add(h1, sh, 1); h2 = add(h2, sh, 1); }
-      return [o, h1, h2];
-    }
-    function far(seed) { var a = seed * 2.4, b = seed * 1.3; return [Math.cos(a) * 3.6, Math.sin(b) * 2.2, Math.sin(a) * 3.6]; }
-    function wfar(seed, d) { var c = far(seed); return mol(c, [Math.cos(seed), Math.sin(seed * 2), 0.3], 0, false).map(function (p, x) { return x ? add(c, [p[0] - c[0], p[1] - c[1], p[2] - c[2]], 1) : c; }).map(function (p) { return add(p, nrm(p), d); }); }
-    for (i = 0; i < 6; i++) waters.push({ ion: C, dir: dirsC[i], toIon: false, seed: i + 0.5 });
-    for (i = 0; i < 6; i++) waters.push({ ion: A, dir: dirsA[i], toIon: true, seed: i + 7.3 });
-    /* مواقع كل خطوة */
-    function wpos(w, step) {
-      var base = step >= 4 ? w.ion.out : w.ion.g, idx = (w.ion === C ? dirsC : dirsA).indexOf(w.dir);
-      if (step === 0) return wfar(w.seed, 6);
-      if (step === 1) return wfar(w.seed, 0);
-      if (step <= 3 && idx > 1) return wfar(w.seed, -0.6);                 /* ينتظر قريبًا */
-      return mol(base, w.dir, step >= 4 ? 0.95 : 1.0, w.toIon);
-    }
-    var steps = [
-      { h: "شبكة بلّورية من الأيونات", x: "المركب الأيوني الصلب شبكة بلّورية من أيونات موجبة (+) وأيونات سالبة (−) تجذب بعضها." },
-      { h: "الماء جزيء قطبي", x: "يُعدّ الماء جزيئًا قطبيًا: على ذرة الأكسجين شحنة جزئية سالبة (δ−)، وعلى ذرتي الهيدروجين شحنة جزئية موجبة (δ+)." },
-      { h: "تكوين رابطة", x: "تنجذب ذرات الأكسجين (δ−) نحو الأيونات الموجبة، وتنجذب ذرات الهيدروجين (δ+) نحو الأيونات السالبة." },
-      { h: "تضعف الروابط بين الأيونات", x: "تتكسر الشبكة البلّورية فتنفصل أيوناتها." },
-      { h: "أيونات مميّهة في المحلول", x: "تكوّنت روابط جديدة بين جزيئات الماء والأيونات تسمى روابط أيون-ثنائي القطب." },
-      { h: "حرارة الذوبان", x: "الطاقة المنطلقة عند تكوين روابط أيون-ثنائي القطب كافية لتعويض الطاقة اللازمة لفصل الأيونات في الشبكة. وكمية الطاقة المنطلقة أو الممتصة عند إذابة كمية من مركب في كمية من المذيب تسمى حرارة الذوبان." }
-    ];
-    function lerp(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
-    function ez(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+    function find(a, b, c) { return ions.filter(function (o) { return o.g[0] === a * s && o.g[1] === b * s && o.g[2] === c * s; })[0]; }
+    var C = find(1, 1, 0), A = find(-1, 1, 1);
+    C.key = "C"; A.key = "A"; C.out = [2.6, 0.9, 0.3]; A.out = [-2.6, 0.9, 0.5];
+    C.dirs = [[1, 0, 0], [0, 1, 0], [0.4, 0.3, 0.86], [0.4, 0.3, -0.86]];
+    A.dirs = [[-1, 0, 0], [0, 1, 0], [-0.4, 0.3, 0.86], [-0.4, 0.3, -0.86]];
+    C.w = []; A.w = []; C.t0 = A.t0 = -1;
+    var NEED = 4, wrong = null, time = 0, done = false;
+    function pos(io) { if (io.t0 < 0) return io.g; var e = Math.min(1, (time - io.t0) / 2.2); e = e < 0.5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2; return lerp(io.g, io.out, e); }
     return {
-      title: "ذوبان مركب أيوني في الماء", ref: "الشكل ٣-٩ · كيمياء ١٢ ف١ · ص ١٢٢", steps: steps,
-      build: function (from, to, t, time) {
-        var e = ez(t), it = [], ln = [], step = to;
+      title: "جرّب بنفسك: ذوبان مركب أيوني في الماء", ref: "الشكل ٣-٩ · كيمياء ١٢ ف١ · ص ١٢٢",
+      drop: function (key, oFirst) {               /* الطالب أسقط جزيء ماء على أيون */
+        var io = key === "C" ? C : key === "A" ? A : null; if (!io || io.t0 >= 0 || done) return;
+        var ok = io.cat ? oFirst : !oFirst;
+        if (!ok) {
+          wrong = { io: io, oFirst: oFirst, t: time };
+          ui.say("bad", "لم ترتبط. ذرات الأكسجين ذات الشحنة الجزئية السالبة (δ−) تنجذب نحو الأيونات الموجبة، وذرات الهيدروجين ذات الشحنة الجزئية الموجبة (δ+) تنجذب نحو الأيونات السالبة.");
+          return;
+        }
+        io.w.push(io.w.length);
+        ui.say("ok", io.cat ? "صحيح: ذرة الأكسجين (δ−) تنجذب نحو الأيون الموجب، فتتكوّن رابطة." : "صحيح: ذرات الهيدروجين (δ+) تنجذب نحو الأيون السالب، فتتكوّن رابطة.");
+        if (io.w.length >= NEED) {
+          io.t0 = time;
+          ui.say("ok", "تضعف الروابط بين الأيونات، وتتكسر الشبكة البلورية فتنفصل الأيونات. تكوّنت روابط جديدة بين جزيئات الماء والأيونات تسمى روابط أيون-ثنائي القطب.");
+          if (C.t0 >= 0 && A.t0 >= 0) { done = true; setTimeout(ui.finish, 2600); }
+        }
+        ui.count(C.w.length, A.w.length, NEED);
+      },
+      build: function (t) {
+        time = t; var it = [], ln = [];
         ions.forEach(function (io) {
-          var pf = from >= 4 && io.out ? io.out : io.g, pt = to >= 4 && io.out ? io.out : io.g, p = lerp(pf, pt, e);
-          if (to === 3 && io.out) { var j = Math.sin(time * 14) * 0.05; p = add(p, [j, -j, j], 1); }
-          it.push({ p: p, r: io.r, c: io.c, t: io.t, al: 1, glow: io.out && step >= 2 ? 0.9 : 0 });
+          var p = io.key ? pos(io) : io.g;
+          if (io.key && io.t0 < 0 && io.w.length) { var j = Math.sin(t * 12) * 0.012 * io.w.length; p = add(p, [j, -j, j], 1); }
+          it.push({ p: p, r: io.r, c: io.c, t: io.t, al: 1, key: io.key, glow: io.key && io.t0 < 0 ? 0.55 + 0.45 * Math.sin(t * 4) : 0 });
         });
-        /* خطوط التجاذب داخل الشبكة: تضعف في الخطوة ٣ */
-        var lw = step >= 3 ? Math.max(0, 1 - (step === 3 ? e : 1)) : 1;
         [C, A].forEach(function (io) {
+          var ip = pos(io), weak = io.t0 >= 0 ? 0 : 1 - io.w.length / (NEED + 1);
           ions.forEach(function (o2) {
             if (o2 === io || o2.cat === io.cat) return;
-            var d = Math.hypot(o2.g[0] - io.g[0], o2.g[1] - io.g[1], o2.g[2] - io.g[2]); if (d > s * 1.05) return;
-            var ip = lerp(from >= 4 ? io.out : io.g, to >= 4 ? io.out : io.g, e);
-            ln.push({ a: ip, b: o2.g, c: "#FFD45A", w: 3, al: 0.7 * lw, d: 1 });
+            if (Math.hypot(o2.g[0] - io.g[0], o2.g[1] - io.g[1], o2.g[2] - io.g[2]) > s * 1.05) return;
+            if (weak > 0.02) ln.push({ a: ip, b: o2.g, c: "#FFD45A", w: 3, al: 0.75 * weak, d: 1 });
+          });
+          io.w.forEach(function (n) {
+            var m = mol(ip, io.dirs[n], io.cat);
+            it.push({ p: m[0], r: 0.26, c: OX, al: 1, lab: "δ−", labA: 1, lc: "#FF9AA0" });
+            it.push({ p: m[1], r: 0.16, c: HC, al: 1, lab: "δ+", labA: 0.9, lc: "#9FD3FF" });
+            it.push({ p: m[2], r: 0.16, c: HC, al: 1 });
+            ln.push({ a: m[0], b: m[1], c: "#E8EEF5", w: 4, al: 0.9 }); ln.push({ a: m[0], b: m[2], c: "#E8EEF5", w: 4, al: 0.9 });
+            ln.push({ a: io.cat ? m[0] : m[1], b: ip, c: "#FFD45A", w: 2.5, al: 0.9, d: 1 });
           });
         });
-        waters.forEach(function (w) {
-          var a = wpos(w, from), b = wpos(w, to), at = [lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], b[2], e)];
-          var vis = to === 0 ? 1 - e : from === 0 ? e : 1, lab = to >= 1 ? (from >= 1 ? 1 : e) : 0;
-          it.push({ p: at[0], r: 0.26, c: O, al: vis, lab: "δ−", labA: lab, lc: "#FF9AA0" });
-          it.push({ p: at[1], r: 0.16, c: HC, al: vis, lab: "δ+", labA: lab * 0.9, lc: "#9FD3FF" });
-          it.push({ p: at[2], r: 0.16, c: HC, al: vis });
-          ln.push({ a: at[0], b: at[1], c: "#E8EEF5", w: 4, al: vis * 0.9 }); ln.push({ a: at[0], b: at[2], c: "#E8EEF5", w: 4, al: vis * 0.9 });
-          var near = (from >= 2 && to >= 2) ? 1 : (to >= 2 ? e : 0), ion = lerp(from >= 4 ? w.ion.out : w.ion.g, to >= 4 ? w.ion.out : w.ion.g, e);
-          var idx = (w.ion === C ? dirsC : dirsA).indexOf(w.dir);
-          if (near && (to >= 4 || idx <= 1)) ln.push({ a: w.toIon ? at[1] : at[0], b: ion, c: "#FFD45A", w: 2.5, al: near * (to >= 4 ? 1 : 0.85), d: 1 });
-        });
+        if (wrong && t - wrong.t < 1.6) {               /* جزيء خاطئ الاتجاه يقترب ثم يبتعد */
+          var e = (t - wrong.t) / 1.6, d = e < 0.4 ? e / 0.4 : 1 - (e - 0.4) / 0.6, io = wrong.io, ip = pos(io);
+          var m = mol(ip, io.dirs[io.w.length % 4], wrong.oFirst), far = nrm(io.dirs[io.w.length % 4]);
+          m = m.map(function (q) { return add(q, far, 1.6 * (1 - d)); });
+          it.push({ p: m[0], r: 0.26, c: OX, al: 1 - e * 0.5, lab: "δ−", labA: 1, lc: "#FF9AA0" });
+          it.push({ p: m[1], r: 0.16, c: HC, al: 1 - e * 0.5, lab: "δ+", labA: 1, lc: "#9FD3FF" });
+          it.push({ p: m[2], r: 0.16, c: HC, al: 1 - e * 0.5 });
+          ln.push({ a: m[0], b: m[1], c: "#FF6B6B", w: 4, al: 0.8 }); ln.push({ a: m[0], b: m[2], c: "#FF6B6B", w: 4, al: 0.8 });
+        }
         return { items: it, lines: ln };
-      }
+      },
+      quiz: { q: "ما اسم الروابط التي تتكوّن بين جزيئات الماء والأيونات عند ذوبان مركب أيوني؟", o: ["روابط أيون-ثنائي القطب", "الشبكة البلّورية", "حرارة الذوبان"], a: 0,
+        ok: "صحيح. والطاقة المنطلقة عند تكوين روابط أيون-ثنائي القطب كافية لتعويض الطاقة اللازمة لفصل الأيونات في الشبكة البلّورية. وكمية الطاقة المنطلقة أو الممتصة عند إذابة كمية من مركب في كمية من المذيب تسمى حرارة الذوبان." }
     };
   }
+  var FIGS = { hyd: hydLab };
 
-  var FIGS = { hyd: hydration };
-
-  /* ===== الواجهة: ملء الشاشة، خطوات، تشغيل، رجوع ===== */
+  /* ===== الواجهة: الطالب يسحب الماء ويختار الطرف، ثم سؤال، ثم العودة ===== */
   function open(id) {
-    var F = FIGS[id] && FIGS[id](); if (!F) return;
-    var ov = document.createElement("div"); ov.className = "f3-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", F.title);
+    var ov = document.createElement("div"); ov.className = "f3-ov"; ov.setAttribute("role", "dialog");
     ov.innerHTML = '<div class="f3-top"><button type="button" class="f3-back">العودة إلى الكتاب</button><div class="f3-tt"><b></b><small></small></div></div>' +
-      '<canvas class="f3-cv"></canvas><div class="f3-hint">اسحب بإصبعك لتدوير الشكل</div>' +
-      '<div class="f3-cap"><div class="f3-dots"></div><h4></h4><p></p></div>' +
-      '<div class="f3-ctl"><button type="button" data-a="r" aria-label="من البداية">⟲</button><button type="button" data-a="b" aria-label="الخطوة السابقة">→</button>' +
-      '<button type="button" data-a="p" class="f3-play" aria-label="تشغيل"></button><button type="button" data-a="n" aria-label="الخطوة التالية">←</button></div>';
+      '<div class="f3-stage"><canvas class="f3-cv"></canvas><div class="f3-cnt"></div></div>' +
+      '<div class="f3-cap"><h4>مهمتك</h4><p class="f3-msg">اسحب جزيء ماء إلى الأيون المضيء. اختر أولًا أي طرف من الجزيء يقابل الأيون.</p></div>' +
+      '<div class="f3-tool"><div class="f3-seg" role="radiogroup" aria-label="الطرف الذي يقابل الأيون"><span>يقابل الأيون:</span>' +
+      '<button type="button" data-o="1" class="on" role="radio" aria-checked="true">الأكسجين δ−</button><button type="button" data-o="0" role="radio" aria-checked="false">الهيدروجين δ+</button></div>' +
+      '<div class="f3-tray"></div></div>';
     document.body.appendChild(ov); document.documentElement.classList.add("f3-lock");
+    var msg = ov.querySelector(".f3-msg"), cnt = ov.querySelector(".f3-cnt"), oFirst = true, P = [], alive = true;
+    var F = FIGS[id]({
+      say: function (k, t) { msg.textContent = t; msg.className = "f3-msg " + k; },
+      count: function (c, a, n) { cnt.innerHTML = '<span class="p">+ : ' + AR(c) + '/' + AR(n) + '</span><span class="m">− : ' + AR(a) + '/' + AR(n) + '</span>'; },
+      finish: function () {
+        var q = F.quiz, cap = ov.querySelector(".f3-cap");
+        cap.innerHTML = '<h4>سؤال من الكتاب</h4><p>' + q.q + '</p><div class="f3-opts"></div>';
+        ov.querySelector(".f3-tool").style.display = "none";
+        q.o.forEach(function (o, i) {
+          var b = document.createElement("button"); b.type = "button"; b.textContent = o;
+          b.onclick = function () {
+            if (i === q.a) { b.className = "ok"; cap.querySelector("p").textContent = q.ok; [].forEach.call(cap.querySelectorAll(".f3-opts button"), function (x) { x.disabled = true; }); }
+            else { b.className = "no"; b.disabled = true; }
+          };
+          cap.querySelector(".f3-opts").appendChild(b);
+        });
+      }
+    });
+    if (!F) { ov.remove(); return; }
     ov.querySelector(".f3-tt b").textContent = F.title; ov.querySelector(".f3-tt small").textContent = F.ref;
-    var cv = ov.querySelector("canvas"), E = engine(cv), cur = 0, from = 0, t = 1, play = true, hold = 0, last = 0, time = 0, alive = true;
-    var dots = ov.querySelector(".f3-dots");
-    F.steps.forEach(function (s, i) { var d = document.createElement("button"); d.type = "button"; d.setAttribute("aria-label", "الخطوة " + AR(i + 1)); d.onclick = function () { go(i); play = false; ui(); }; dots.appendChild(d); });
-    function ui() {
-      ov.querySelector(".f3-cap h4").textContent = AR(cur + 1) + ". " + F.steps[cur].h;
-      ov.querySelector(".f3-cap p").textContent = F.steps[cur].x;
-      [].forEach.call(dots.children, function (d, i) { d.className = i === cur ? "on" : i < cur ? "dn" : ""; });
-      var pb = ov.querySelector(".f3-play"); pb.textContent = play ? "❚❚" : "▶"; pb.setAttribute("aria-label", play ? "إيقاف" : "تشغيل");
+    var cv = ov.querySelector("canvas"), E = engine(cv);
+    [].forEach.call(ov.querySelectorAll(".f3-seg button"), function (b) {
+      b.onclick = function () { oFirst = b.getAttribute("data-o") === "1"; [].forEach.call(ov.querySelectorAll(".f3-seg button"), function (x) { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b ? "true" : "false"); }); };
+    });
+    /* جزيء ماء يُسحب من الدرج إلى الأيون */
+    var tray = ov.querySelector(".f3-tray");
+    for (var i = 0; i < 4; i++) { var w = document.createElement("button"); w.type = "button"; w.className = "f3-w"; w.setAttribute("aria-label", "جزيء ماء"); w.innerHTML = '<i class="o">O</i><i class="h1">H</i><i class="h2">H</i>'; tray.appendChild(w); }
+    var ghost = null;
+    function pt(e) { var t = e.touches ? (e.touches[0] || e.changedTouches[0]) : e; return { x: t.clientX, y: t.clientY }; }
+    function start(e) {
+      var w = e.target.closest && e.target.closest(".f3-w"); if (!w) return;
+      E.stop(); var p = pt(e); ghost = w.cloneNode(true); ghost.className = "f3-w f3-gh" + (oFirst ? "" : " flip"); document.body.appendChild(ghost);
+      ghost.style.left = p.x + "px"; ghost.style.top = p.y + "px"; if (e.cancelable) e.preventDefault();
     }
-    function go(i) { if (i < 0 || i >= F.steps.length) return; from = cur; cur = i; t = 0; hold = 0; ui(); }
-    ov.querySelector(".f3-ctl").onclick = function (e) {
-      var a = e.target.getAttribute("data-a"); if (!a) return;
-      if (a === "p") { play = !play; if (play && cur === F.steps.length - 1) go(0); ui(); }
-      if (a === "n") { play = false; go(cur + 1); ui(); }
-      if (a === "b") { play = false; go(cur - 1); ui(); }
-      if (a === "r") { play = true; from = 0; cur = 0; t = 1; hold = 0; ui(); }
-    };
-    function close() { alive = false; window.removeEventListener("resize", E.size); window.removeEventListener("keydown", key); document.documentElement.classList.remove("f3-lock"); ov.remove(); }
+    function mv(e) { if (!ghost) return; var p = pt(e); ghost.style.left = p.x + "px"; ghost.style.top = p.y + "px"; if (e.cancelable) e.preventDefault(); }
+    function end(e) {
+      if (!ghost) return; var p = pt(e), r = cv.getBoundingClientRect(), best = null, bd = 1e9;
+      ghost.remove(); ghost = null;
+      P.forEach(function (q) { if (!q.it.key) return; var d = Math.hypot(q.x + r.left - p.x, q.y + r.top - p.y); if (d < bd) { bd = d; best = q; } });
+      if (best && bd < Math.max(60, best.it.r * best.s * 2.5)) F.drop(best.it.key, oFirst);
+      else msg.textContent = "أفلت جزيء الماء فوق أحد الأيونين المضيئين.";
+    }
+    tray.addEventListener("mousedown", start); tray.addEventListener("touchstart", start, { passive: false });
+    window.addEventListener("mousemove", mv); window.addEventListener("touchmove", mv, { passive: false });
+    window.addEventListener("mouseup", end); window.addEventListener("touchend", end);
+    function close() {
+      alive = false; window.removeEventListener("resize", E.size); window.removeEventListener("keydown", key);
+      window.removeEventListener("mousemove", mv); window.removeEventListener("touchmove", mv); window.removeEventListener("mouseup", end); window.removeEventListener("touchend", end);
+      document.documentElement.classList.remove("f3-lock"); ov.remove();
+    }
     function key(e) { if (e.key === "Escape") close(); }
     ov.querySelector(".f3-back").onclick = close; window.addEventListener("keydown", key);
-    window.addEventListener("resize", E.size); E.size(); ui();
+    window.addEventListener("resize", E.size); E.size();
+    window.__F3T = function (k) { var r = cv.getBoundingClientRect(), q = P.filter(function (x) { return x.it.key === k; })[0]; return q ? { x: q.x + r.left, y: q.y + r.top } : null; };
+    var last = 0, time = 0;
     function loop(ts) {
       if (!alive) return; var dt = last ? Math.min(0.05, (ts - last) / 1000) : 0; last = ts; time += dt;
-      if (t < 1) t = Math.min(1, t + dt / 2.2); else if (play) { hold += dt; if (hold > 3.6) { if (cur < F.steps.length - 1) go(cur + 1); else { play = false; ui(); } } }
-      var sc = F.build(from, cur, t, time); E.frame(dt, sc.items, sc.lines);
-      requestAnimationFrame(loop);
+      var sc = F.build(time); P = E.frame(dt, sc.items, sc.lines); requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
   }
