@@ -1568,6 +1568,7 @@ function routeNow(){
   else if(k==="lib")vLib(g);
   else if(k==="moe")vAllBooks(g||S.g||5);
   else if(k==="pdf")vPdf(h.slice(1).join("/"));
+  else if(k==="stats")vStats();
   else if(k==="zw")vZw("ar/zawity/"+(parseInt(h[1],10)||0)+(h[2]==="page"&&parseInt(h[3],10)?"/page/"+parseInt(h[3],10):""),false);
   else if(k==="doc")vDoc(h[1]||"");
   else if(k==="zwi")vZw("ar/zawity/"+(parseInt(h[1],10)||0)+"/show/"+(parseInt(h[2],10)||0),true);
@@ -1603,3 +1604,25 @@ function routeNow(){
 window.addEventListener("hashchange",route);
 route();
 if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){var had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(!had||document.querySelector(".updb"))return;var d=document.createElement("div");d.className="updb";d.setAttribute("role","status");d.innerHTML="<span>وصل تحديث جديد لمنهج. حدّث متى ما ناسبك — تقدّمك محفوظ.</span><span class=\"sp\"></span>";var b=document.createElement("button");b.className="btn sm gold";b.textContent="تحديث الآن";b.onclick=function(){location.reload()};var x=document.createElement("button");x.className="btn sm ghost";x.textContent="لاحقاً";x.onclick=function(){d.remove()};d.appendChild(b);d.appendChild(x);document.body.appendChild(d)});navigator.serviceWorker.register("sw.js").then(function(r){r.update();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")r.update()})}).catch(function(){})})}
+
+/* ===== عدّاد المستخدمين (للمعلم فقط): الرابط #/stats، والكود يُتحقق منه في الخادم ===== */
+function vStats(){
+ var saved="";try{saved=localStorage.getItem("mj_stats_code")||""}catch(e){}
+ frame('<div class="card"><h2 style="margin:0 0 6px">عدّاد مستخدمي التطبيق</h2><p class="sub" style="margin:0 0 12px">للمعلم فقط. الأرقام بلا أسماء ولا بيانات شخصية، وتبدأ من ٢٣ ديسمبر ٢٠٢٦.</p>'+
+  '<div class="row" style="gap:8px;flex-wrap:wrap"><input id="stc" type="password" autocomplete="current-password" placeholder="كود العدّاد" style="flex:1;min-width:160px;padding:12px;border-radius:12px;border:1px solid var(--line,#ccc);font:inherit">'+
+  '<button class="btn" id="stb">اعرض الأرقام</button></div><div id="sto" style="margin-top:14px"></div></div>');
+ var inp=$("#stc"),out=$("#sto");inp.value=saved;
+ function cell(t,o){return '<div class="card" style="margin:0;padding:12px;text-align:center"><div class="sub">'+t+'</div><div style="font-size:28px;font-weight:800">'+AR(o.visitors)+'</div><div class="sub">زائر · '+AR(o.pageviews)+' فتحة</div></div>'}
+ function go(){
+  var c=inp.value.trim();if(!c){out.textContent="اكتب الكود.";return}
+  out.textContent="جارٍ الجلب…";
+  fetch("/api/stats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:c}),cache:"no-store"}).then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})}).then(function(x){
+   if(x.s===403){out.textContent="الكود غير صحيح.";try{localStorage.removeItem("mj_stats_code")}catch(e){}return}
+   if(x.s===503){out.textContent="العدّاد يحتاج إعداده في Vercel أولًا (STATS_CODE وVERCEL_STATS_TOKEN).";return}
+   if(x.s!==200){out.textContent="تعذّر جلب الأرقام الآن، جرّب بعد قليل.";return}
+   try{localStorage.setItem("mj_stats_code",c)}catch(e){}
+   var j=x.j;out.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+cell("اليوم",j.today)+cell("آخر ٧ أيام",j.week)+cell("آخر ٣٠ يومًا",j.month)+cell("منذ البداية",j.all)+'</div><p class="sub" style="margin:10px 0 0">«زائر» = جهاز مختلف في اليوم، فالجهاز نفسه في يومين يُحسب مرتين. الأرقام تتأخر دقائق قليلة.</p>';
+  }).catch(function(){out.textContent="لا يوجد اتصال بالإنترنت."});
+ }
+ $("#stb").onclick=go;inp.onkeydown=function(e){if(e.key==="Enter")go()};if(saved)go();
+}
