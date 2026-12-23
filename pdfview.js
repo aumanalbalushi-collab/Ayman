@@ -246,7 +246,25 @@
     }
     step();
   }
+  /* أشكال الكتاب ثلاثية الأبعاد: زر على الشكل نفسه يفتح محاكاة بخطوات (fig3d.js يُحمَّل عند الضغط) */
+  var FIG3 = { "ict-g12-cls12-chem-p1": { "124": [{ id: "hyd", x: 50, y: 82, t: "شاهد الشكل ٣-٩ ثلاثي الأبعاد" }] } }, F3P = null;
+  function loadF3() {
+    if (window.__FIG3D) return Promise.resolve(window.__FIG3D);
+    if (!F3P) F3P = new Promise(function (ok) { var sc = document.createElement("script"); sc.src = "/fig3d.js?v=1"; sc.onload = function () { ok(window.__FIG3D || null); }; sc.onerror = function () { F3P = null; ok(null); }; document.head.appendChild(sc); });
+    return F3P;
+  }
+  function figBtns(key, n, slot) {
+    var L = FIG3[key] && FIG3[key][n]; if (!L || slot.__f3) return; slot.__f3 = 1;
+    var lay = document.createElement("div"); lay.className = "px-l"; slot.appendChild(lay);
+    L.forEach(function (f) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "f3-btn";
+      b.style.left = f.x + "%"; b.style.top = f.y + "%"; b.innerHTML = '<span>▶</span>' + f.t;
+      b.onclick = function (e) { e.stopPropagation(); b.disabled = true; loadF3().then(function (M) { b.disabled = false; if (M) M.open(f.id); else alert("تعذّر تحميل الشكل"); }); };
+      lay.appendChild(b);
+    });
+  }
   function decorate(sx, key, n, slot, doc, onFS) {
+    figBtns(key, n, slot);
     var pd = sx.p && sx.p[n]; if (!pd || slot.__sx) return; slot.__sx = 1;
     if (pd.f && pd.f.length && !slot.__pins) { slot.__pins = 1; addPins(pd.f, slot, n, onFS); }
     var K = pd.k || [], Q = pd.q || [], X = (pd.x || []);
