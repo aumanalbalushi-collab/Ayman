@@ -1,9 +1,8 @@
 const {chromium,devices}=require('playwright');const B='http://localhost:8080';
 (async()=>{const b=await chromium.launch();const c=await b.newContext({...devices['iPhone 13'],recordVideo:{dir:'vid',size:{width:390,height:844}}});
+await c.route(/manhaj-books\.aumanalbalushi\.workers\.dev/,async r=>{const h={...r.request().headers(),origin:'https://manhaj-sigma.vercel.app',referer:'https://manhaj-sigma.vercel.app/'};const res=await r.fetch({headers:h});const rh={...res.headers(),'access-control-allow-origin':'*','access-control-expose-headers':'*'};await r.fulfill({response:res,headers:rh});});
 const p=await c.newPage();p.setDefaultTimeout(30000);const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto(B+'/#/subject/12/'+encodeURIComponent('الكيمياء'));await p.waitForTimeout(3000);
-await p.locator('button:has-text("فتح الكتاب")').first().click();await p.waitForTimeout(1000);
-await p.locator('button:has-text("اقرأ الآن داخل التطبيق")').click();await p.waitForTimeout(8000);
+await p.goto(B+'/');await p.waitForTimeout(2500);await p.goto(B+'/#/pdf/'+encodeURIComponent('12|الكيمياء - كتاب الطالب - الصف الثاني عشر - الفصل الأول'));await p.waitForTimeout(9000);await p.screenshot({path:'out/r.png'});
 const inp=p.locator('input[type=number]').first();await inp.fill('124');await inp.press('Enter');await p.waitForTimeout(6000);
 const fb=p.locator('.f3-btn').first();console.log('btn',await fb.count());await fb.scrollIntoViewIfNeeded();await p.waitForTimeout(2500);await p.screenshot({path:'out/page.png'});
 await fb.click();await p.waitForTimeout(3500);await p.screenshot({path:'out/s1.png'});
