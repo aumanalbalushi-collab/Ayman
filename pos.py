@@ -1,3 +1,4 @@
+import time
 # مواضع عناصر الكتاب التفاعلي على الصفحة: سطر النص الذي فيه المصطلح أو جملة السؤال (تعرف ضوئي بإحداثيات)
 import sys, os, json, re, subprocess, csv, io
 import fitz
@@ -31,8 +32,7 @@ def best(LS, ref, need):
         if s > bs: bs, bb = s, box
     return bb if bs >= need else None
 def one(n):
-    out = "pos/" + n + ".json"
-    if os.path.exists(out): return
+    if os.path.exists("pos/" + n + ".json"): return
     src = json.load(open("sxsrc/" + n + ".json"))
     d = get(n + ".pdf")
     if not d: print("MISSING", n, flush=True); return
@@ -54,9 +54,14 @@ def one(n):
             b = best(LS, ref, 3)
             Q.append([max(2, b[0] - 4), b[1]] if b else 0)
         res[pg] = {"k": K, "q": Q}
-    os.makedirs("pos", exist_ok=True); json.dump(res, open(out, "w"))
+    os.makedirs("out", exist_ok=True); json.dump(res, open("out/" + n + ".json", "w"))
     print("done", n, sum(1 for v in res.values() for x in v["k"] if x), "k", sum(1 for v in res.values() for x in v["q"] if x), "q", flush=True)
-    subprocess.run("git add pos && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm 'sx-pos: %s' && for i in 1 2 3 4 5 6; do git pull -q --rebase origin sx-text && git push -q origin HEAD:sx-text && break; sleep $((RANDOM %% 20 + 5)); done" % n, shell=True)
+    push()
+def push():
+    for t in range(8):
+        r = subprocess.run("git fetch -q origin sx-text && git reset -q --hard FETCH_HEAD && mkdir -p pos && for f in out/*.json; do b=$(basename $f); [ -e pos/$b ] || cp $f pos/$b; done && git add pos && (git diff --cached --quiet || git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm sx-pos) && git push -q origin HEAD:sx-text", shell=True)
+        if r.returncode == 0: return
+        time.sleep(5 + t * 7)
 k, m = int(sys.argv[1]), int(sys.argv[2])
 books = sorted(f[:-5] for f in os.listdir("sxsrc") if f.endswith(".json"))
 books = [b for b in books if not os.path.exists("pos/" + b + ".json")]
