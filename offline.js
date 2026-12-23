@@ -82,6 +82,12 @@ function offBundleList(g, bookIds) {
   if (g >= 5) add("manual.js", "أسئلة مقالية يدوية لجزئيات الكتاب");
   /* المقالي: ملف لكل صف ١–١٢ (مرحلة ٨ شملت ١–٤) */
   add("essay-g" + g + ".js", "بنك الأسئلة المقالية", { alt: "essay.js" });
+  /* الكتب التفاعلية للعلوم: القارئ والتجارب وطبقة كل كتاب من كتب الصف */
+  add("pdfview.js", "قارئ الكتب والتجارب التفاعلية", { opt: 1 });
+  add("sim.js", "التجارب التفاعلية", { opt: 1 });
+  add("sx/index.js", "التجارب التفاعلية", { opt: 1 });
+  var ix = window.__SX_INDEX, pre = "ict-g" + (g < 10 ? "0" : "") + g + "-";
+  if (ix) Object.keys(ix).forEach(function (k) { if (k.indexOf(pre) === 0) add("sx/" + k + ".js", "تفاعل كتب العلوم", { opt: 1 }); });
   return L;
 }
 
@@ -211,6 +217,11 @@ if (typeof document !== "undefined" && typeof window !== "undefined") {
              effectiveType: c.effectiveType || "" };
   }
   function offList(g) {
+    if (!window.__SX_INDEX && !offList.sx) {
+      offList.sx = 1; var sc = document.createElement("script"); sc.src = "/sx/index.js";
+      sc.onload = function () { if (document.getElementById("offcard") && window.offCard) window.offCard(); };
+      document.head.appendChild(sc);
+    }
     return offBundleList(g, (typeof booksOf === "function" ? booksOf(g) : [])
       .map(function (b) { return b.id; }));
   }
