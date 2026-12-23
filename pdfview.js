@@ -206,6 +206,46 @@
     }).catch(function () {});
   }
   /* شريط تحت الصفحة: مصطلحات الصفحة + أسئلتها؛ ودبابيس على الأشكال تفتحها مكبّرة */
+  function quizPool(sx, n) {
+    var out = [], seen = {}, P = sx.p || {}, keys = Object.keys(P).map(Number).sort(function (a, b) { return a - b; });
+    var i0 = keys.indexOf(n); if (i0 < 0) return out;
+    function addPg(k) {
+      var pd = P[k]; if (!pd) return;
+      (pd.q || []).forEach(function (q) { if (!seen[q.q]) { seen[q.q] = 1; out.push(q); } });
+      (pd.x || []).forEach(function (x) { if (x.q && x.q.q && !seen[x.q.q]) { seen[x.q.q] = 1; out.push(x.q); } });
+    }
+    addPg(keys[i0]);
+    for (var d = 1; out.length < 10 && d < keys.length; d++) { if (keys[i0 + d] != null) addPg(keys[i0 + d]); if (out.length < 10 && keys[i0 - d] != null) addPg(keys[i0 - d]); }
+    return out.slice(0, 10);
+  }
+  function runQuiz(pool) {
+    var c = document.querySelector(".px-card");
+    if (!c) { c = document.createElement("div"); c.className = "px-card"; c.setAttribute("role", "dialog"); document.body.appendChild(c); }
+    c.classList.remove("sim");
+    var k = 0, ok = 0;
+    function close() { c.remove(); }
+    function step() {
+      if (k >= pool.length) {
+        c.innerHTML = '<button type="button" class="px-x" aria-label="إغلاق">×</button><div class="px-done"><div class="big">' + (ok === pool.length ? "🏆" : "🎉") + "</div><h4>نتيجتك " + ar(ok) + " من " + ar(pool.length) + '</h4><p class="px-m">' + (ok === pool.length ? "ممتاز، أتقنت هذا الجزء." : "راجع صفحات هذا الجزء ثم أعد الاختبار.") + '</p><div class="px-nv"><button type="button" class="btn sm" data-r>أعد الاختبار</button></div></div>';
+        c.querySelector(".px-x").onclick = close; c.querySelector("[data-r]").onclick = function () { k = 0; ok = 0; step(); };
+        return;
+      }
+      var q = pool[k], ops = shuf(q.o.map(function (t, j) { return [t, j === 0]; }));
+      c.innerHTML = '<button type="button" class="px-x" aria-label="إغلاق">×</button><h4>اختبر فهمك</h4><small class="px-m">' + ar(k + 1) + " من " + ar(pool.length) + "</small><p>" + esc(q.q) + '</p><div class="px-o">' + ops.map(function (x) { return '<button type="button" data-ok="' + (x[1] ? 1 : 0) + '">' + esc(x[0]) + "</button>"; }).join("") + '</div><div class="px-why" hidden></div><div class="px-nv" hidden><button type="button" class="btn sm" data-n>' + (k < pool.length - 1 ? "التالي" : "النتيجة") + "</button></div>";
+      c.querySelector(".px-x").onclick = close;
+      c.querySelectorAll("[data-ok]").forEach(function (b) {
+        b.onclick = function () {
+          var good = b.getAttribute("data-ok") === "1";
+          c.querySelectorAll("[data-ok]").forEach(function (y) { y.disabled = true; if (y.getAttribute("data-ok") === "1") y.classList.add("ok"); });
+          if (good) { ok++; if (window.dayT) try { dayT("q", 10); if (window.save) save(); } catch (e) {} } else b.classList.add("no");
+          var w = c.querySelector(".px-why"); w.hidden = false; w.textContent = q.ex || ("الإجابة الصحيحة: " + q.o[0]);
+          c.querySelector(".px-nv").hidden = false;
+        };
+      });
+      c.querySelector("[data-n]").onclick = function () { k++; step(); };
+    }
+    step();
+  }
   function decorate(sx, key, n, slot, doc, onFS) {
     var pd = sx.p && sx.p[n]; if (!pd || slot.__sx) return; slot.__sx = 1;
     if (pd.f && pd.f.length && !slot.__pins) { slot.__pins = 1; addPins(pd.f, slot, n, onFS); }
@@ -240,6 +280,14 @@
     bar.innerHTML = '<button type="button" class="px-bar"></button>';
     slot.parentNode.insertBefore(bar, slot.nextSibling);
     var bb = bar.querySelector(".px-bar");
+    /* مثل كتاب الدراسات: «اختبر فهمك» بأسئلة من هذه الصفحة وما حولها في الكتاب نفسه */
+    var pool = quizPool(sx, n);
+    if (pool.length >= 3) {
+      var qb = document.createElement("button"); qb.type = "button"; qb.className = "px-bar px-qz";
+      qb.innerHTML = '<b>✨</b>اختبر فهمك: ' + ar(pool.length) + " أسئلة من الكتاب، بتصحيح فوري";
+      qb.onclick = function () { runQuiz(pool); };
+      bar.appendChild(qb);
+    }
     function upd() {
       var left = it.filter(function (o) { return !done(o); }).length;
       var nsim = it.filter(function (o) { return SIMT[o.t] && !done(o); }).length;
