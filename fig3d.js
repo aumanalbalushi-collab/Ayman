@@ -6,7 +6,7 @@
 
   /* ===== محرك صغير: كرات مظللة بمنظور، تدوير باللمس ===== */
   function engine(cv) {
-    var g = cv.getContext("2d"), W = 0, H = 0, dpr = 1, rotY = -0.5, rotX = 0.35, drag = null, auto = 1;
+    var g = cv.getContext("2d"); g.direction = "ltr"; var W = 0, H = 0, dpr = 1, rotY = -0.5, rotX = 0.35, drag = null, auto = 1;
     function size() {
       dpr = Math.min(2, window.devicePixelRatio || 1);
       W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -15,7 +15,7 @@
       var cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
       var x = p[0] * cy - p[2] * sy, z = p[0] * sy + p[2] * cy;
       var y = p[1] * cx - z * sx; z = p[1] * sx + z * cx;
-      var f = 9 / (9 + z), sc = Math.min(W, H) / 8.2;
+      var f = 9 / (9 + z), sc = Math.min(W, H) / 9.2;
       return { x: W / 2 + x * sc * f, y: H / 2 - y * sc * f, z: z, s: sc * f };
     }
     function down(e) { var t = e.touches ? e.touches[0] : e; drag = { x: t.clientX, y: t.clientY }; auto = 0; }
@@ -32,7 +32,7 @@
       size: size,
       frame: function (dt, items, lines) {
         if (auto) rotY += dt * 0.25;
-        g.clearRect(0, 0, W, H);
+        g.direction = "ltr"; g.clearRect(0, 0, W, H);
         var P = items.map(function (it) { var q = proj(it.p); q.it = it; return q; });
         (lines || []).forEach(function (l) {
           var a = proj(l.a), b = proj(l.b);
@@ -73,7 +73,7 @@
     }
     function find(a, b, c) { for (var n = 0; n < ions.length; n++) { var p = ions[n].g; if (p[0] === a * s && p[1] === b * s && p[2] === c * s) return ions[n]; } }
     var C = find(1, 1, 0), A = find(-1, 1, 1);               /* كاتيون وأنيون على سطح الشبكة */
-    C.out = [3.0, 1.7, 0.2]; A.out = [-3.0, 1.7, 0.4];        /* موقعهما بعد الذوبان */
+    C.out = [2.7, 0.9, 0.3]; A.out = [-2.7, 0.9, 0.5];        /* موقعهما بعد الذوبان */
     var dirsC = [[1, 0, 0], [0, 1, 0], [0.4, 0.3, 0.86], [0.4, 0.3, -0.86], [0, -1, 0], [-1, 0, 0]];
     var dirsA = [[-1, 0, 0], [0, 1, 0], [-0.4, 0.3, 0.86], [-0.4, 0.3, -0.86], [0, -1, 0], [1, 0, 0]];
     function nrm(v) { var l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; }
@@ -110,7 +110,7 @@
     function lerp(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
     function ez(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
     return {
-      title: "ذوبان مركب أيوني في الماء", ref: "الشكل ٣-٩ · كيمياء ١٢ · الفصل الأول · ص ١٢٢", steps: steps,
+      title: "ذوبان مركب أيوني في الماء", ref: "الشكل ٣-٩ · كيمياء ١٢ ف١ · ص ١٢٢", steps: steps,
       build: function (from, to, t, time) {
         var e = ez(t), it = [], ln = [], step = to;
         ions.forEach(function (io) {
@@ -153,8 +153,8 @@
     ov.innerHTML = '<div class="f3-top"><button type="button" class="f3-back">العودة إلى الكتاب</button><div class="f3-tt"><b></b><small></small></div></div>' +
       '<canvas class="f3-cv"></canvas><div class="f3-hint">اسحب بإصبعك لتدوير الشكل</div>' +
       '<div class="f3-cap"><div class="f3-dots"></div><h4></h4><p></p></div>' +
-      '<div class="f3-ctl"><button type="button" data-a="r" aria-label="من البداية">⟲</button><button type="button" data-a="b" aria-label="الخطوة السابقة">›</button>' +
-      '<button type="button" data-a="p" class="f3-play" aria-label="تشغيل"></button><button type="button" data-a="n" aria-label="الخطوة التالية">‹</button></div>';
+      '<div class="f3-ctl"><button type="button" data-a="r" aria-label="من البداية">⟲</button><button type="button" data-a="b" aria-label="الخطوة السابقة">→</button>' +
+      '<button type="button" data-a="p" class="f3-play" aria-label="تشغيل"></button><button type="button" data-a="n" aria-label="الخطوة التالية">←</button></div>';
     document.body.appendChild(ov); document.documentElement.classList.add("f3-lock");
     ov.querySelector(".f3-tt b").textContent = F.title; ov.querySelector(".f3-tt small").textContent = F.ref;
     var cv = ov.querySelector("canvas"), E = engine(cv), cur = 0, from = 0, t = 1, play = true, hold = 0, last = 0, time = 0, alive = true;
