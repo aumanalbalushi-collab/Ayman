@@ -11,7 +11,7 @@
    ٥) خط Tajawal اللاتيني precache أيضاً (أرقام/إنجليزية دون نت).
    ٦) صفحة أوفلاين صادقة: ما يعمل وما لا يعمل (PDF الوزارة الخارجي).
    لا تتبع ولا طلبات لغير ما يطلبه التطبيق أصلاً. */
-const V="manhaj-shell-v54",RT="manhaj-rt-v1",PG="manhaj-pages-v1",DATA="manhaj-data-v1",GRADE="manhaj-grade-v1";
+const V="manhaj-shell-v55",RT="manhaj-rt-v1",PG="manhaj-pages-v1",DATA="manhaj-data-v1",GRADE="manhaj-grade-v1";
 const KEEP=[V,RT,PG,DATA,GRADE];
 const SHELL=["./","index.html","bip.js","app.css","app.js","data-core.js","manifest.json",
  "fonts/tajawal-arabic-400-v1.woff2","fonts/tajawal-arabic-500-v1.woff2","fonts/tajawal-arabic-700-v1.woff2","fonts/tajawal-arabic-800-v1.woff2",
@@ -46,7 +46,7 @@ self.addEventListener("fetch",e=>{
  const r=e.request;if(r.method!=="GET")return;
  const u=new URL(r.url);
  if(u.origin===location.origin){
-  if(u.pathname.startsWith("/api/"))return; // كتب الوزارة: الشبكة مباشرة (طلبات أجزاء الملف)
+  if(u.pathname.startsWith("/api/")||u.pathname.startsWith("/_vercel/"))return; // كتب الوزارة: الشبكة مباشرة (طلبات أجزاء الملف)
   // تحميل الحزمة الصريح: الشبكة فقط، والصفحة تحفظ في كاش الصف بنفسها
   if(r.headers.get("x-manhaj-offline")){e.respondWith(fetch(r,{cache:"reload"}));return}
   if(CHUNK.test(u.pathname)){e.respondWith(chunkResponse(e,r).catch(()=>Response.error()));return}
