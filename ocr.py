@@ -33,7 +33,8 @@ def one(f):
     save(f)
 def save(f):
     subprocess.run("git add txt && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm 'sx-text: %s' && for i in 1 2 3 4 5 6; do git pull -q --rebase origin sx-text && git push -q origin HEAD:sx-text && break; sleep $((RANDOM %% 20 + 5)); done" % f, shell=True)
-lst, k, n = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
-books = [x.strip() for x in open(lst) if x.strip()]
-for i, f in enumerate(books):
+if __name__ == "__main__":
+  lst, k, n = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+  books = [x.strip() for x in open(lst) if x.strip()]
+  for i, f in enumerate(books):
     if i % n == k: one(f)
