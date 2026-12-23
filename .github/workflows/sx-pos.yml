@@ -1,0 +1,20 @@
+name: sx-pos
+on:
+  push:
+    branches: [sx-text]
+    paths: [".github/workflows/sx-pos.yml", "pos.py"]
+permissions:
+  contents: write
+concurrency: { group: sx-pos, cancel-in-progress: false }
+jobs:
+  pos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix: { k: [0, 1, 2, 3, 4, 5, 6, 7] }
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-ara >/dev/null && pip install -q pymupdf
+      - run: python3 pos.py ${{ matrix.k }} 8
