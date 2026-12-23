@@ -4,7 +4,7 @@ import fitz
 sys.path.insert(0, ".")
 from ocr import get
 def ocr(png):
-    r = subprocess.run(["tesseract", png, "-", "-l", "ara", "--psm", "6", "--oem", "1"], capture_output=True, text=True, timeout=300)
+    r = subprocess.run(["tesseract", png, "-", "-l", "ara+eng", "--psm", "6", "--oem", "1"], capture_output=True, text=True, timeout=300)
     return r.stdout
 for f in [x.strip() for x in open(sys.argv[1]) if x.strip()]:
     out = "txt2/" + f[:-4] + ".json"
