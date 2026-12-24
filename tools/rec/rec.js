@@ -18,4 +18,4 @@ await openAt(40);await tap('البروموثايمول');for(let i=0;i<19;i++){a
 await openAt(46);await tap('أضف AgCl');await shot('l4a');await tap('أضف محلول NaCl');await p.waitForTimeout(2000);await shot('l4b');await back();
 // 5 buffer
 await openAt(54);await tap('قطرة HCl');await tap('قطرة HCl');await tap('قطرة NaOH');await shot('l5a');await tap('إلى السؤال');await p.locator('.f3-opts button').first().click();await p.waitForTimeout(1200);await shot('l5b');await back();
-console.log('errs',JSON.stringify(errs));await c.close();await b.close();})().catch(e=>{console.log('ERR',e.message);process.exit(1)});
+console.log('errs',JSON.stringify(errs));for(const o of [{a:'hit',f:0},{a:'read'}]){const x=await fetch('https://manhaj-sigma.vercel.app/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});console.log('API',o.a,x.status,(await x.text()).slice(0,80));}await c.close();await b.close();})().catch(e=>{console.log('ERR',e.message);process.exit(1)});
