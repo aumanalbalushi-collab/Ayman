@@ -347,7 +347,7 @@
       meter(g, W * .08 + bw / 2 - 48, by - 56, pB().toFixed(2), "pH تقريبي"); meter(g, W * .58 + bw / 2 - 48, by - 56, pW().toFixed(2), "pH تقريبي");
       var bx = W * .08 + bw * .22, base = by + bh - 6, sc = (bh * .55) / 1e-2;   /* عمودا الحمض وقاعدته المرافقة */
       g.fillStyle = "#E58C9A"; g.fillRect(bx, base - HA * sc, bw * .22, HA * sc); g.fillStyle = "#A78BDA"; g.fillRect(bx + bw * .3, base - A * sc, bw * .22, A * sc);
-      txt(g, "CH₃COOH", bx + bw * .11, base + 30, 9, "#FFC9D1"); txt(g, "CH₃COO⁻", bx + bw * .41, base + 30, 9, "#D9CBFF");
+      txt(g, "CH₃COOH", bx + bw * .11, base - HA * sc - 10, 9, "#FFC9D1"); txt(g, "CH₃COO⁻", bx + bw * .41, base - A * sc - 10, 9, "#D9CBFF");
     });
   }
   var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer };
