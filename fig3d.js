@@ -219,8 +219,8 @@
       now = t; var g = L.g, W = L.W(), H = L.H(), r = R[k], cy = H * .45, xa = W * .3, xb = W * .7, e = st ? Math.min(1, (t - t0) / 1.4) : 0;
       ball(g, xa, cy, 34, r.ca, st && e >= 1 ? r.pa : r.a); ball(g, xb, cy, 34, r.cb, st && e >= 1 ? r.pb : r.b);
       var from = r.give === 0 ? xa : xb, to = r.give === 0 ? xb : xa, px = st ? from + (to - from) * e : from;
-      ball(g, px, cy - 44 + Math.sin(t * 3) * 3, 14, CH, "H⁺", "#223");
-      if (st && e >= 1) { txt(g, r.give === 0 ? "حمض" : "قاعدة", xa, cy + 56, 13, "#FFD45A"); txt(g, r.give === 0 ? "قاعدة" : "حمض", xb, cy + 56, 13, "#FFD45A"); txt(g, r.eq, W / 2, H * .85, 13, "#DDE6FF"); }
+      if (e < 1) ball(g, px, cy - 44 + Math.sin(t * 3) * 3, 14, CH, "H⁺", "#223");
+      if (st && e >= 1) { txt(g, r.a + (r.give === 0 ? " حمض" : " قاعدة") + "   ·   " + r.b + (r.give === 0 ? " قاعدة" : " حمض"), W / 2, H * .14, 14, "#FFD45A"); txt(g, r.eq, W / 2, H * .85, 13, "#DDE6FF"); }
     });
     ask();
   }
