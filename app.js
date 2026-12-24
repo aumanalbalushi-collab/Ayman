@@ -1605,24 +1605,22 @@ window.addEventListener("hashchange",route);
 route();
 if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){var had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(!had||document.querySelector(".updb"))return;var d=document.createElement("div");d.className="updb";d.setAttribute("role","status");d.innerHTML="<span>وصل تحديث جديد لمنهج. حدّث متى ما ناسبك — تقدّمك محفوظ.</span><span class=\"sp\"></span>";var b=document.createElement("button");b.className="btn sm gold";b.textContent="تحديث الآن";b.onclick=function(){location.reload()};var x=document.createElement("button");x.className="btn sm ghost";x.textContent="لاحقاً";x.onclick=function(){d.remove()};d.appendChild(b);d.appendChild(x);document.body.appendChild(d)});navigator.serviceWorker.register("sw.js").then(function(r){r.update();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")r.update()})}).catch(function(){})})}
 
-/* ===== عدّاد المستخدمين (للمعلم فقط): الرابط #/stats، والكود يُتحقق منه في الخادم ===== */
+/* ===== عدّاد المستخدمين (للمعلم فقط): الرابط #/stats. كل فتحة للتطبيق تُعدّ بلا أي بيانات شخصية ===== */
+(function(){try{if(location.protocol.indexOf("http")!==0)return;var d=new Date(Date.now()+144e5).toISOString().slice(0,10),f=0;try{if(localStorage.getItem("mj_seen_day")!==d){localStorage.setItem("mj_seen_day",d);f=1}}catch(e){}
+ fetch("/api/stats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({a:"hit",f:f}),keepalive:true}).catch(function(){})}catch(e){}})();
 function vStats(){
- var saved="";try{saved=localStorage.getItem("mj_stats_code")||""}catch(e){}
- frame('<div class="card"><h2 style="margin:0 0 6px">عدّاد مستخدمي التطبيق</h2><p class="sub" style="margin:0 0 12px">للمعلم فقط. الأرقام بلا أسماء ولا بيانات شخصية، وتبدأ من ٢٣ ديسمبر ٢٠٢٦.</p>'+
-  '<div class="row" style="gap:8px;flex-wrap:wrap"><input id="stc" type="password" autocomplete="current-password" placeholder="كود العدّاد" style="flex:1;min-width:160px;padding:12px;border-radius:12px;border:1px solid var(--line,#ccc);font:inherit">'+
-  '<button class="btn" id="stb">اعرض الأرقام</button></div><div id="sto" style="margin-top:14px"></div></div>');
- var inp=$("#stc"),out=$("#sto");inp.value=saved;
+ var key="";try{key=localStorage.getItem("mj_stats_key")||""}catch(e){}
+ frame('<div class="card"><h2 style="margin:0 0 6px">عدّاد مستخدمي التطبيق</h2><p class="sub" style="margin:0 0 12px">للمعلم فقط، ويفتح على جهازه وحده. الأرقام بلا أسماء ولا بيانات شخصية، وتبدأ من ٢٣ ديسمبر ٢٠٢٦.</p><div id="sto"></div></div>');
+ var out=$("#sto");
  function cell(t,o){return '<div class="card" style="margin:0;padding:12px;text-align:center"><div class="sub">'+t+'</div><div style="font-size:28px;font-weight:800">'+AR(o.visitors)+'</div><div class="sub">زائر · '+AR(o.pageviews)+' فتحة</div></div>'}
- function go(){
-  var c=inp.value.trim();if(!c){out.textContent="اكتب الكود.";return}
-  out.textContent="جارٍ الجلب…";
-  fetch("/api/stats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:c}),cache:"no-store"}).then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})}).then(function(x){
-   if(x.s===403){out.textContent="الكود غير صحيح.";try{localStorage.removeItem("mj_stats_code")}catch(e){}return}
-   if(x.s===503){out.textContent="العدّاد يحتاج إعداده في Vercel أولًا (STATS_CODE وVERCEL_STATS_TOKEN).";return}
+ function call(o){return fetch("/api/stats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o),cache:"no-store"}).then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})})}
+ function claim(){out.innerHTML='<p>هذا الجهاز غير مسجّل بعد. سجّله ليصير العدّاد يفتح عليه وحده، وبعدها لا يقدر أي جهاز آخر يسجّل.</p><button class="btn" id="stc">سجّل هذا الجهاز</button>';
+  $("#stc").onclick=function(){out.textContent="جارٍ التسجيل…";call({a:"claim"}).then(function(x){if(x.s===200&&x.j.key){try{localStorage.setItem("mj_stats_key",x.j.key)}catch(e){}key=x.j.key;show()}else out.textContent="العدّاد مسجّل على جهاز آخر."}).catch(function(){out.textContent="لا يوجد اتصال بالإنترنت."})}}
+ function show(){out.textContent="جارٍ الجلب…";call({a:"read",key:key}).then(function(x){
+   if(x.s===409)return claim();
+   if(x.s===403){out.textContent="العدّاد مسجّل على جهاز آخر، ويفتح هناك فقط.";return}
    if(x.s!==200){out.textContent="تعذّر جلب الأرقام الآن، جرّب بعد قليل.";return}
-   try{localStorage.setItem("mj_stats_code",c)}catch(e){}
-   var j=x.j;out.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+cell("اليوم",j.today)+cell("آخر ٧ أيام",j.week)+cell("آخر ٣٠ يومًا",j.month)+cell("منذ البداية",j.all)+'</div><p class="sub" style="margin:10px 0 0">«زائر» = جهاز مختلف في اليوم، فالجهاز نفسه في يومين يُحسب مرتين. الأرقام تتأخر دقائق قليلة.</p>';
-  }).catch(function(){out.textContent="لا يوجد اتصال بالإنترنت."});
- }
- $("#stb").onclick=go;inp.onkeydown=function(e){if(e.key==="Enter")go()};if(saved)go();
+   var j=x.j;out.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+cell("اليوم",j.today)+cell("آخر ٧ أيام",j.week)+cell("آخر ٣٠ يومًا",j.month)+cell("منذ البداية",j.all)+'</div><p class="sub" style="margin:10px 0 0">«زائر» = جهاز مختلف في اليوم، و«فتحة» = كل مرة يُفتح فيها التطبيق. الأرقام تقريبية وتتأخر حتى ١٠ دقائق.</p>';
+  }).catch(function(){out.textContent="لا يوجد اتصال بالإنترنت."})}
+ show();
 }

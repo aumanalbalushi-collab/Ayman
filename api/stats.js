@@ -1,38 +1,50 @@
-/* عدّاد مستخدمي التطبيق للمعلم فقط: يقرأ أرقام Vercel Web Analytics (بلا أسماء ولا بيانات شخصية).
-   يُفتح بكود يضعه المعلم بنفسه في متغير STATS_CODE في إعدادات Vercel، ويُقارن هنا في الخادم.
-   VERCEL_STATS_TOKEN: رمز قراءة ينشئه المعلم في حسابه على Vercel. لا يخرج أي منهما للمتصفح. */
+/* عدّاد مستخدمي التطبيق للمعلم فقط، بلا أسماء ولا بيانات شخصية، ومحفوظ في مخزن Blob الخاص بالمشروع.
+   - كل فتحة للتطبيق ترسل {a:"hit", f:1 إن كانت أول فتحة لهذا الجهاز اليوم}.
+   - العدّ يُجمع في الذاكرة ويُكتب كل ١٠ دقائق تقريبًا ليبقى ضمن حدود الخطة المجانية، فالأرقام تقريبية.
+   - العرض لجهاز المعلم فقط: أول جهاز يضغط «سجّل هذا الجهاز» يأخذ مفتاحًا عشوائيًا يُحفظ عنده،
+     ولا يُحفظ في الخادم إلا بصمته (sha256)، وبعدها لا يُقبل تسجيل جهاز آخر. */
 const crypto = require("crypto");
-const TEAM = "team_VPaWPIQWmowOqDghFvAPHtTs", PROJECT = "prj_xAQzMBn0HRRgGuFmCMA17LfQFl7Q";
-const START = "2026-12-23T00:00:00.000Z";
-function same(a, b) {
-  const x = crypto.createHash("sha256").update(String(a)).digest(), y = crypto.createHash("sha256").update(String(b)).digest();
-  return crypto.timingSafeEqual(x, y);
-}
-async function count(since, until, token) {
-  const u = "https://api.vercel.com/v1/query/web-analytics/visits/count?projectId=" + PROJECT + "&teamId=" + TEAM +
-    "&since=" + encodeURIComponent(since) + "&until=" + encodeURIComponent(until);
-  const r = await fetch(u, { headers: { Authorization: "Bearer " + token } });
-  if (!r.ok) throw new Error("analytics " + r.status);
-  const j = await r.json(); const d = (j && j.data) || {};
-  return { visitors: d.visitors || 0, pageviews: d.pageviews || 0 };
-}
-module.exports = async (req, res) => {
-  res.setHeader("Cache-Control", "no-store");
-  res.setHeader("Content-Type", "application/json; charset=utf-8");
-  if (req.method !== "POST") { res.statusCode = 405; return res.end("{}"); }
-  const CODE = process.env.STATS_CODE, TOKEN = process.env.VERCEL_STATS_TOKEN;
-  if (!CODE || CODE.length < 6 || !TOKEN) { res.statusCode = 503; return res.end(JSON.stringify({ e: "setup" })); }
-  let body = "";
-  for await (const ch of req) { body += ch; if (body.length > 2000) break; }
-  let code = ""; try { code = String(JSON.parse(body).code || ""); } catch (e) {}
-  if (!same(code, CODE)) { await new Promise(r => setTimeout(r, 1200)); res.statusCode = 403; return res.end(JSON.stringify({ e: "code" })); }
+const H = s => crypto.createHash("sha256").update(String(s)).digest("hex");
+const TOK = () => process.env.BLOB_READ_WRITE_TOKEN || "";
+function host() { const m = TOK().match(/^vercel_blob_rw_([A-Za-z0-9]+)_/); return m ? "https://" + m[1].toLowerCase() + ".public.blob.vercel-storage.com/" : null; }
+const dir = () => "stats/" + H(TOK() + "|manhaj-stats").slice(0, 24) + "/";
+const SEED = { "2026-12-23": [80, 118], "2026-12-24": [43, 86] };       /* أرقام Vercel Analytics قبل تشغيل هذا العدّاد */
+const day = (t) => new Date((t || Date.now()) + 4 * 36e5).toISOString().slice(0, 10);   /* يوم مسقط */
+let P = {}, last = Date.now();
+async function get(name) { const h = host(); if (!h) return null; try { const r = await fetch(h + dir() + name + "?t=" + Date.now(), { cache: "no-store" }); return r.ok ? await r.json() : null; } catch (e) { return null; } }
+async function save(name, obj) { const { put } = require("@vercel/blob"); await put(dir() + name, JSON.stringify(obj), { access: "public", addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60, contentType: "application/json" }); }
+async function flush() {
+  if (!Object.keys(P).length) return; const add = P; P = {}; last = Date.now();
   try {
-    const now = new Date(), iso = now.toISOString(), day = 864e5;
-    const t0 = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())).toISOString();
-    const [today, week, month, all] = await Promise.all([
-      count(t0, iso, TOKEN), count(new Date(now - 7 * day).toISOString(), iso, TOKEN),
-      count(new Date(now - 30 * day).toISOString(), iso, TOKEN), count(START, iso, TOKEN)
-    ]);
-    res.end(JSON.stringify({ today, week, month, all, since: START, at: iso }));
-  } catch (e) { res.statusCode = 502; res.end(JSON.stringify({ e: "analytics" })); }
+    const all = (await get("all.json")) || { days: Object.assign({}, SEED) };
+    for (const d in add) { const c = all.days[d] || [0, 0]; all.days[d] = [c[0] + add[d][0], c[1] + add[d][1]]; }
+    await save("all.json", all);
+  } catch (e) { for (const d in add) { const c = P[d] || [0, 0]; P[d] = [c[0] + add[d][0], c[1] + add[d][1]]; } }
+}
+function sum(days, from) { let v = 0, p = 0; for (const d in days) if (d >= from) { v += days[d][0]; p += days[d][1]; } return { visitors: v, pageviews: p }; }
+const ok = (res, o, s) => { res.statusCode = s || 200; res.end(JSON.stringify(o)); };
+module.exports = async (req, res) => {
+  res.setHeader("Cache-Control", "no-store"); res.setHeader("Content-Type", "application/json; charset=utf-8");
+  if (req.method !== "POST") return ok(res, {}, 405);
+  if (!host()) return ok(res, { e: "setup" }, 503);
+  let body = ""; for await (const ch of req) { body += ch; if (body.length > 2000) break; }
+  let b = {}; try { b = JSON.parse(body) || {}; } catch (e) {}
+  if (b.a === "hit") {
+    const d = day(), c = P[d] || [0, 0]; P[d] = [c[0] + (b.f ? 1 : 0), c[1] + 1];
+    if (Date.now() - last > 10 * 60000) await flush();
+    return ok(res, { ok: 1 });
+  }
+  const owner = await get("owner.json");
+  if (b.a === "claim") {
+    if (owner && owner.h) { await new Promise(r => setTimeout(r, 1200)); return ok(res, { e: "taken" }, 403); }
+    const key = crypto.randomBytes(24).toString("hex");
+    await save("owner.json", { h: H(key), at: new Date().toISOString() });
+    return ok(res, { key });
+  }
+  if (!owner || !owner.h) return ok(res, { e: "unclaimed" }, 409);
+  const x = Buffer.from(H(String(b.key || ""))), y = Buffer.from(owner.h);
+  if (x.length !== y.length || !crypto.timingSafeEqual(x, y)) { await new Promise(r => setTimeout(r, 1200)); return ok(res, { e: "key" }, 403); }
+  await flush();
+  const all = (await get("all.json")) || { days: Object.assign({}, SEED) }, D = all.days, now = Date.now(), dd = 864e5;
+  ok(res, { today: sum(D, day(now)), week: sum(D, day(now - 6 * dd)), month: sum(D, day(now - 29 * dd)), all: sum(D, "0"), since: "2026-12-23" });
 };
