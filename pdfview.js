@@ -247,7 +247,11 @@
     step();
   }
   /* أشكال الكتاب ثلاثية الأبعاد: زر على الشكل نفسه يفتح محاكاة بخطوات (fig3d.js يُحمَّل عند الضغط) */
-  var FIG3 = { "ict-g12-cls12-chem-p1": { "124": [{ id: "hyd", x: 50, y: 82, t: "شاهد الشكل ٣-٩ ثلاثي الأبعاد" }] } }, F3P = null;
+  var FIG3 = { "ict-g12-cls12-chem-p1": {
+    "23": [{ id: "prot", x: 50, y: 82, t: "جرّب: من يمنح البروتون؟" }], "24": [{ id: "prot", x: 50, y: 33, t: "جرّب: من يمنح البروتون؟" }],
+    "32": [{ id: "ph", x: 24, y: 20, t: "جرّب: قِس pH بنفسك" }], "40": [{ id: "titr", x: 25, y: 48, t: "جرّب المعايرة بنفسك" }],
+    "46": [{ id: "agcl", x: 50, y: 70, t: "جرّب: محلول AgCl المشبع" }], "54": [{ id: "buf", x: 50, y: 25, t: "جرّب: المحلول المنظم" }],
+    "124": [{ id: "hyd", x: 50, y: 82, t: "جرّب: أذب المركب الأيوني بنفسك" }] } }, F3P = null;
   function loadF3() {
     if (window.__FIG3D) return Promise.resolve(window.__FIG3D);
     if (!F3P) F3P = new Promise(function (ok) { var sc = document.createElement("script"); sc.src = "/fig3d.js?v=1"; sc.onload = function () { ok(window.__FIG3D || null); }; sc.onerror = function () { F3P = null; ok(null); }; document.head.appendChild(sc); });

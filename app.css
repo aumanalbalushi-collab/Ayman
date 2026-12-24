@@ -1509,3 +1509,7 @@ html.f3-lock,html.f3-lock body{overflow:hidden}
 .f3-opts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .f3-opts button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;padding:11px;font:800 14px Tajawal,system-ui,sans-serif;text-align:right;cursor:pointer}
 .f3-opts button.ok{background:#1E8A4C;border-color:#1E8A4C}.f3-opts button.no{background:#8A1E1E;border-color:#8A1E1E;opacity:.7}
+.lb-ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+.lb-ctl button{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:10px 14px;font:800 13.5px Tajawal,system-ui,sans-serif;cursor:pointer}
+.lb-ctl button.pri{background:#D7A649;color:#0C1B3A;border-color:#D7A649}.lb-ctl button.alt{opacity:.75}
+.f3-ov.lb .f3-cap{min-height:96px}
