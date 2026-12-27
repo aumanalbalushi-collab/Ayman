@@ -8,5 +8,5 @@ async function openAt(pg){await inp.fill(String(pg));await inp.press('Enter');aw
 async function tap(t){await p.locator('.lb-ctl button',{hasText:t}).first().click();await p.waitForTimeout(1300);}
 async function shot(n){await p.screenshot({path:'out/'+n+'.png'});}
 async function back(){await p.locator('.f3-back').click();await p.waitForTimeout(800);}
-await p.goto(B+'/#/zwi/627/934');await p.waitForTimeout(8000);await shot('note1');console.log('NOTE',await p.evaluate(()=>{const n=document.querySelector('[role=note]');return n?n.innerText.slice(0,60):'none'}));
+await p.goto(B+'/');await p.waitForTimeout(2000);await p.goto(B+'/#/pdf/'+encodeURIComponent('12|الكيمياء - كتاب الطالب - الصف الثاني عشر - الفصل الأول'));await p.waitForTimeout(9000);for(const pg of [88,94,101]){await openAt(pg);await p.waitForTimeout(1500);await shot('live'+pg);await back();}
 console.log('errs',JSON.stringify(errs));for(const o of [{a:'read'}]){const x=await fetch('https://manhaj-sigma.vercel.app/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});console.log('API',o.a,x.status,(await x.text()).slice(0,80));}await c.close();await b.close();})().catch(e=>{console.log('ERR',e.message);process.exit(1)});
