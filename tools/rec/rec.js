@@ -15,3 +15,4 @@ await openAt(83);await tap('الخارصين في');await p.waitForTimeout(4500)
 await openAt(85);await tap('ماء الكلور');await tap('محلول KBr');await p.waitForTimeout(3000);await shot('h1');await tap('تجربة أخرى');await tap('ماء اليود');await tap('محلول KBr');await p.waitForTimeout(2000);await shot('h2');await tap('تجربة أخرى');await tap('ماء البروم');await tap('محلول KI');await p.waitForTimeout(2500);await shot('h3');await tap('إلى السؤال');await opt();await shot('h4');await back();
 console.log('errs',JSON.stringify(errs));for(const o of [{a:'read'}]){const x=await fetch('https://manhaj-sigma.vercel.app/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});console.log('API',o.a,x.status,(await x.text()).slice(0,80));}await c.close();await b.close();})().catch(e=>{console.log('ERR',e.message);process.exit(1)});
 // rerun 1798362374
+// rerun 1798362701
