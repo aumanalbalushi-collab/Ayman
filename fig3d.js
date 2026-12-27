@@ -736,7 +736,105 @@
     });
     menu();
   }
-  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist };
+  /* ===== الفيزياء ١٢ ف١ — الدفعة الأولى: الجاذبية والمجال الكهربائي ===== */
+  /* ف١) الشكل ١-٤ ص ٢٤: قانون التربيع العكسي لشدة مجال الجاذبية */
+  function labGrav() {
+    var L = shell("جرّب بنفسك: ابتعد عن الكوكب وراقب g", "الشكل ١-٤ · فيزياء ١٢ ف١ · ص ٢٤–٢٥");
+    var n = 1, seen = {};
+    function ctl() { L.btns([{ t: "أبعد الجسم", f: function () { if (n < 4) { n++; ask(); } } }, { t: "أقرب الجسم", cls: "alt", f: function () { if (n > 1) { n--; ask(); } } }]); }
+    function ask() {
+      if (n === 1) { L.say("الجسم على سطح الكوكب (r = R): g ≈ 9.81 N kg⁻¹. أبعده إلى ضعف المسافة من المركز."); ctl(); return; }
+      L.say("الجسم على بُعد r = " + n + "R من مركز الكوكب. كم تصبح g مقارنة بقيمتها على السطح؟");
+      var right = "1/" + (n * n), o = ["1/" + n, right, "1/" + (n * n * n)];
+      L.btns(o.map(function (x) { return { t: "g₀ × " + x, f: function () { if (x !== right) { L.say("تذكّر: g = GM/r²، فشدة المجال تتناسب عكسيًا مع مربع المسافة.", "bad"); return; } seen[n] = 1;
+        L.say("صحيح: g = g₀ × " + right + " ≈ " + (9.81 / (n * n)).toFixed(2) + " N kg⁻¹. خطوط المجال انتشرت على مساحة أكبر بـ " + (n * n) + " أمثال، فصار المجال أضعف.", "ok");
+        if (Object.keys(seen).length >= 2) L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "إذا تضاعفت المسافة من مركز كوكب، فإن شدة مجال الجاذبية:", o: ["تقل إلى الربع", "تقل إلى النصف", "تتضاعف"], a: 0, ok: "صحيح. هذا قانون التربيع العكسي: g = GM/r²، فإذا تضاعفت المسافة انتشرت الخطوط على مساحة أكبر بأربعة أمثال." }); } }, { t: "أبعد الجسم", f: function () { if (n < 4) { n++; ask(); } } }]); else ctl(); } }; }));
+    }
+    L.run(function (t) {
+      var g = L.g, W = L.W(), H = L.H(), cx = W * .22, cy = H * .5, R = Math.min(W, H) * .12, x = cx + R * n * .95 + 8;
+      var gr = g.createRadialGradient(cx - R * .3, cy - R * .3, 4, cx, cy, R); gr.addColorStop(0, "#9BD3FF"); gr.addColorStop(1, "#1F5FA8"); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, R, 0, 6.2832); g.fill();
+      g.strokeStyle = "rgba(255,255,255,.25)"; g.lineWidth = 1; for (var a = 0; a < 16; a++) { var an = a * Math.PI / 8; g.beginPath(); g.moveTo(cx + Math.cos(an) * W, cy + Math.sin(an) * W); g.lineTo(cx + Math.cos(an) * R, cy + Math.sin(an) * R); g.stroke(); }
+      for (var k = 1; k <= 4; k++) { g.setLineDash([3, 5]); g.strokeStyle = "rgba(255,212,90,.35)"; g.beginPath(); g.arc(cx, cy, R * k * .95, -.6, .6); g.stroke(); g.setLineDash([]); txt(g, k + "R", cx + R * k * .95, cy - R * .7 - 6, 10, "#FFD45A"); }
+      ball(g, x, cy, 10, CO, "m"); var len = 60 / (n * n); g.strokeStyle = "#7CFFB2"; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 12, cy); g.lineTo(x - 12 - len, cy); g.stroke();
+      meter(g, W - 116, 12, (9.81 / (n * n)).toFixed(2), "g (N kg⁻¹)");
+    });
+    ask();
+  }
+
+  /* ف٢) الشكل ١-٩ ص ٣٤–٣٥: مدار القمر الصناعي الثابت بالنسبة إلى الأرض */
+  function labOrbit() {
+    var L = shell("جرّب بنفسك: ضع قمرًا صناعيًا ثابتًا", "الشكل ١-٩ · فيزياء ١٢ ف١ · ص ٣٤–٣٥");
+    var G = 6.67e-11, M = 6.0e24, r = 7000, tries = 0, ok = false;
+    function T(rk) { return 2 * Math.PI * Math.sqrt(Math.pow(rk * 1e3, 3) / (G * M)) / 3600; }
+    function ctl() { L.btns([{ t: "− 5000 km", f: function () { r = Math.max(7000, r - 5000); chk(); } }, { t: "− 500 km", f: function () { r = Math.max(7000, r - 500); chk(); } }, { t: "+ 500 km", f: function () { r += 500; chk(); } }, { t: "+ 5000 km", f: function () { r = Math.min(60000, r + 5000); chk(); } }]); }
+    function chk() { var h = T(r); if (Math.abs(h - 24) < .3) { ok = true; L.say("ممتاز! عند r ≈ " + r + " km يكون الزمن الدوري ≈ 24 ساعة، فيبقى القمر فوق النقطة نفسها على خط الاستواء. نصف قطر المدار ≈ 6.6 مرة قدر نصف قطر الأرض (6400 km).", "ok");
+        L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "ما نصف قطر مدار القمر الصناعي الثابت بالنسبة إلى الأرض (من مركز الأرض)؟", o: ["≈ 42300 km", "≈ 6400 km", "≈ 384000 km"], a: 0, ok: "صحيح. من T² = (4π²/GM) r³ مع T = 24 h = 86400 s نجد r ≈ 4.23 × 10⁷ m، أي ≈ 42300 km." }); } }]); return; }
+      L.say("الزمن الدوري T = " + h.toFixed(1) + " ساعة. " + (h < 24 ? "القمر يدور أسرع من الأرض: زد نصف قطر المدار." : "القمر يدور أبطأ من الأرض: قلّل نصف قطر المدار."), ""); ctl(); }
+    L.run(function (t) {
+      var g = L.g, W = L.W(), H = L.H(), cx = W / 2, cy = H * .48, sc = Math.min(W, H) * .44 / 60000, Re = 6400 * sc, h = T(r);
+      var gr = g.createRadialGradient(cx - 4, cy - 4, 2, cx, cy, Re); gr.addColorStop(0, "#9BD3FF"); gr.addColorStop(1, "#1F5FA8"); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, Math.max(Re, 6), 0, 6.2832); g.fill();
+      var ea = t * 2 * Math.PI / 12; g.fillStyle = "#FFD45A"; g.beginPath(); g.arc(cx + Math.cos(ea) * Math.max(Re, 6), cy + Math.sin(ea) * Math.max(Re, 6), 3, 0, 6.2832); g.fill();
+      g.strokeStyle = "rgba(255,255,255,.35)"; g.setLineDash([4, 5]); g.beginPath(); g.arc(cx, cy, r * sc, 0, 6.2832); g.stroke(); g.setLineDash([]);
+      var sa = t * 2 * Math.PI / 12 * (24 / h); ball(g, cx + Math.cos(sa) * r * sc, cy + Math.sin(sa) * r * sc, 7, ok ? CB : CO);
+      meter(g, 12, 12, String(r), "r (km)"); meter(g, W - 108, 12, h.toFixed(1), "T (h)");
+      txt(g, "النقطة الصفراء: مكان على خط الاستواء", W / 2, H * .93, 11, "#FFD45A");
+    });
+    L.say("الأرض تدور دورة كل 24 ساعة. غيّر نصف قطر المدار حتى يصبح الزمن الدوري للقمر الصناعي 24 ساعة."); ctl();
+  }
+
+  /* ف٣) الشكل ٢-٨ ص ٤٨–٥١: المجال الكهربائي المنتظم بين لوحين E = V/d */
+  function labPlates() {
+    var L = shell("جرّب بنفسك: المجال بين لوحين متوازيين", "الشكل ٢-٨ · فيزياء ١٢ ف١ · ص ٤٨–٥١");
+    var V = 2000, d = 4, step = 0;
+    function E() { return V / (d / 100); }
+    function show() { L.say("فرق الجهد V = " + V + " V، والمسافة d = " + d + " cm. شدة المجال E = V/d = " + E().toFixed(0) + " V m⁻¹."); }
+    function ctl() { L.btns([{ t: "V + 1000", f: function () { V = Math.min(5000, V + 1000); show(); n(); } }, { t: "V − 1000", f: function () { V = Math.max(1000, V - 1000); show(); n(); } }, { t: "d × 2", f: function () { if (d * 2 <= 8) d *= 2; show(); n(); } }, { t: "d ÷ 2", f: function () { if (d / 2 >= 2) d /= 2; show(); n(); } }]); }
+    var cnt = 0; function n() { cnt++; if (cnt === 4) L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "لوحان متوازيان بينهما فرق جهد ثابت. إذا ضاعفنا المسافة بينهما فإن شدة المجال الكهربائي بينهما:", o: ["تقل إلى النصف", "تتضاعف", "تقل إلى الربع"], a: 0, ok: "صحيح. شدة المجال المنتظم E = V/d، فمضاعفة d مع ثبات V تجعل E نصف قيمتها." }); } }, { t: "تابع التجربة", f: ctl }]); else ctl(); }
+    L.run(function (t) {
+      var g = L.g, W = L.W(), H = L.H(), gap = H * .1 * d, top = H * .45 - gap / 2, x0 = W * .15, x1 = W * .85;
+      g.fillStyle = "#E5484D"; g.fillRect(x0, top - 8, x1 - x0, 8); g.fillStyle = "#4C7BE5"; g.fillRect(x0, top + gap, x1 - x0, 8); txt(g, "+", x0 - 12, top - 4, 18, "#FF8A8A"); txt(g, "−", x0 - 12, top + gap + 4, 18, "#8AB4FF");
+      var k = Math.round(V / 500); g.strokeStyle = "rgba(255,212,90,.8)"; g.lineWidth = 1.5; for (var i = 0; i < k; i++) { var x = x0 + (i + .5) * (x1 - x0) / k; g.beginPath(); g.moveTo(x, top); g.lineTo(x, top + gap); g.stroke(); g.beginPath(); g.moveTo(x - 4, top + gap * .6 - 6); g.lineTo(x, top + gap * .6); g.lineTo(x + 4, top + gap * .6 - 6); g.stroke(); }
+      txt(g, "d = " + d + " cm", x1 + 2, top + gap / 2, 11, "#DDE6FF", "left"); meter(g, W / 2 - 48, H * .86 - 22, E().toFixed(0), "E (V m⁻¹)"); meter(g, 12, 10, String(V), "V (V)");
+    });
+    show(); ctl();
+  }
+
+  /* ف٤) الشكل ٢-١٠ ص ٥١: حزمة إلكترونات بين لوحين مشحونين */
+  function labBeam() {
+    var L = shell("جرّب بنفسك: وجّه حزمة الإلكترونات", "الشكل ٢-١٠ · فيزياء ١٢ ف١ · ص ٥١");
+    var pol = 0, on = false, V = 1, t0 = 0, now = 0, seen = {};
+    function ctl() { L.btns([{ t: "اللوح العلوي موجب", f: function () { pol = 1; on = true; t0 = now; ask(); } }, { t: "اللوح العلوي سالب", f: function () { pol = -1; on = true; t0 = now; ask(); } }, { t: "ضاعف فرق الجهد", cls: "alt", f: function () { V = V === 1 ? 2 : 1; on = true; t0 = now; L.say("فرق الجهد الآن " + (V === 2 ? "مضاعف: القوة F = eV/d تضاعفت فانحرفت الحزمة أكثر." : "عاد كما كان."), "ok"); ctl(); } }]); }
+    function ask() { seen[pol] = 1; L.say("الإلكترون سالب الشحنة، فتؤثر عليه قوة نحو اللوح الموجب (عكس اتجاه خطوط المجال). سرعته الأفقية ثابتة، وتتسارع حركته الرأسية، فيتبع مسار قطع مكافئ.", "ok");
+      if (Object.keys(seen).length >= 2) L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "ما شكل مسار إلكترون يدخل عموديًا على خطوط مجال كهربائي منتظم بين لوحين؟", o: ["قطع مكافئ", "خط مستقيم", "دائرة"], a: 0, ok: "صحيح. القوة على الإلكترون ثابتة ورأسية، وسرعته الأفقية ثابتة، فيتبع مسار قطع مكافئ، مثل كرة مقذوفة أفقيًا في مجال الجاذبية الأرضية." }); } }, { t: "جرّب مرة أخرى", f: ctl }]); else ctl(); }
+    L.run(function (t) {
+      now = t; var g = L.g, W = L.W(), H = L.H(), top = H * .3, bot = H * .62, x0 = W * .25, x1 = W * .9, cy = (top + bot) / 2;
+      g.fillStyle = pol > 0 ? "#E5484D" : pol < 0 ? "#4C7BE5" : "#777"; g.fillRect(x0, top - 8, x1 - x0, 8); g.fillStyle = pol > 0 ? "#4C7BE5" : pol < 0 ? "#E5484D" : "#777"; g.fillRect(x0, bot, x1 - x0, 8);
+      if (pol) { txt(g, pol > 0 ? "+" : "−", x1 + 12, top - 4, 18, "#fff"); txt(g, pol > 0 ? "−" : "+", x1 + 12, bot + 4, 18, "#fff"); }
+      g.fillStyle = "#5A6472"; g.fillRect(8, cy - 10, W * .12, 20); txt(g, "مدفع إلكترونات", 8 + W * .06, cy - 22, 10, "#DDE6FF");
+      if (!on || !pol) { g.strokeStyle = "rgba(124,180,255,.7)"; g.lineWidth = 3; g.beginPath(); g.moveTo(8 + W * .12, cy); g.lineTo(W, cy); g.stroke(); return; }
+      var a = -pol * V * (bot - top) * .45, pts = []; for (var x = 8 + W * .12; x < W; x += 4) { var u = Math.max(0, (x - x0) / (x1 - x0)); var y = x < x0 ? cy : cy + a * Math.min(u, 1) * Math.min(u, 1) + (u > 1 ? 2 * a * (u - 1) : 0); if (y < top || y > bot) { pts.push([x, Math.max(top, Math.min(bot, y))]); break; } pts.push([x, y]); }
+      g.strokeStyle = "rgba(124,180,255,.9)"; g.lineWidth = 3; g.beginPath(); pts.forEach(function (p, i) { if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.stroke();
+      var f = ((t - t0) * .6) % 1, p = pts[Math.floor(f * (pts.length - 1))]; if (p) ball(g, p[0], p[1], 5, CN, "", "");
+    });
+    L.say("الحزمة تدخل بين اللوحين عموديًا على خطوط المجال. اختر شحنة اللوح العلوي وراقب مسار الإلكترونات."); ctl();
+  }
+
+  /* ف٥) الشكلان ٢-١٤ و٢-١٥ ومهارة عملية ٢-٢ ص ٥٤: قانون كولوم */
+  function labCoul() {
+    var L = shell("جرّب بنفسك: استقصِ قانون كولوم", "الشكلان ٢-١٤ و٢-١٥ ومهارة عملية ٢-٢ · فيزياء ١٢ ف١ · ص ٥٤");
+    var r = 4, seen = {};
+    function F() { return 16 / (r * r); }
+    function lab(f) { return f === 1 ? "F" : f > 1 ? (f % 1 ? f.toFixed(2) : f) + "F" : "F/" + Math.round(1 / f); }
+    function ctl() { L.btns([2, 4, 8].map(function (x) { return { t: "المسافة " + x + " cm", f: function () { r = x; seen[x] = 1; L.say("المسافة بين مركزي الكرتين " + x + " cm. قراءة الميزان (القوة) = " + lab(F()) + "، مقارنة بقراءتها F عند 4 cm.", "ok"); if (Object.keys(seen).length >= 3) L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "مضاعفة المسافة الفاصلة بين شحنتين نقطيتين تجعل القوة بينهما:", o: ["ربع ما كانت عليه", "نصف ما كانت عليه", "ضعف ما كانت عليه"], a: 0, ok: "صحيح. وفق قانون كولوم F = Q₁Q₂/(4πε₀r²)، القوة تتناسب عكسيًا مع مربع المسافة بين المركزين." }); } }, { t: "تابع", f: ctl }]); else ctl(); } }; })); }
+    L.run(function () {
+      var g = L.g, W = L.W(), H = L.H(), cx = W / 2, by = H * .72, sc = H * .055, ay = by - 18 - r * sc;
+      g.fillStyle = "#11203F"; g.strokeStyle = "#D7A649"; g.lineWidth = 2; g.fillRect(cx - 60, by, 120, 40); g.strokeRect(cx - 60, by, 120, 40); txt(g, lab(F()), cx, by + 20, 16, "#7CFFB2"); txt(g, "ميزان إلكتروني", cx, by + 54, 10, "#AFC2E8");
+      ball(g, cx, by - 14, 14, ["#F4F6FA", "#C9D1DC", "#7C8796"], "+", "#223"); g.strokeStyle = "#DDE6FF"; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, 8); g.lineTo(cx, ay - 14); g.stroke();
+      ball(g, cx, ay, 14, ["#F4F6FA", "#C9D1DC", "#7C8796"], "+", "#223"); txt(g, "r = " + r + " cm", cx + 60, (ay + by - 14) / 2, 12, "#FFD45A");
+    });
+    L.say("كرتان فلزيتان مشحونتان بشحنتين موجبتين. أنزل الكرة العلوية أو ارفعها وراقب قراءة الميزان (القوة التنافرية)."); ctl();
+  }
+  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul };
 
   /* ===== الواجهة: الطالب يسحب الماء ويختار الطرف، ثم سؤال، ثم العودة ===== */
   function open(id) {
