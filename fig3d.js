@@ -631,7 +631,112 @@
     });
     ctl();
   }
-  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal };
+  /* ===== الدفعة الخامسة: مشتقات الهيدروكربونات (الوحدة الرابعة) ===== */
+  function tubeLab(o) {   /* مختبر أنابيب عام: o.title,o.ref,o.items[{n,lab,col,res,ok}],o.ask,o.choices,o.intro,o.quiz,o.need */
+    var L = shell(o.title, o.ref), cur = null, t0 = 0, now = 0, done = {};
+    function menu() { cur = null; L.say(o.intro); L.btns(o.items.map(function (it, i) { return { t: it.n + (done[i] ? " ✓" : ""), f: function () { cur = i; t0 = now; L.say(o.ask); L.btns(o.choices.map(function (c, j) { return { t: c, f: function () { ans(j); } }; })); } }; })); }
+    function ans(j) { var it = o.items[cur]; if (now - t0 < 2.2) { L.say("انتظر قليلًا وراقب الأنبوب."); return; }
+      if (j !== it.res) { L.say("راقب الأنبوب جيدًا: " + o.hint, "bad"); return; }
+      done[cur] = 1; L.say(it.ok, "ok");
+      if (Object.keys(done).length >= (o.need || o.items.length)) L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz(o.quiz); } }, { t: "عيّنة أخرى", f: menu }]);
+      else L.btns([{ t: "عيّنة أخرى", f: menu }]); }
+    L.run(function (t) {
+      now = t; var g = L.g, W = L.W(), H = L.H(), tx = W / 2 - 28, ty = H * .2, tw = 56, th = H * .58;
+      g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 3; g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx, ty + th - 28); g.arc(tx + 28, ty + th - 28, 28, Math.PI, 0, true); g.lineTo(tx + tw, ty); g.stroke();
+      if (cur == null) { txt(g, "اختر عيّنة", W / 2, ty + th + 24, 13, "#DDE6FF"); return; }
+      var it = o.items[cur], e = Math.min(1, (t - t0) / 2), c0 = o.c0, c1 = it.col || c0, k = it.res === o.yes ? e : 0;
+      g.save(); g.beginPath(); g.moveTo(tx + 3, ty + th * .3); g.lineTo(tx + 3, ty + th - 28); g.arc(tx + 28, ty + th - 28, 25, Math.PI, 0, true); g.lineTo(tx + tw - 3, ty + th * .3); g.closePath(); g.clip();
+      g.fillStyle = c0; g.fillRect(tx, ty + th * .3, tw, th); if (k) { g.globalAlpha = k; g.fillStyle = c1; g.fillRect(tx, ty + th * .3, tw, th); g.globalAlpha = 1; }
+      if (k && o.mirror) { g.fillStyle = "rgba(220,225,235," + k + ")"; g.fillRect(tx + 3, ty + th * .3, 8, th * .7); g.fillRect(tx + tw - 11, ty + th * .3, 8, th * .7); }
+      if (k && o.ppt) { g.fillStyle = o.ppt; g.globalAlpha = k; g.fillRect(tx, ty + th - 30, tw, 30); g.globalAlpha = 1; }
+      g.restore(); txt(g, it.lab, W / 2, ty + th + 24, 12, "#FFD45A"); if (o.heat) txt(g, "🔥 تسخين", W / 2, ty + th + 46, 11, "#FFB27A");
+    });
+    menu();
+  }
+  /* ١٥) الصورة ٤-٢ ص ١٤٠: الكشف عن مجموعة CH₃CH(OH)– (اختبار اليودوفورم) */
+  function labIodo() { tubeLab({ title: "جرّب بنفسك: اختبار اليودوفورم", ref: "الصورة ٤-٢ · كيمياء ١٢ ف١ · ص ١٤٠", c0: "rgba(200,140,60,.55)", ppt: "#F2E38A", heat: 1, yes: 0, need: 4,
+    intro: "أضف محلول اليود ومحلول هيدروكسيد الصوديوم إلى الكحول وسخّن بلطف. اختر الكحول.", ask: "هل تكوّن راسب أصفر باهت؟", choices: ["تكوّن راسب أصفر", "لا يتكوّن راسب"],
+    hint: "الراسب الأصفر الباهت (CHI₃) يتكوّن فقط إذا احتوى الكحول على المجموعة CH₃CH(OH)–.",
+    items: [{ n: "الإيثانول CH₃CH₂OH", lab: "الإيثانول", res: 0, ok: "تكوّن راسب أصفر باهت من ثلاثي يودوميثان CHI₃، لأن الإيثانول يحتوي المجموعة CH₃CH(OH)– (وفيها R ذرة هيدروجين)." },
+            { n: "بروبان-٢-أول CH₃CH(OH)CH₃", lab: "بروبان-٢-أول", res: 0, ok: "تكوّن راسب أصفر باهت (CHI₃)، لأن بروبان-٢-أول كحول ثانوي يحتوي المجموعة CH₃CH(OH)–." },
+            { n: "الميثانول CH₃OH", lab: "الميثانول", res: 1, ok: "لا يتكوّن راسب: الميثانول لا يحتوي المجموعة CH₃CH(OH)–." },
+            { n: "بروبان-١-أول CH₃CH₂CH₂OH", lab: "بروبان-١-أول", res: 1, ok: "لا يتكوّن راسب: مجموعة OH في بروبان-١-أول مرتبطة بذرة كربون طرفية لا تحمل مجموعة ميثيل، فلا توجد المجموعة CH₃CH(OH)–." }],
+    quiz: { q: "ما الراسب الأصفر الباهت الذي يتكوّن في اختبار اليودوفورم؟", o: ["ثلاثي يودوميثان CHI₃", "يوديد الصوديوم NaI", "اليود I₂"], a: 0, ok: "صحيح. ثلاثي يودوميثان (اليودوفورم) CHI₃ راسب أصفر باهت له رائحة المطهرات الطبية." } }); }
+
+  /* ١٦) الصور ٤-٣ و٤-٤ ص ١٤٢–١٤٣: التمييز بين الألدهيدات والكيتونات */
+  function labAld() {
+    var L = shell("جرّب بنفسك: ألدهيد أم كيتون؟", "الصورتان ٤-٣ و٤-٤ · كيمياء ١٢ ف١ · ص ١٤٢–١٤٣");
+    var R = [{ n: "كاشف تولن", c0: "rgba(235,240,255,.3)", mir: 1, eq: "2Ag⁺ + RCHO + 3OH⁻ → 2Ag + RCOO⁻ + 2H₂O", yes: "تكوّنت مرآة فضية: الألدهيد عامل مختزل اختزل أيونات Ag⁺ إلى فضة، وتأكسد هو إلى أيون كربوكسيلات.", no: "لا يحدث تغيير: الكيتون لا يتأكسد بسهولة، فلا يختزل كاشف تولن." },
+             { n: "محلول فهلنج", c0: "rgba(60,140,255,.6)", col: "rgba(225,110,50,.9)", eq: "2Cu²⁺ + RCHO + 5OH⁻ → Cu₂O + RCOO⁻ + 3H₂O", yes: "تغيّر لون فهلنج الأزرق إلى برتقالي محمر غير شفاف بسبب تكوّن راسب أكسيد النحاس (I) Cu₂O.", no: "يبقى محلول فهلنج أزرق: الكيتون لا يحدث معه أي تغيير." }];
+    var S = [{ n: "الإيثانال CH₃CHO", ald: 1 }, { n: "البروبانون CH₃COCH₃", ald: 0 }], r = null, s = null, t0 = 0, now = 0, seen = {};
+    function m1() { r = null; s = null; L.say("اختر الكاشف."); L.btns(R.map(function (x, i) { return { t: x.n, f: function () { r = i; m2(); } }; })); }
+    function m2() { L.say("أضف إليه عيّنة وسخّن في حمّام مائي."); L.btns(S.map(function (x, j) { return { t: x.n, f: function () { s = j; t0 = now; seen[r + "" + j] = 1; var a = R[r], b = S[j]; setTimeout(function () { L.say((b.ald ? a.yes + " " + a.eq : a.no), "ok"); L.btns(Object.keys(seen).length >= 3 ? [{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "مركب مجهول يكوّن راسبًا برتقاليًا محمرًا عند تسخينه مع محلول فهلنج. هل يُعدّ هذا المركب ألدهيدًا أم كيتونًا؟", o: ["ألدهيد", "كيتون"], a: 0, ok: "صحيح. الألدهيد يختزل أيونات Cu²⁺ في محلول فهلنج إلى Cu₂O، أما الكيتون فلا يتفاعل." }); } }, { t: "تجربة أخرى", f: m1 }] : [{ t: "تجربة أخرى (" + Object.keys(seen).length + " من ٣)", f: m1 }]); }, 2300); } }; })); }
+    L.run(function (t) {
+      now = t; var g = L.g, W = L.W(), H = L.H(), tx = W / 2 - 28, ty = H * .2, tw = 56, th = H * .58;
+      g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 3; g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx, ty + th - 28); g.arc(tx + 28, ty + th - 28, 28, Math.PI, 0, true); g.lineTo(tx + tw, ty); g.stroke();
+      if (r == null) return; var a = R[r], e = s != null && S[s].ald ? Math.min(1, (t - t0) / 2) : 0;
+      g.save(); g.beginPath(); g.moveTo(tx + 3, ty + th * .3); g.lineTo(tx + 3, ty + th - 28); g.arc(tx + 28, ty + th - 28, 25, Math.PI, 0, true); g.lineTo(tx + tw - 3, ty + th * .3); g.closePath(); g.clip();
+      g.fillStyle = a.c0; g.fillRect(tx, ty + th * .3, tw, th); if (e && a.col) { g.globalAlpha = e; g.fillStyle = a.col; g.fillRect(tx, ty + th * .3, tw, th); g.globalAlpha = 1; }
+      if (e && a.mir) { g.fillStyle = "rgba(215,222,232," + e + ")"; g.fillRect(tx, ty + th * .3, tw, th); } g.restore();
+      txt(g, a.n + (s != null ? " + " + S[s].n.split(" ")[0] : ""), W / 2, ty + th + 24, 12, "#FFD45A");
+    });
+    m1();
+  }
+
+  /* ١٧) ص ١٤٧–١٤٩: تفاعلات الكحولات (الإيثانول) */
+  function labEtOH() {
+    var L = shell("جرّب بنفسك: تفاعلات الإيثانول", "مهارات عملية ٤-٣ والصورة ٤-٨ والشكل ٤-٤ · كيمياء ١٢ ف١ · ص ١٤٧–١٤٩");
+    var X = [{ n: "قطعة صوديوم", pr: "إيثوكسيد الصوديوم والهيدروجين", eq: "2C₂H₅OH + 2Na → 2C₂H₅O⁻Na⁺ + H₂", ok: "تتصاعد فقاعات غاز الهيدروجين بشدة أقل من تفاعل الصوديوم مع الماء، ويتكوّن إيثوكسيد الصوديوم، وهو مركب أيوني قاعدي، فإذا أُضيفت إليه قطرات من الفينولفثالين تحوّل لونه إلى الوردي.", fx: "b" },
+             { n: "بروميد الصوديوم + حمض الكبريتيك المركّز (تسخين مرتد)", pr: "بروموإيثان", eq: "C₂H₅OH + HBr → C₂H₅Br + H₂O", ok: "يتكوّن بروموإيثان: تُستبدل المجموعة OH بذرة البروم (استبدال نيوكليوفيلي)، ويتجمع كقطرات زيتية تحت الماء.", fx: "o" },
+             { n: "تمرير البخار فوق أكسيد الألومنيوم الساخن", pr: "الإيثين والماء", eq: "C₂H₅OH → CH₂=CH₂ + H₂O", ok: "يفقد الإيثانول جزيء ماء (تفاعل إزالة الماء)، ويُجمع غاز الإيثين.", fx: "g" }];
+    var P = ["إيثوكسيد الصوديوم والهيدروجين", "بروموإيثان", "الإيثين والماء"], cur = null, t0 = 0, now = 0, done = {};
+    function menu() { cur = null; L.say("اختر ما تضيفه إلى الإيثانول C₂H₅OH."); L.btns(X.map(function (x, i) { return { t: x.n + (done[i] ? " ✓" : ""), f: function () { cur = i; t0 = now; L.say("ما الناتج؟"); L.btns(P.map(function (p) { return { t: p, f: function () { if (p !== x.pr) { L.say("راجع نوع التفاعل: صوديوم = تفاعل مع فلز، هاليد الهيدروجين = استبدال، أكسيد الألومنيوم الساخن = إزالة الماء.", "bad"); return; } done[i] = 1; L.say(x.ok + " " + x.eq, "ok");
+      L.btns(Object.keys(done).length >= 3 ? [{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "يتفاعل الصوديوم مع الإيثانول بشدة أقل من تفاعله مع الماء. وكلما كانت السلسلة الهيدروكربونية في الكحول أطول:", o: ["قلّت شدة التفاعل مع فلز الصوديوم", "زادت شدة التفاعل مع فلز الصوديوم", "لا يتفاعل الكحول مع الصوديوم"], a: 0, ok: "صحيح. كلما كانت السلسلة الهيدروكربونية في الكحول أطول، قلّت شدة التفاعل مع فلز الصوديوم." }); } }] : [{ t: "إضافة أخرى", f: menu }]); } }; })); } }; })); }
+    L.run(function (t) {
+      now = t; var g = L.g, W = L.W(), H = L.H(), bx = W * .25, by = H * .3, bw = W * .5, bh = H * .45;
+      beaker(g, bx, by, bw, bh, .6, "rgba(230,235,250,.25)", "الإيثانول");
+      if (cur == null) return; var x = X[cur], e = Math.min(1, (t - t0) / 2);
+      if (x.fx === "b") { g.fillStyle = "rgba(255,120,200," + .45 * e + ")"; g.fillRect(bx + 3, by + bh * .4, bw - 6, bh * .6 - 3); strip(g, bx + bw / 2 - 10, by + bh * .38, 20, 10, "#C9CED6", ""); for (var i = 0; i < 8; i++) ball(g, bx + bw / 2 + Math.sin(i * 7) * 18, by + bh * .38 - ((t * 40 + i * 17) % (bh * .35)), 4, CH); txt(g, "H₂", bx + bw / 2 + 40, by + 10, 13, "#7CFFB2"); }
+      if (x.fx === "o") { for (var j = 0; j < 5; j++) ball(g, bx + 30 + j * (bw - 60) / 4, by + bh - 14, 8 * e + 1, ["#FFF3D6", "#E7B76A", "#8A5A1C"], ""); txt(g, "C₂H₅Br", W / 2, by + bh + 30, 13, "#7CFFB2"); }
+      if (x.fx === "g") { g.fillStyle = "#8A8F99"; g.fillRect(bx, by - 30, bw, 14); txt(g, "Al₂O₃ ساخن", W / 2, by - 44, 11, "#FFB27A"); for (var k = 0; k < 6; k++) ball(g, bx + bw * ((k / 6 + t * .3) % 1), by - 60 - 10 * Math.sin(t * 3 + k), 6 * e + 1, CB, ""); txt(g, "CH₂=CH₂", W / 2, by - 84, 13, "#7CFFB2"); }
+    });
+    menu();
+  }
+
+  /* ١٨) مهارات عملية ٤-٤ والشكل ٤-٧ ص ١٥١–١٥٣: أكسدة الكحولات بثنائي كرومات البوتاسيوم */
+  function labCr() { tubeLab({ title: "جرّب بنفسك: صنّف الكحول بالأكسدة", ref: "مهارات عملية ٤-٤ والصورة ٤-٩ · كيمياء ١٢ ف١ · ص ١٥١–١٥٣", c0: "rgba(240,140,40,.85)", heat: 1, yes: 0, need: 3,
+    intro: "أضف محلول ثنائي كرومات البوتاسيوم (VI) المحمّض بحمض الكبريتيك إلى الكحول وسخّن. اختر الكحول.", ask: "هل تغيّر لون المحلول البرتقالي إلى الأخضر؟", choices: ["تغيّر إلى الأخضر", "بقي برتقاليًا"],
+    hint: "الكحول الأولي والثانوي يختزلان Cr₂O₇²⁻ البرتقالية إلى Cr³⁺ الخضراء، أما الكحول الثالثي فلا يتأكسد.",
+    items: [{ n: "كحول أولي (الإيثانول)", lab: "كحول أولي", col: "rgba(40,150,90,.9)", res: 0, ok: "تحوّل اللون إلى الأخضر: تأكسد الكحول الأولي إلى ألدهيد (ثم إلى حمض كربوكسيلي بالتسخين الإضافي)، واختُزلت Cr₂O₇²⁻ إلى Cr³⁺." },
+            { n: "كحول ثانوي (بروبان-٢-أول)", lab: "كحول ثانوي", col: "rgba(40,150,90,.9)", res: 0, ok: "تحوّل اللون إلى الأخضر: تأكسد الكحول الثانوي إلى كيتون (البروبانون)." },
+            { n: "كحول ثالثي (٢-ميثيل بروبان-٢-أول)", lab: "كحول ثالثي", res: 1, ok: "بقي اللون برتقاليًا: الكحول الثالثي لا يتأكسد في الظروف الاعتيادية." }],
+    quiz: { q: "ما ناتج أكسدة الكحول الثانوي؟", o: ["كيتون", "ألدهيد", "حمض كربوكسيلي"], a: 0, ok: "صحيح. يتأكسد الكحول الثانوي إلى كيتون، والأولي إلى ألدهيد ثم إلى حمض كربوكسيلي، ولا يحدث تفاعل للكحول الثالثي في الظروف الاعتيادية." } }); }
+
+  /* ١٩) مهارات عملية ٤-٥ والشكل ٤-٦ ص ١٥٣: تقطير الإيثانال أم التسخين المرتد؟ */
+  function labDist() {
+    var L = shell("جرّب بنفسك: تقطير أم تسخين مرتد؟", "مهارات عملية ٤-٥ والشكل ٤-٦ · كيمياء ١٢ ف١ · ص ١٥٣");
+    var mode = null, t0 = 0, now = 0, done = {};
+    function menu() { mode = null; L.say("نؤكسد الإيثانول بثنائي كرومات البوتاسيوم (VI) المحمّضة. ماذا تريد أن تحضّر؟");
+      L.btns([{ t: "الإيثانال (ألدهيد)", f: function () { pick(0); } }, { t: "حمض الإيثانويك (حمض كربوكسيلي)", f: function () { pick(1); } }]); }
+    function pick(goal) { L.say("اختر طريقة التسخين المناسبة."); L.btns([{ t: "التقطير الفوري", f: function () { run(goal, 0); } }, { t: "التسخين المرتد (الارتجاع)", f: function () { run(goal, 1); } }]); }
+    function run(goal, m) {
+      if (goal !== m) { L.say(goal === 0 ? "بالتسخين المرتد يبقى الألدهيد في الدورق ويتأكسد إلى حمض كربوكسيلي. نحتاج تقطير الألدهيد فور تكوّنه." : "بالتقطير الفوري يخرج الألدهيد قبل أن يتأكسد إلى حمض، فلا نحصل على حمض الإيثانويك.", "bad"); return; }
+      mode = m; t0 = now; done[goal] = 1;
+      L.say(goal === 0 ? "صحيح: درجة غليان الألدهيد دائمًا أقل من درجة غليان الكحول الأولي، فيُقطّر الإيثانال بمجرد تكوّنه قبل أن يتأكسد أكثر. وله رائحة شبيهة برائحة التفاح المتعفّن." : "صحيح: التسخين المرتد يعيد الألدهيد إلى الدورق فيتأكسد بالكامل إلى حمض الإيثانويك.", "ok");
+      L.btns(Object.keys(done).length >= 2 ? [{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "لماذا يُقطّر الألدهيد فور تكوّنه عند أكسدة الكحول الأولي؟", o: ["لأن درجة غليانه أقل من الكحول، ويجب منعه من التأكسد إلى حمض كربوكسيلي", "لأن الألدهيد لا يذوب في الماء", "لأن الكحول لا يتأكسد بالتسخين"], a: 0, ok: "صحيح. التقطير الفوري يمنع أكسدة الألدهيد إلى حمض كربوكسيلي، ودرجة غليانه أقل من الكحول الأولي." }); } }] : [{ t: "الهدف الآخر", f: menu }]);
+    }
+    L.run(function (t) {
+      var g = L.g, W = L.W(), H = L.H(), fx = W * .3, fy = H * .62, r = Math.min(W, H) * .13; now = t;
+      g.fillStyle = "rgba(240,140,40,.75)"; g.beginPath(); g.arc(fx, fy, r, 0, 6.2832); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 3; g.beginPath(); g.arc(fx, fy, r, 0, 6.2832); g.stroke();
+      txt(g, "🔥", fx, fy + r + 18, 18); txt(g, "إيثانول + ثنائي كرومات محمّض", fx, fy + r + 40, 10, "#DDE6FF");
+      if (mode == null) return; var e = Math.min(1, (t - t0) / 2.5);
+      g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 6;
+      if (mode === 0) { g.beginPath(); g.moveTo(fx, fy - r); g.lineTo(fx, fy - r - 40); g.lineTo(W * .78, fy - r + 30); g.stroke(); txt(g, "مكثّف", W * .55, fy - r - 30, 11, "#DDE6FF"); beaker(g, W * .72, fy - r + 40, 60, 70, .5 * e, "rgba(230,235,250,.5)", "الإيثانال"); for (var i = 0; i < 4; i++) ball(g, fx + (W * .78 - fx) * ((t * .5 + i / 4) % 1), fy - r - 40 + 70 * ((t * .5 + i / 4) % 1), 4, CH); }
+      else { g.beginPath(); g.moveTo(fx, fy - r); g.lineTo(fx, fy - r - H * .35); g.stroke(); txt(g, "مكثّف مرتد", fx + 50, fy - r - H * .2, 11, "#DDE6FF"); for (var j = 0; j < 4; j++) ball(g, fx, fy - r - H * .35 * Math.abs(Math.sin(t * 1.5 + j)), 4, CH); g.globalAlpha = e; txt(g, "CH₃COOH", fx, fy, 13, "#7CFFB2"); g.globalAlpha = 1; }
+    });
+    menu();
+  }
+  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist };
 
   /* ===== الواجهة: الطالب يسحب الماء ويختار الطرف، ثم سؤال، ثم العودة ===== */
   function open(id) {
