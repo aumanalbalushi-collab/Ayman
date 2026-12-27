@@ -10,3 +10,4 @@ async function shot(n){await p.screenshot({path:'out/'+n+'.png'});}
 async function back(){await p.locator('.f3-back').click();await p.waitForTimeout(800);}
 await p.goto(B+'/#/me');await p.waitForTimeout(3000);await shot('me1');const t=p.locator('.prof2 .pt');for(let i=0;i<7;i++){await t.click();await p.waitForTimeout(150);}await p.waitForTimeout(3500);await shot('me2');console.log('HASH',await p.evaluate(()=>location.hash));
 console.log('errs',JSON.stringify(errs));for(const o of [{a:'read'}]){const x=await fetch('https://manhaj-sigma.vercel.app/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});console.log('API',o.a,x.status,(await x.text()).slice(0,80));}await c.close();await b.close();})().catch(e=>{console.log('ERR',e.message);process.exit(1)});
+// rerun 1798364696
