@@ -16,3 +16,4 @@ await openAt(52);await tap('اللوح العلوي موجب');await p.waitForTi
 await openAt(55);await tap('المسافة 2 cm');await shot('f7');await tap('المسافة 8 cm');await tap('المسافة 4 cm');await tap('إلى السؤال');await opt();await shot('f8');await back();
 console.log('errs',JSON.stringify(errs));for(const o of [{a:'read'}]){const x=await fetch('https://manhaj-sigma.vercel.app/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});console.log('API',o.a,x.status,(await x.text()).slice(0,80));}await c.close();await b.close();})().catch(e=>{console.log('ERR',e.message);process.exit(1)});
 // rerun
+// retry
