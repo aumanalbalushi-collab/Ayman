@@ -8,6 +8,8 @@ const H = s => crypto.createHash("sha256").update(String(s)).digest("hex");
 const TOK = () => process.env.BLOB_READ_WRITE_TOKEN || "";
 function host() { const m = TOK().match(/^vercel_blob_rw_([A-Za-z0-9]+)_/); return m ? "https://" + m[1].toLowerCase() + ".public.blob.vercel-storage.com/" : null; }
 const dir = () => "stats/" + H(TOK() + "|manhaj-stats").slice(0, 24) + "/";
+/* تسجيل جهاز المعلم يبدأ من جديد: أي تسجيل قبل هذا الوقت يُلغى، فأول جهاز يسجّل بعده هو جهاز المعلم */
+const RESET = "2026-12-27T09:43:55Z";
 const SEED = { "2026-12-23": [80, 118], "2026-12-24": [43, 86] };       /* أرقام Vercel Analytics قبل تشغيل هذا العدّاد */
 const day = (t) => new Date((t || Date.now()) + 4 * 36e5).toISOString().slice(0, 10);   /* يوم مسقط */
 let P = {}, T = { n: 0, i: 0 }, last = Date.now();
@@ -35,7 +37,7 @@ module.exports = async (req, res) => {
     if (Date.now() - last > 10 * 60000) await flush();
     return ok(res, { ok: 1 });
   }
-  const owner = await get("owner.json");
+  const o0 = await get("owner.json"), owner = o0 && o0.at && o0.at >= RESET ? o0 : null;
   if (b.a === "claim") {
     if (owner && owner.h) { await new Promise(r => setTimeout(r, 1200)); return ok(res, { e: "taken" }, 403); }
     const key = crypto.randomBytes(24).toString("hex");
