@@ -347,10 +347,136 @@
       meter(g, W * .08 + bw / 2 - 48, by - 56, pB().toFixed(2), "pH تقريبي"); meter(g, W * .58 + bw / 2 - 48, by - 56, pW().toFixed(2), "pH تقريبي");
       var bx = W * .08 + bw * .22, base = by + bh - 6, sc = (bh * .55) / 1e-2;   /* عمودا الحمض وقاعدته المرافقة */
       g.fillStyle = "#E58C9A"; g.fillRect(bx, base - HA * sc, bw * .22, HA * sc); g.fillStyle = "#A78BDA"; g.fillRect(bx + bw * .3, base - A * sc, bw * .22, A * sc);
-      txt(g, "CH₃COOH", bx + bw * .11, base - HA * sc - 10, 9, "#FFC9D1"); txt(g, "CH₃COO⁻", bx + bw * .41, base - A * sc - 10, 9, "#D9CBFF");
+      txt(g, "CH₃COOH", bx + bw * .11, base - HA * sc - 10, 9, "#FFC9D1"); txt(g, "CH₃COO⁻", bx + bw * .41, base - A * sc - 24, 9, "#D9CBFF");
     });
   }
-  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer };
+  /* ===== الدفعة الثانية: الكيمياء الكهربائية (كيمياء ١٢ ف١، الوحدة الثانية) ===== */
+  function strip(g, x, y, w, h, c, lb) { g.fillStyle = c; g.fillRect(x, y, w, h); g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = 1; g.strokeRect(x, y, w, h); if (lb) txt(g, lb, x + w / 2, y - 10, 12, "#fff"); }
+  function wire(g, pts, on, t) {
+    g.strokeStyle = "#D7A649"; g.lineWidth = 3; g.beginPath(); pts.forEach(function (p, i) { if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.stroke();
+    if (!on) return; var L = [], tot = 0, i; for (i = 1; i < pts.length; i++) { var d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); L.push(d); tot += d; }
+    for (var k = 0; k < 6; k++) { var s = ((t * 60 + k * tot / 6) % tot); for (i = 0; i < L.length; i++) { if (s <= L[i]) { var f = s / L[i]; ball(g, pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f, 6, ["#E6F0FF", "#4C9BFF", "#1A4FA8"], "", ""); break; } s -= L[i]; } }
+  }
+  function bridge(g, x1, x2, y, d) { g.strokeStyle = "rgba(230,240,255,.85)"; g.lineWidth = 12; g.beginPath(); g.moveTo(x1, y + d); g.lineTo(x1, y); g.lineTo(x2, y); g.lineTo(x2, y + d); g.stroke(); txt(g, "قنطرة ملحية", (x1 + x2) / 2, y - 14, 11, "#DDE6FF"); }
+
+  /* ٦) الشكل ٢-٣ ص ٦٨–٦٩: الخلية الجلفانية (خارصين ونحاس) */
+  function labGalv() {
+    var L = shell("جرّب بنفسك: ابنِ خلية جلفانية", "الشكل ٢-٣ · كيمياء ١٢ ف١ · ص ٦٨–٦٩");
+    var S = { zn: 0, cu: 0, w: 0, sb: 0 }, phase = 0;
+    function steps() {
+      var b = [];
+      if (!S.zn) b.push({ t: "ضع لوح الخارصين في ZnSO₄", f: function () { S.zn = 1; chk(); } });
+      if (!S.cu) b.push({ t: "ضع لوح النحاس في CuSO₄", f: function () { S.cu = 1; chk(); } });
+      if (!S.w && S.zn && S.cu) b.push({ t: "صل السلك والفولتميتر", f: function () { S.w = 1; chk(); } });
+      if (!S.sb && S.zn && S.cu) b.push({ t: "ضع القنطرة الملحية", f: function () { S.sb = 1; chk(); } });
+      L.btns(b);
+    }
+    function chk() {
+      if (S.w && !S.sb) L.say("الفولتميتر يقرأ صفرًا: الدائرة غير مكتملة. وظيفة القنطرة الملحية إكمال الدائرة الكهربائية والمحافظة على الاتزان الأيوني في المحلولين.", "bad");
+      else if (S.w && S.sb) { L.say("اكتملت الخلية: فرق الجهد الكهربائي الناتج 1.10 V+. تتدفق الإلكترونات في السلك. أي القطبين هو المصعد (الأنود)؟", "ok"); phase = 1;
+        L.btns([{ t: "الخارصين Zn", f: function () { ans(1); } }, { t: "النحاس Cu", f: function () { ans(0); } }]); return; }
+      else L.say("أكمل بناء الخلية.");
+      steps();
+    }
+    function ans(ok) {
+      if (!ok) { L.say("ليس النحاس: عند النحاس تحدث عملية اختزال لأيونات النحاس (II)، ويسمى المهبط (الكاثود). جرّب مرة أخرى.", "bad"); return; }
+      phase = 2; L.say("صحيح: عند الخارصين تحدث أكسدة Zn(s) → Zn²⁺(aq) + 2e⁻ فهو المصعد (−)، وعند النحاس يحدث اختزال Cu²⁺(aq) + 2e⁻ → Cu(s) فهو المهبط (+).", "ok");
+      L.btns([{ t: "إلى السؤال", f: function () { L.quiz({ q: "ما وظيفة القنطرة الملحية في الخلية الجلفانية؟", o: ["إكمال الدائرة الكهربائية والمحافظة على الاتزان الأيوني في المحلولين", "نقل الإلكترونات بين الوعاءين", "زيادة تركيز أيونات النحاس"], a: 0, ok: "صحيح. القنطرة الملحية تكمل الدائرة وتحافظ على الاتزان الأيوني، ولا تسمح بحركة الإلكترونات بين محلولي الوعاءين." }); } }]);
+    }
+    L.run(function (t) {
+      var g = L.g, W = L.W(), H = L.H(), bw = W * .3, bh = H * .34, by = H * .42, x1 = W * .1, x2 = W * .6, on = S.w && S.sb;
+      beaker(g, x1, by, bw, bh, .75, "rgba(220,230,240,.35)", "محلول ZnSO₄"); beaker(g, x2, by, bw, bh, .75, "rgba(60,140,255,.55)", "محلول CuSO₄");
+      var ex1 = x1 + bw * .35, ex2 = x2 + bw * .55;
+      if (S.zn) strip(g, ex1, by - 30, 16, bh * .75, "#AEB6C2", "Zn"); if (S.cu) strip(g, ex2, by - 30, 16, bh * .75, "#C8743A", "Cu");
+      if (S.sb) bridge(g, x1 + bw * .78, x2 + bw * .2, by - 6, bh * .4);
+      if (S.w) { wire(g, [[ex1 + 8, by - 30], [ex1 + 8, H * .12], [ex2 + 8, H * .12], [ex2 + 8, by - 30]], on, t); meter(g, W / 2 - 48, H * .12 - 22, on ? "1.10" : "0.00", "V"); }
+      if (on) { txt(g, "المصعد (−)", ex1 + 8, by + bh + 36, 12, "#FFD45A"); txt(g, "المهبط (+)", ex2 + 8, by + bh + 36, 12, "#FFD45A"); }
+    });
+    L.say("ابنِ الخلية الجلفانية: ضع كل لوح في محلول أيوناته، ثم صل السلك والقنطرة الملحية وراقب الفولتميتر."); steps();
+  }
+
+  /* ٧) الشكلان ٢-٥ و٢-٦ ص ٧١–٧٢: قياس جهد القطب القياسي بقطب الهيدروجين */
+  function labSHE() {
+    var L = shell("جرّب بنفسك: قِس جهد القطب القياسي", "الشكلان ٢-٥ و٢-٦ · كيمياء ١٢ ف١ · ص ٧١–٧٢");
+    var H2 = [{ n: "Cu²⁺/Cu", m: "Cu", c: "#C8743A", sol: "rgba(60,140,255,.55)", v: "0.34", s: 1, ok: "صحيح: النحاس هو القطب الموجب (المهبط)، فتستقبل أيونات Cu²⁺ الإلكترونات بسهولة أكبر من أيونات H⁺. لذلك E⦵ = +0.34 V." },
+              { n: "Zn²⁺/Zn", m: "Zn", c: "#AEB6C2", sol: "rgba(220,230,240,.35)", v: "0.76", s: -1, ok: "صحيح: الخارصين هو القطب السالب (المصعد)، فاختزال أيونات Zn²⁺ أصعب من اختزال أيونات H⁺. لذلك E⦵ = −0.76 V." }];
+    var cur = null, done = {};
+    function pick() { cur = null; L.say("قطب الهيدروجين القياسي جهده صفر بالاصطلاح. اختر نصف-خلية لتوصلها به في الظروف القياسية."); L.btns(H2.map(function (h, i) { return { t: "صل " + h.n + (done[i] ? " ✓" : ""), f: function () { cur = i; sign(); } }; })); }
+    function sign() {
+      var h = H2[cur]; L.say("الفولتميتر يقرأ " + h.v + " V. انظر أي القطبين موجب، ثم اختر قيمة E⦵ للنصف-خلية " + h.n + ".");
+      L.btns([{ t: "+" + h.v + " V", f: function () { ans(1); } }, { t: "−" + h.v + " V", f: function () { ans(-1); } }]);
+    }
+    function ans(s) {
+      var h = H2[cur]; if (s !== h.s) { L.say("راجع القطبية: إذا كان قطب الهيدروجين هو الموجب فقيمة E⦵ للنصف-خلية الأخرى سالبة، وإذا كان هو السالب فهي موجبة.", "bad"); return; }
+      done[cur] = 1; L.say(h.ok, "ok");
+      if (Object.keys(done).length === 2) L.btns([{ t: "إلى السؤال", f: function () { L.quiz({ q: "ما قيمة جهد قطب الهيدروجين القياسي؟", o: ["0.00 V", "+0.34 V", "−0.76 V"], a: 0, ok: "صحيح. اصطُلح على اعتبار جهد قطب الهيدروجين القياسي مساويًا للصفر، في ظروف قياسية: تركيز 1.00 mol/L، ودرجة حرارة 298 K، وضغط 1 atm." }); } }]);
+      else L.btns([{ t: "النصف-خلية الأخرى", f: pick }]);
+    }
+    L.run(function () {
+      var g = L.g, W = L.W(), H = L.H(), bw = W * .3, bh = H * .34, by = H * .42, x1 = W * .1, x2 = W * .6, h = cur != null ? H2[cur] : null;
+      beaker(g, x2, by, bw, bh, .75, "rgba(200,220,255,.25)", "H⁺ 1.00 mol/L"); strip(g, x2 + bw * .45, by + bh * .4, 18, 22, "#2A2D33", ""); txt(g, "H₂(g) 1 atm", x2 + bw * .5, by - 40, 11, "#DDE6FF");
+      g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 2; g.strokeRect(x2 + bw * .4, by - 28, 26, bh * .55);
+      txt(g, "298 K", W / 2, by + bh + 20, 11, "#AFC2E8");
+      if (h) { beaker(g, x1, by, bw, bh, .75, h.sol, h.n.split("/")[0] + " 1.00 mol/L"); strip(g, x1 + bw * .4, by - 30, 16, bh * .75, h.c, h.m); bridge(g, x1 + bw * .78, x2 + bw * .2, by - 6, bh * .4);
+        g.strokeStyle = "#D7A649"; g.lineWidth = 3; g.beginPath(); g.moveTo(x1 + bw * .4 + 8, by - 30); g.lineTo(x1 + bw * .4 + 8, H * .12); g.lineTo(x2 + bw * .4 + 13, H * .12); g.lineTo(x2 + bw * .4 + 13, by - 28); g.stroke();
+        meter(g, W / 2 - 48, H * .12 - 22, h.v, "V"); txt(g, h.s > 0 ? "+" : "−", x1 + bw * .4 + 8, H * .12 + 16, 18, "#FFD45A"); txt(g, h.s > 0 ? "−" : "+", x2 + bw * .4 + 13, H * .12 + 16, 18, "#FFD45A"); }
+      else txt(g, "قطب الهيدروجين القياسي", x2 + bw / 2, by + bh + 36, 12, "#FFD45A");
+    });
+    pick();
+  }
+
+  /* ٨) الصورة ٢-٣ ص ٨١: فلز في محلول أيونات فلز آخر */
+  function labMetal() {
+    var L = shell("جرّب بنفسك: هل يحدث التفاعل؟", "الصورة ٢-٣ · كيمياء ١٢ ف١ · ص ٨١");
+    var C = [{ t: "الخارصين في محلول Cu²⁺", m: "#AEB6C2", sol: [60, 140, 255], go: 1, ok: "حدث تفاعل: Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s). قيمة جهد الخلية القياسي 1.10 V+ موجبة، فالتفاعل تلقائي (قابل للحدوث)." },
+             { t: "النحاس في محلول Zn²⁺", m: "#C8743A", sol: [220, 230, 240], go: 0, ok: "لا يحدث تفاعل: قيمة جهد الخلية القياسي للتفاعل العكسي 1.10 V− سالبة، فهو غير قابل للحدوث." }];
+    var cur = null, t0 = 0, now = 0, done = {};
+    function menu() { L.btns(C.map(function (c, i) { return { t: c.t + (done[i] ? " ✓" : ""), f: function () { cur = i; t0 = now; L.say("راقب اللوح والمحلول، ثم احكم: هل حدث تفاعل؟"); L.btns([{ t: "حدث تفاعل", f: function () { ans(1); } }, { t: "لا يحدث تفاعل", f: function () { ans(0); } }]); } }; })); }
+    function ans(k) {
+      var c = C[cur]; if (now - t0 < 2.5) { L.say("انتظر قليلًا وراقب ما يحدث."); return; }
+      if (k !== c.go) { L.say("راقب من جديد: " + (c.go ? "لون المحلول الأزرق يبهت ويترسب النحاس على اللوح." : "لا يتغيّر شيء على اللوح ولا في المحلول."), "bad"); return; }
+      done[cur] = 1; L.say(c.ok, "ok");
+      if (Object.keys(done).length === 2) L.btns([{ t: "إلى السؤال", f: function () { L.quiz({ q: "متى يكون تفاعل الأكسدة والاختزال تلقائيًا (قابلًا للحدوث)؟", o: ["إذا كانت قيمة جهد الخلية القياسي E⦵cell موجبة", "إذا كانت قيمة E⦵cell سالبة", "إذا كانت قيمة E⦵cell صفرًا"], a: 0, ok: "صحيح. التفاعل التلقائي هو التفاعل الذي يمكن أن يحدث إذا كانت قيمة E⦵cell للخلية موجبة." }); } }]);
+      else menu();
+    }
+    L.run(function (t) {
+      now = t; var g = L.g, W = L.W(), H = L.H(), bw = W * .44, bh = H * .5, bx = W * .28, by = H * .3, c = cur != null ? C[cur] : null;
+      if (!c) { txt(g, "اختر تجربة", W / 2, H * .45, 16, "#DDE6FF"); return; }
+      var e = c.go ? Math.min(1, (t - t0) / 4) : 0, s = c.sol, a = c.go ? .55 - .4 * e : (s[0] > 200 ? .35 : .55);
+      beaker(g, bx, by, bw, bh, .75, "rgba(" + s.join(",") + "," + a + ")", c.go ? "Cu²⁺ 1.00 mol/L" : "Zn²⁺ 1.00 mol/L");
+      var sx = bx + bw * .42; strip(g, sx, by - 40, 30, bh * .85, c.m, c.go ? "Zn" : "Cu");
+      if (c.go) { g.globalAlpha = e; g.fillStyle = "#8A4A22"; g.fillRect(sx, by + bh * .25 + 4, 30, bh * .6 - 10); g.globalAlpha = 1; if (e > .2) txt(g, "Cu", sx + 15, by + bh * .6, 12, "#FFE0C2"); }
+    });
+    L.say("اختر: ضع فلزًا في محلول أيونات فلز آخر."); menu();
+  }
+
+  /* ٩) الصورة ٢-٥ والجدول ٢-١ ص ٨٢–٨٣: إحلال الهالوجينات */
+  function labHalo() {
+    var L = shell("جرّب بنفسك: أي هالوجين يحل محل الآخر؟", "الصورة ٢-٥ والجدول ٢-١ · كيمياء ١٢ ف١ · ص ٨٢–٨٣");
+    var X = [{ n: "Cl₂", y: "Cl⁻", E: 1.36, s: "KCl", c: "rgba(225,240,190,.6)" }, { n: "Br₂", y: "Br⁻", E: 1.07, s: "KBr", c: "rgba(240,160,60,.75)" }, { n: "I₂", y: "I⁻", E: 0.54, s: "KI", c: "rgba(140,70,30,.85)" }];
+    var hx = null, tube = null, t0 = 0, now = 0, seen = {};
+    function m1() { hx = null; tube = null; L.say("اختر ماء الهالوجين الذي ستضيفه."); L.btns(X.map(function (x, i) { return { t: "ماء " + (["الكلور", "البروم", "اليود"][i]) + " " + x.n, f: function () { hx = i; m2(); } }; })); }
+    function m2() { L.say("أضفه إلى أي محلول؟"); L.btns(X.map(function (x, j) { return { t: "محلول " + x.s, cls: j === hx ? "alt" : "", f: function () { if (j === hx) { L.say("هذا المحلول يحتوي أيونات الهالوجين نفسه، اختر محلولًا آخر.", "bad"); return; } tube = j; t0 = now; res(); } }; })); }
+    function res() {
+      var a = X[hx], b = X[tube], go = a.E > b.E; seen[hx + "" + tube] = go;
+      L.say(go ? "حدث تفاعل: " + a.n + " (E⦵ = +" + a.E.toFixed(2) + " V) عامل مؤكسد أقوى من " + b.n + " (E⦵ = +" + b.E.toFixed(2) + " V)، فيؤكسد أيونات " + b.y + " إلى " + b.n + " ويتحول هو إلى " + a.y + "."
+              : "لا يحدث تفاعل: " + a.n + " (E⦵ = +" + a.E.toFixed(2) + " V) عامل مؤكسد أضعف من " + b.n + " (E⦵ = +" + b.E.toFixed(2) + " V)، فلا يستطيع أكسدة أيونات " + b.y + ".", "ok");
+      var k = Object.keys(seen), r = k.filter(function (q) { return seen[q]; }).length;
+      L.btns(k.length >= 3 && r >= 1 && r < k.length ? [{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "أي الهالوجينات الآتية أقوى عامل مؤكسد؟", o: ["F₂", "Cl₂", "Br₂", "I₂"], a: 0, ok: "صحيح. تقل القدرة المؤكسدة للهالوجينات كلما اتجهنا من الأعلى إلى الأسفل في المجموعة 17، من F₂ إلى I₂، فالفلور أقواها (E⦵ = +2.87 V)." }); } }, { t: "تجربة أخرى", f: m1 }] : [{ t: "تجربة أخرى (" + k.length + " من ٣)", f: m1 }]);
+    }
+    L.run(function (t) {
+      now = t; var g = L.g, W = L.W(), H = L.H();
+      [["F₂ + 2e⁻ ⇌ 2F⁻", "+2.87"], ["Cl₂ + 2e⁻ ⇌ 2Cl⁻", "+1.36"], ["Br₂ + 2e⁻ ⇌ 2Br⁻", "+1.07"], ["I₂ + 2e⁻ ⇌ 2I⁻", "+0.54"]].forEach(function (r, i) { txt(g, r[0] + "    " + r[1] + " V", W / 2, 20 + i * 20, 12, "#DDE6FF"); });
+      var tx = W / 2 - 26, ty = H * .3, tw = 52, th = H * .5;
+      g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 3; g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx, ty + th - 26); g.arc(tx + 26, ty + th - 26, 26, Math.PI, 0, true); g.lineTo(tx + tw, ty); g.stroke();
+      if (tube == null) { txt(g, hx == null ? "" : "ماء " + X[hx].n, W / 2, ty + th + 24, 12, "#FFD45A"); return; }
+      var a = X[hx], b = X[tube], go = a.E > b.E, e = Math.min(1, (t - t0) / 2.5), col = go && e > .3 ? b.c : "rgba(240,245,255,.25)";
+      g.save(); g.beginPath(); g.moveTo(tx + 3, ty + th * .35); g.lineTo(tx + 3, ty + th - 26); g.arc(tx + 26, ty + th - 26, 23, Math.PI, 0, true); g.lineTo(tx + tw - 3, ty + th * .35); g.closePath(); g.fillStyle = col; g.globalAlpha = go ? Math.max(.4, e) : 1; g.fill(); g.restore();
+      txt(g, "محلول " + b.s + " + ماء " + a.n, W / 2, ty + th + 24, 12, "#FFD45A"); if (go && e >= 1) txt(g, "تكوّن " + b.n, W / 2, ty - 16, 13, "#7CFFB2");
+    });
+    m1();
+  }
+  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo };
 
   /* ===== الواجهة: الطالب يسحب الماء ويختار الطرف، ثم سؤال، ثم العودة ===== */
   function open(id) {

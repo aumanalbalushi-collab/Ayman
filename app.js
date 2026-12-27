@@ -1568,6 +1568,7 @@ function routeNow(){
   else if(k==="lib")vLib(g);
   else if(k==="moe")vAllBooks(g||S.g||5);
   else if(k==="pdf")vPdf(h.slice(1).join("/"));
+  else if(k==="stats")vStats();
   else if(k==="zw")vZw("ar/zawity/"+(parseInt(h[1],10)||0)+(h[2]==="page"&&parseInt(h[3],10)?"/page/"+parseInt(h[3],10):""),false);
   else if(k==="doc")vDoc(h[1]||"");
   else if(k==="zwi")vZw("ar/zawity/"+(parseInt(h[1],10)||0)+"/show/"+(parseInt(h[2],10)||0),true);
@@ -1603,3 +1604,24 @@ function routeNow(){
 window.addEventListener("hashchange",route);
 route();
 if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){var had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(!had||document.querySelector(".updb"))return;var d=document.createElement("div");d.className="updb";d.setAttribute("role","status");d.innerHTML="<span>وصل تحديث جديد لمنهج. حدّث متى ما ناسبك — تقدّمك محفوظ.</span><span class=\"sp\"></span>";var b=document.createElement("button");b.className="btn sm gold";b.textContent="تحديث الآن";b.onclick=function(){location.reload()};var x=document.createElement("button");x.className="btn sm ghost";x.textContent="لاحقاً";x.onclick=function(){d.remove()};d.appendChild(b);d.appendChild(x);document.body.appendChild(d)});navigator.serviceWorker.register("sw.js").then(function(r){r.update();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")r.update()})}).catch(function(){})})}
+
+/* ===== عدّاد المستخدمين (للمعلم فقط): الرابط #/stats. كل فتحة للتطبيق تُعدّ بلا أي بيانات شخصية ===== */
+(function(){try{if(location.protocol.indexOf("http")!==0)return;var d=new Date(Date.now()+144e5).toISOString().slice(0,10),f=0,n=0,i=0,st=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;try{var L=localStorage;if(L.getItem("mj_seen_day")!==d){L.setItem("mj_seen_day",d);f=1}if(!L.getItem("mj_dev")){L.setItem("mj_dev","1");n=1}if(st&&!L.getItem("mj_inst")){L.setItem("mj_inst","1");i=1}}catch(e){}
+ fetch("/api/stats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({a:"hit",f:f,n:n,i:i}),keepalive:true}).catch(function(){})}catch(e){}})();
+function vStats(){
+ var key="";try{key=localStorage.getItem("mj_stats_key")||""}catch(e){}
+ frame('<div class="card"><h2 style="margin:0 0 6px">عدّاد مستخدمي التطبيق</h2><p class="sub" style="margin:0 0 12px">للمعلم فقط، ويفتح على جهازه وحده. الأرقام بلا أسماء ولا بيانات شخصية، وتبدأ من ٢٣ ديسمبر ٢٠٢٦.</p><div id="sto"></div></div>');
+ var out=$("#sto");
+ function cell(t,o){return '<div class="card" style="margin:0;padding:12px;text-align:center"><div class="sub">'+t+'</div><div style="font-size:28px;font-weight:800">'+AR(o.visitors)+'</div><div class="sub">زائر · '+AR(o.pageviews)+' فتحة</div></div>'}
+ function big(t,v,u){return '<div class="card" style="margin:0;padding:14px;text-align:center"><div class="sub">'+t+'</div><div style="font-size:34px;font-weight:800">'+AR(v||0)+'</div><div class="sub">'+u+'</div></div>'}
+ function call(o){return fetch("/api/stats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o),cache:"no-store"}).then(function(r){return r.json().then(function(j){return {s:r.status,j:j}})})}
+ function claim(){out.innerHTML='<p>هذا الجهاز غير مسجّل بعد. سجّله ليصير العدّاد يفتح عليه وحده، وبعدها لا يقدر أي جهاز آخر يسجّل.</p><button class="btn" id="stc">سجّل هذا الجهاز</button>';
+  $("#stc").onclick=function(){out.textContent="جارٍ التسجيل…";call({a:"claim"}).then(function(x){if(x.s===200&&x.j.key){try{localStorage.setItem("mj_stats_key",x.j.key)}catch(e){}key=x.j.key;show()}else out.textContent="العدّاد مسجّل على جهاز آخر."}).catch(function(){out.textContent="لا يوجد اتصال بالإنترنت."})}}
+ function show(){out.textContent="جارٍ الجلب…";call({a:"read",key:key}).then(function(x){
+   if(x.s===409)return claim();
+   if(x.s===403){out.textContent="العدّاد مسجّل على جهاز آخر، ويفتح هناك فقط.";return}
+   if(x.s!==200){out.textContent="تعذّر جلب الأرقام الآن، جرّب بعد قليل.";return}
+   var j=x.j;out.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">'+big("نزّلوا التطبيق",j.inst,"جهاز فتحه كتطبيق مثبّت")+big("كل المستخدمين",j.dev,"جهاز مختلف فتحه")+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+cell("اليوم",j.today)+cell("آخر ٧ أيام",j.week)+cell("آخر ٣٠ يومًا",j.month)+cell("منذ البداية",j.all)+'</div><p class="sub" style="margin:10px 0 0">«نزّلوا التطبيق» و«كل المستخدمين»: كل جهاز يُحسب مرة وحدة، وبدأ عدّها من ٢٧ ديسمبر، فاللي نزّل التطبيق قبلها يُحسب أول ما يفتحه من جديد. «زائر» = جهاز مختلف في اليوم، و«فتحة» = كل مرة يُفتح فيها التطبيق. الأرقام تقريبية وتتأخر حتى ١٠ دقائق.</p>';
+  }).catch(function(){out.textContent="لا يوجد اتصال بالإنترنت."})}
+ show();
+}
