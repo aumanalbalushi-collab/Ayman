@@ -8,6 +8,7 @@ async function openAt(pg){await inp.fill(String(pg));await inp.press('Enter');aw
 async function tap(t){await p.locator('.lb-ctl button',{hasText:t}).first().click();await p.waitForTimeout(1300);}
 async function shot(n){await p.screenshot({path:'out/'+n+'.png'});}
 async function back(){await p.locator('.f3-back').click();await p.waitForTimeout(800);}
+const opt=async()=>{await p.locator('.f3-opts button').first().click();await p.waitForTimeout(1500);};
 await openAt(25);await tap('أبعد الجسم');await tap('1/4');await shot('f1');await tap('أبعد الجسم');await tap('1/9');await tap('إلى السؤال');await opt();await back();
 await openAt(35);for(let i=0;i<7;i++)await tap('+ 5000 km');await shot('f2');await tap('− 5000 km');await tap('+ 500 km');await tap('+ 500 km');await p.waitForTimeout(800);await shot('f3');await tap('إلى السؤال');await opt();await back();
 await openAt(49);await tap('V + 1000');await tap('d × 2');await shot('f4');await tap('d ÷ 2');await tap('V − 1000');await tap('إلى السؤال');await opt();await back();
