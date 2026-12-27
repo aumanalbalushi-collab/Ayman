@@ -9,7 +9,7 @@ async function tap(t){await p.locator('.lb-ctl button',{hasText:t}).first().clic
 async function shot(n){await p.screenshot({path:'out/'+n+'.png'});}
 async function back(){await p.locator('.f3-back').click();await p.waitForTimeout(800);}
 const opt=async()=>{await p.locator('.f3-opts button').first().click();await p.waitForTimeout(1500);};
-await openAt(84);await tap('ضاعف الطول');await shot('g1');await tap('ضاعف مساحة المقطع');await tap('ضاعف مساحة المقطع');await shot('g2');await tap('إلى السؤال');await opt();await back();
+await openAt(84);await shot('g0');await tap('ضاعف الطول');await shot('g1');await tap('ضاعف مساحة المقطع');await tap('ضاعف مساحة المقطع');await shot('g2');await tap('إلى السؤال');await opt();await back();
 await openAt(88);await shot('g3');await tap('13 A');await tap('6.5 A');await tap('إلى القانون الثاني');await tap('4.0 V');await shot('g4');await tap('0.10 A');await p.waitForTimeout(1500);await shot('g5');await tap('إلى السؤال');await opt();await back();
 await openAt(94);await tap('ابدأ: R = 13.5 Ω');for(let i=0;i<3;i++)await tap('قلّل المقاومة المتغيّرة');await shot('g6');await tap('r = 1.5 Ω');await tap('إلى السؤال');await opt();await back();
 await openAt(98);await shot('g7');await tap('R₂ = 100 Ω');await tap('R₂ = 600 Ω');await shot('g8');await tap('R₂ = 200 Ω');await tap('إلى السؤال');await opt();await shot('g9');await back();
