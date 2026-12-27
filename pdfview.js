@@ -673,6 +673,10 @@
     root.querySelector("button").onclick = retry;
   }
   /* الفهرس المحلي (zx.js) أولاً: القوائم تفتح دون موقع الوزارة، والملفات من نسختنا المطابقة؛ وإلا القائمة الحية من الوزارة */
+  /* ملاحظات المعلم على امتحانات بعينها (ملف الوزارة يبقى كما هو) */
+  var ZNOTE = {
+    "934": "السؤال ٢٤: الإجابة المظللة في نموذج الإجابة الرسمي (٠٫٨) غير صحيحة، والصحيح ٠٫٧. الحل بالراديان: ظا⁻¹(٥) = ١٫٣٧٣٤، فيكون ١٠ ظا⁻¹(٥) = ١٣٫٧٣٤، ومنها جا⁻¹ س = ١٣٫٧٣٤ − ١٣ = ٠٫٧٣٤، إذن س = جا(٠٫٧٣٤) ≈ ٠٫٦٧ ≈ ٠٫٧. (أ. أيمن البلوشي)"
+  };
   var ZXP = null;
   function loadZX() {
     if (window.ZX) return Promise.resolve(window.ZX);
@@ -742,7 +746,7 @@
     if (setHead) setHead(d);
     if (!fs.length) { root.innerHTML = '<div class="card empty">لا يوجد ملف لهذا الامتحان حالياً.</div>'; return; }
     loadIdx().then(function () {
-      root.innerHTML = fs.map(function (e, i) {
+      root.innerHTML = (d && d.note ? '<div class="card" role="note" style="margin-bottom:12px;border:2px solid #D7A649;background:rgba(215,166,73,.1)"><b>ملاحظة المعلم</b><p style="margin:6px 0 0;line-height:1.9">' + esc(d.note) + "</p></div>" : "") + fs.map(function (e, i) {
         var dl = zxUrl(e), lab = e[3];
         if (e[1] === "a") return '<div class="card" style="margin-bottom:12px"><b>' + esc(lab || "تسجيل الاستماع") + '</b><audio controls preload="none" style="width:100%;margin-top:10px" src="' + esc(dl) + '"></audio><div class="row" style="margin-top:8px"><a class="btn ghost sm" href="' + esc(dl) + '" target="_blank" rel="noopener" download>تحميل التسجيل</a></div></div>';
         return '<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between;align-items:center"><b>' + esc(lab || (fs.length > 1 ? "الملف " + ar(i + 1) : "الملف")) + '</b><a class="btn sm" href="' + esc(dl) + '" target="_blank" rel="noopener" data-pvd="zawity" data-pvf="' + esc(e[0]) + '" data-pvn="' + esc((title || "امتحان") + (fs.length > 1 ? " " + (i + 1) : "")) + '">تحميل على جهازي</a></div>' + (e[4] ? '<p class="sub" style="margin:8px 0 0">✅ نموذج الإجابة الرسمي من الوزارة داخل هذا الملف، يبدأ من صفحة ' + ar(e[4]) + '. اكتب الرقم في خانة «صفحة» للانتقال إليه.</p>' : "") + '<div class="zwpdf" data-f="' + esc(e[0]) + '"></div></div>';
@@ -757,7 +761,7 @@
       var it = Z && id && Z.i[id];
       if (!it || !it[2].length) return liveZShow(root, path, setHead);
       var cr = zxCrumbs(Z, it[0]);
-      showFiles(root, it[1], it[2], setHead, { title: it[1], crumbs: cr });
+      showFiles(root, it[1], it[2], setHead, { title: it[1], crumbs: cr, note: ZNOTE[id] });
     });
   };
 })();
