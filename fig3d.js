@@ -151,6 +151,16 @@
     };
   }
   /* ===== مختبر ثنائي الأبعاد مشترك: الطالب يختار ويضيف ويقيس، وكل نص من صفحة الكتاب ===== */
+  /* عزل المقاطع اللاتينية والرموز والأرقام داخل الجمل العربية حتى لا تنقلب الإشارات والوحدات */
+  function bidi(t) {
+    return String(t).replace(/[A-Za-z0-9\u2070-\u209F\u00B2\u00B3\u2296\u29B5+\u2212=\u2192\u21CC.\/()\[\]][A-Za-z0-9\u2070-\u209F\u00B2\u00B3\u2296\u29B5+\u2212=\u2192\u21CC.\/()\[\] ]*/g, function (m) {
+      var pre = "", post = "";
+      while (/^[\s)\].]/.test(m)) { pre += m[0]; m = m.slice(1); }
+      while (/[\s(\[.,]$/.test(m)) { post = m.slice(-1) + post; m = m.slice(0, -1); }
+      if ((m.match(/\(/g) || []).length !== (m.match(/\)/g) || []).length) return pre + m + post;
+      return m && /[A-Za-z0-9]/.test(m) ? pre + "\u2066" + m + "\u2069" + post : pre + m + post;
+    });
+  }
   function shell(title, ref) {
     var ov = document.createElement("div"); ov.className = "f3-ov lb"; ov.setAttribute("role", "dialog");
     ov.innerHTML = '<div class="f3-top"><button type="button" class="f3-back">العودة إلى الكتاب</button><div class="f3-tt"><b></b><small></small></div></div>' +
@@ -163,16 +173,16 @@
     ov.querySelector(".f3-back").onclick = close; window.addEventListener("resize", size); size();
     var api = {
       g: g, W: function () { return W; }, H: function () { return H; },
-      say: function (t, k) { msg.textContent = t; msg.className = "f3-msg " + (k || ""); },
+      say: function (t, k) { msg.textContent = bidi(t); msg.className = "f3-msg " + (k || ""); },
       btns: function (list) {           /* [{t, f, cls}] */
         ctl.innerHTML = ""; list.forEach(function (b) { var e = document.createElement("button"); e.type = "button"; e.textContent = b.t; if (b.cls) e.className = b.cls; e.onclick = function () { b.f(e); }; ctl.appendChild(e); });
       },
       quiz: function (q) {
         var cap = ov.querySelector(".f3-cap"); ctl.innerHTML = "";
-        cap.innerHTML = '<h4>سؤال من الكتاب</h4><p>' + q.q + '</p><div class="f3-opts"></div>';
+        cap.innerHTML = '<h4>سؤال من الكتاب</h4><p></p><div class="f3-opts"></div>'; cap.querySelector("p").textContent = bidi(q.q);
         q.o.forEach(function (o, i) {
-          var b = document.createElement("button"); b.type = "button"; b.textContent = o;
-          b.onclick = function () { if (i === q.a) { b.className = "ok"; if (q.ok) cap.querySelector("p").textContent = q.ok; [].forEach.call(cap.querySelectorAll(".f3-opts button"), function (x) { x.disabled = true; }); } else { b.className = "no"; b.disabled = true; } };
+          var b = document.createElement("button"); b.type = "button"; b.textContent = bidi(o);
+          b.onclick = function () { if (i === q.a) { b.className = "ok"; if (q.ok) cap.querySelector("p").textContent = bidi(q.ok); [].forEach.call(cap.querySelectorAll(".f3-opts button"), function (x) { x.disabled = true; }); } else { b.className = "no"; b.disabled = true; } };
           cap.querySelector(".f3-opts").appendChild(b);
         });
       },
@@ -373,7 +383,7 @@
     }
     function chk() {
       if (S.w && !S.sb) L.say("الفولتميتر يقرأ صفرًا: الدائرة غير مكتملة. وظيفة القنطرة الملحية إكمال الدائرة الكهربائية والمحافظة على الاتزان الأيوني في المحلولين.", "bad");
-      else if (S.w && S.sb) { L.say("اكتملت الخلية: فرق الجهد الكهربائي الناتج 1.10 V+. تتدفق الإلكترونات في السلك. أي القطبين هو المصعد (الأنود)؟", "ok"); phase = 1;
+      else if (S.w && S.sb) { L.say("اكتملت الخلية: فرق الجهد الكهربائي الناتج +1.10 V. تتدفق الإلكترونات في السلك. أي القطبين هو المصعد (الأنود)؟", "ok"); phase = 1;
         L.btns([{ t: "الخارصين Zn", f: function () { ans(1); } }, { t: "النحاس Cu", f: function () { ans(0); } }]); return; }
       else L.say("أكمل بناء الخلية.");
       steps();
@@ -428,8 +438,8 @@
   /* ٨) الصورة ٢-٣ ص ٨١: فلز في محلول أيونات فلز آخر */
   function labMetal() {
     var L = shell("جرّب بنفسك: هل يحدث التفاعل؟", "الصورة ٢-٣ · كيمياء ١٢ ف١ · ص ٨١");
-    var C = [{ t: "الخارصين في محلول Cu²⁺", m: "#AEB6C2", sol: [60, 140, 255], go: 1, ok: "حدث تفاعل: Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s). قيمة جهد الخلية القياسي 1.10 V+ موجبة، فالتفاعل تلقائي (قابل للحدوث)." },
-             { t: "النحاس في محلول Zn²⁺", m: "#C8743A", sol: [220, 230, 240], go: 0, ok: "لا يحدث تفاعل: قيمة جهد الخلية القياسي للتفاعل العكسي 1.10 V− سالبة، فهو غير قابل للحدوث." }];
+    var C = [{ t: "الخارصين في محلول Cu²⁺", m: "#AEB6C2", sol: [60, 140, 255], go: 1, ok: "حدث تفاعل: Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s). قيمة جهد الخلية القياسي +1.10 V موجبة، فالتفاعل تلقائي (قابل للحدوث)." },
+             { t: "النحاس في محلول Zn²⁺", m: "#C8743A", sol: [220, 230, 240], go: 0, ok: "لا يحدث تفاعل: قيمة جهد الخلية القياسي للتفاعل العكسي −1.10 V سالبة، فهو غير قابل للحدوث." }];
     var cur = null, t0 = 0, now = 0, done = {};
     function menu() { L.btns(C.map(function (c, i) { return { t: c.t + (done[i] ? " ✓" : ""), f: function () { cur = i; t0 = now; L.say("راقب اللوح والمحلول، ثم احكم: هل حدث تفاعل؟"); L.btns([{ t: "حدث تفاعل", f: function () { ans(1); } }, { t: "لا يحدث تفاعل", f: function () { ans(0); } }]); } }; })); }
     function ans(k) {
@@ -466,7 +476,7 @@
     }
     L.run(function (t) {
       now = t; var g = L.g, W = L.W(), H = L.H();
-      [["F₂ + 2e⁻ ⇌ 2F⁻", "+2.87"], ["Cl₂ + 2e⁻ ⇌ 2Cl⁻", "+1.36"], ["Br₂ + 2e⁻ ⇌ 2Br⁻", "+1.07"], ["I₂ + 2e⁻ ⇌ 2I⁻", "+0.54"]].forEach(function (r, i) { txt(g, r[0] + "    " + r[1] + " V", W / 2, 20 + i * 20, 12, "#DDE6FF"); });
+      if (H > 300) [["F₂ + 2e⁻ ⇌ 2F⁻", "+2.87"], ["Cl₂ + 2e⁻ ⇌ 2Cl⁻", "+1.36"], ["Br₂ + 2e⁻ ⇌ 2Br⁻", "+1.07"], ["I₂ + 2e⁻ ⇌ 2I⁻", "+0.54"]].forEach(function (r, i) { txt(g, r[0] + "    " + r[1] + " V", W / 2, 20 + i * 20, 12, "#DDE6FF"); });
       var tx = W / 2 - 26, ty = H * .3, tw = 52, th = H * .5;
       g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 3; g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx, ty + th - 26); g.arc(tx + 26, ty + th - 26, 26, Math.PI, 0, true); g.lineTo(tx + tw, ty); g.stroke();
       if (tube == null) { txt(g, hx == null ? "" : "ماء " + X[hx].n, W / 2, ty + th + 24, 12, "#FFD45A"); return; }
@@ -495,10 +505,10 @@
       count: function (c, a, n) { cnt.innerHTML = '<span class="p">+ : ' + AR(c) + '/' + AR(n) + '</span><span class="m">− : ' + AR(a) + '/' + AR(n) + '</span>'; },
       finish: function () {
         var q = F.quiz, cap = ov.querySelector(".f3-cap");
-        cap.innerHTML = '<h4>سؤال من الكتاب</h4><p>' + q.q + '</p><div class="f3-opts"></div>';
+        cap.innerHTML = '<h4>سؤال من الكتاب</h4><p></p><div class="f3-opts"></div>'; cap.querySelector("p").textContent = bidi(q.q);
         ov.querySelector(".f3-tool").style.display = "none";
         q.o.forEach(function (o, i) {
-          var b = document.createElement("button"); b.type = "button"; b.textContent = o;
+          var b = document.createElement("button"); b.type = "button"; b.textContent = bidi(o);
           b.onclick = function () {
             if (i === q.a) { b.className = "ok"; cap.querySelector("p").textContent = q.ok; [].forEach.call(cap.querySelectorAll(".f3-opts button"), function (x) { x.disabled = true; }); }
             else { b.className = "no"; b.disabled = true; }
