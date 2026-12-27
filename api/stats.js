@@ -10,16 +10,17 @@ function host() { const m = TOK().match(/^vercel_blob_rw_([A-Za-z0-9]+)_/); retu
 const dir = () => "stats/" + H(TOK() + "|manhaj-stats").slice(0, 24) + "/";
 const SEED = { "2026-12-23": [80, 118], "2026-12-24": [43, 86] };       /* أرقام Vercel Analytics قبل تشغيل هذا العدّاد */
 const day = (t) => new Date((t || Date.now()) + 4 * 36e5).toISOString().slice(0, 10);   /* يوم مسقط */
-let P = {}, last = Date.now();
+let P = {}, T = { n: 0, i: 0 }, last = Date.now();
 async function get(name) { const h = host(); if (!h) return null; try { const r = await fetch(h + dir() + name + "?t=" + Date.now(), { cache: "no-store" }); return r.ok ? await r.json() : null; } catch (e) { return null; } }
 async function save(name, obj) { const { put } = require("@vercel/blob"); await put(dir() + name, JSON.stringify(obj), { access: "public", addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60, contentType: "application/json" }); }
 async function flush() {
-  if (!Object.keys(P).length) return; const add = P; P = {}; last = Date.now();
+  if (!Object.keys(P).length && !T.n && !T.i) return; const add = P, t = T; P = {}; T = { n: 0, i: 0 }; last = Date.now();
   try {
     const all = (await get("all.json")) || { days: Object.assign({}, SEED) };
     for (const d in add) { const c = all.days[d] || [0, 0]; all.days[d] = [c[0] + add[d][0], c[1] + add[d][1]]; }
+    all.dev = (all.dev || 0) + t.n; all.inst = (all.inst || 0) + t.i;
     await save("all.json", all);
-  } catch (e) { for (const d in add) { const c = P[d] || [0, 0]; P[d] = [c[0] + add[d][0], c[1] + add[d][1]]; } }
+  } catch (e) { T.n += t.n; T.i += t.i; for (const d in add) { const c = P[d] || [0, 0]; P[d] = [c[0] + add[d][0], c[1] + add[d][1]]; } }
 }
 function sum(days, from) { let v = 0, p = 0; for (const d in days) if (d >= from) { v += days[d][0]; p += days[d][1]; } return { visitors: v, pageviews: p }; }
 const ok = (res, o, s) => { res.statusCode = s || 200; res.end(JSON.stringify(o)); };
@@ -30,7 +31,7 @@ module.exports = async (req, res) => {
   let body = ""; for await (const ch of req) { body += ch; if (body.length > 2000) break; }
   let b = {}; try { b = JSON.parse(body) || {}; } catch (e) {}
   if (b.a === "hit") {
-    const d = day(), c = P[d] || [0, 0]; P[d] = [c[0] + (b.f ? 1 : 0), c[1] + 1];
+    const d = day(), c = P[d] || [0, 0]; P[d] = [c[0] + (b.f ? 1 : 0), c[1] + 1]; if (b.n) T.n++; if (b.i) T.i++;
     if (Date.now() - last > 10 * 60000) await flush();
     return ok(res, { ok: 1 });
   }
@@ -46,5 +47,5 @@ module.exports = async (req, res) => {
   if (x.length !== y.length || !crypto.timingSafeEqual(x, y)) { await new Promise(r => setTimeout(r, 1200)); return ok(res, { e: "key" }, 403); }
   await flush();
   const all = (await get("all.json")) || { days: Object.assign({}, SEED) }, D = all.days, now = Date.now(), dd = 864e5;
-  ok(res, { today: sum(D, day(now)), week: sum(D, day(now - 6 * dd)), month: sum(D, day(now - 29 * dd)), all: sum(D, "0"), since: "2026-12-23" });
+  ok(res, { today: sum(D, day(now)), week: sum(D, day(now - 6 * dd)), month: sum(D, day(now - 29 * dd)), all: sum(D, "0"), dev: all.dev || 0, inst: all.inst || 0, since: "2026-12-23" });
 };
