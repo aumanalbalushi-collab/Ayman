@@ -570,7 +570,68 @@
     });
     s0();
   }
-  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog };
+  /* ===== الدفعة الرابعة: الطاقة (الوحدة الثالثة) ===== */
+  /* ١٣) الشكل ٣-٢ والمثال ١ ص ١١٧: حلقة بورن-هابر لفلوريد الليثيوم */
+  function labBorn() {
+    var L = shell("جرّب بنفسك: ابنِ حلقة بورن-هابر", "الشكل ٣-٢ والمثال ١ · كيمياء ١٢ ف١ · ص ١١٧");
+    var ST = [{ t: "تذرير الليثيوم: Li(s) → Li(g)", v: 161, lb: "ΔH⦵at[Li] = +161", sp: "Li(g) + ½F₂(g)" },
+              { t: "تأيّن الليثيوم: Li(g) → Li⁺(g) + e⁻", v: 520, lb: "IE₁[Li] = +520", sp: "Li⁺(g) + ½F₂(g) + e⁻" },
+              { t: "تذرير الفلور: ½F₂(g) → F(g)", v: 79, lb: "ΔH⦵at[F] = +79", sp: "Li⁺(g) + F(g) + e⁻" },
+              { t: "الألفة الإلكترونية للفلور: F(g) + e⁻ → F⁻(g)", v: -328, lb: "EA₁[F] = −328", sp: "Li⁺(g) + F⁻(g)" }], k = 0, fin = 0;
+    function next() {
+      if (k >= ST.length) return calc();
+      var o = ST.slice(k).map(function (s) { return s; }); o.sort(function () { return Math.random() - .5; });
+      L.say("ابدأ من العناصر في حالاتها القياسية Li(s) + ½F₂(g). ما الخطوة " + ["الأولى", "الثانية", "الثالثة", "الرابعة"][k] + "؟ (ذرّر الفلز ثم أيّنه، ثم ذرّر اللافلز ثم أيّنه)");
+      L.btns(o.map(function (s) { return { t: s.t, f: function () { if (s === ST[k]) { k++; next(); } else L.say("ليس بعد. عند إنشاء الحلقة: تذرير الفلز ثم تأيّنه، ثم تذرير اللافلز ثم تأيّنه بالألفة الإلكترونية.", "bad"); } }; }));
+    }
+    function calc() {
+      L.say("اكتملت الخطوات ١–٤. اجمعها لتحصل على ΔH₁: (+161) + (+520) + (+79) + (−328) = ؟");
+      L.btns([{ t: "+432 kJ/mol", f: function () { fin = 1; lat(); } }, { t: "+1088 kJ/mol", f: bad }, { t: "−432 kJ/mol", f: bad }]);
+    }
+    function bad() { L.say("أعد الجمع مع الانتباه للإشارات.", "bad"); }
+    function lat() {
+      L.say("ΔH₁ = +432 kJ/mol. ΔH⦵f لفلوريد الليثيوم = −617 kJ/mol. وفق قانون هس: ΔH⦵latt = ΔH⦵f − ΔH₁ = ؟", "ok");
+      L.btns([{ t: "−1049 kJ/mol", f: function () { fin = 2; L.say("صحيح: ΔH⦵latt = (−617) − (+432) = −1049 kJ/mol.", "ok"); L.btns([{ t: "إلى السؤال", f: function () { L.quiz({ q: "احسب طاقة الشبكة البلورية لكلوريد الصوديوم: ΔH⦵f = −411، ΔH⦵at[Na] = +107، ΔH⦵at[½Cl₂] = +122، IE₁[Na] = +496، EA₁[Cl] = −348 (kJ/mol)", o: ["−788 kJ/mol", "−34 kJ/mol", "+788 kJ/mol"], a: 0, ok: "صحيح: ΔH₁ = 107 + 496 + 122 − 348 = +377 kJ/mol، ومنها ΔH⦵latt = −411 − 377 = −788 kJ/mol." }); } }]); } },
+                { t: "−185 kJ/mol", f: bad }, { t: "+1049 kJ/mol", f: bad }]);
+    }
+    L.run(function () {
+      var g = L.g, W = L.W(), H = L.H(), sc = H * .8 / 1400, y0 = H * .5, lx = W * .06, lw = W * .5, cum = 0, i;
+      function lvl(y, t, c) { g.strokeStyle = c || "#DDE6FF"; g.lineWidth = 2; g.beginPath(); g.moveTo(lx, y); g.lineTo(lx + lw, y); g.stroke(); txt(g, t, lx + lw / 2, y - 9, 10, c || "#DDE6FF"); }
+      lvl(y0, "Li(s) + ½F₂(g)");
+      for (i = 0; i < k; i++) { var a = y0 - cum * sc; cum += ST[i].v; var b = y0 - cum * sc; lvl(b, ST[i].sp);
+        g.strokeStyle = ST[i].v > 0 ? "#7CFFB2" : "#FF8A8A"; g.lineWidth = 2.5; var ax = lx + 14 + i * 22; g.beginPath(); g.moveTo(ax, a); g.lineTo(ax, b); g.stroke(); txt(g, ST[i].lb, lx + lw + 8, (a + b) / 2, 10, "#FFD45A", "left"); }
+      if (fin >= 2) { var yf = y0 + 617 * sc; lvl(yf, "LiF(s)", "#7CFFB2"); g.setLineDash([5, 4]); g.strokeStyle = "#FF8A8A"; g.beginPath(); g.moveTo(lx + lw - 14, y0 - cum * sc); g.lineTo(lx + lw - 14, yf); g.stroke(); g.setLineDash([]); txt(g, "ΔH⦵latt = −1049", lx + lw + 8, (y0 - cum * sc + yf) / 2, 10, "#FF8A8A", "left"); }
+      if (fin >= 1) txt(g, "ΔH₁ = +432 kJ/mol", W * .3, H * .96, 12, "#7CFFB2");
+    });
+    next();
+  }
+
+  /* ١٤) مهارات عملية ٣-١ والشكل ٣-١٠ ص ١٢٤: قياس التغير في درجة الحرارة والاستقراء */
+  function labCal() {
+    var L = shell("جرّب بنفسك: قِس التغير في درجة الحرارة", "مهارات عملية ٣-١ والشكل ٣-١٠ · كيمياء ١٢ ف١ · ص ١٢٤");
+    var P = [], m = 0, added = 0, ex = 0;
+    function y(t) { return t < 5 ? 0 : t === 5 ? null : 8 - .35 * (t - 5); }       /* شكل المنحنى فقط، بلا أرقام على محور الحرارة */
+    function ctl() {
+      if (m < 4) { L.btns([{ t: "سجّل درجة الحرارة (الدقيقة " + (m + 1) + ")", f: function () { m++; P.push([m, y(m) + (Math.random() - .5) * .15]); ctl(); } }]); L.say("سجّل درجة حرارة المحلول كل دقيقة لمدة أربع دقائق قبل إضافة المادة."); return; }
+      if (!added) { L.btns([{ t: "أضف المادة X عند الدقيقة 5", cls: "pri", f: function () { added = 1; m = 5; ctl(); } }]); L.say("في الدقيقة الخامسة أضف المادة X وحرّك. لا تسجّل القراءة في هذه الدقيقة."); return; }
+      if (m < 12) { L.btns([{ t: "سجّل درجة الحرارة (الدقيقة " + (m + 1) + ")", f: function () { m++; P.push([m, y(m) + (Math.random() - .5) * .15]); ctl(); } }]); L.say("استمر بتسجيل درجة الحرارة كل دقيقة من الدقيقة السادسة."); return; }
+      if (!ex) { L.btns([{ t: "مدّ الخطين إلى الدقيقة 5", cls: "pri", f: function () { ex = 1; ctl(); } }]); L.say("ارتفعت درجة الحرارة ثم بدأت تنخفض تدريجيًا. كيف نعرف درجة الحرارة القصوى لو حدث التفاعل فورًا؟"); return; }
+      L.say("هذا هو الاستقراء: مددنا الخطين إلى الدقيقة الخامسة، فالتغير في درجة الحرارة ΔT = T₂ − T₁. الآن: سُخّن 50 mL من الماء فارتفعت درجة حرارته 8 K. احسب q = m × c × ΔT (c = 4.18 J/g K، وكثافة الماء 1.00 g/mL).", "ok");
+      L.btns([{ t: "1672 J", f: function () { L.say("صحيح: q = 50 × 4.18 × 8 = 1672 J = 1.67 kJ (تقريب إلى ثلاثة أرقام معنوية).", "ok"); L.btns([{ t: "إلى السؤال", f: function () { L.quiz({ q: "ما المقصود بالاستقراء (Extrapolation)؟", o: ["تقدير لقيمة تتجاوز المعطاة في البيانات الموجودة بالفعل", "تسجيل القراءة نفسها مرتين", "حساب متوسط القراءات"], a: 0, ok: "صحيح. يمكن مدّ الخط المستقيم في التمثيل البياني إلى ما بعد النقاط لتقدير قيمة أكبر (أو أقل)." }); } }]); } },
+        { t: "418 J", f: function () { L.say("راجع: m = 50 g لأن كثافة الماء 1.00 g/mL، وΔT = 8 K.", "bad"); } }, { t: "209 J", f: function () { L.say("راجع الضرب: 50 × 4.18 × 8.", "bad"); } }]);
+    }
+    L.run(function () {
+      var g = L.g, W = L.W(), H = L.H(), gx = 40, gy = 16, gw = W - 60, gh = H * .72, X = function (t) { return gx + gw * t / 12; }, Y = function (v) { return gy + gh - gh * (v + 1) / 10; };
+      g.strokeStyle = "rgba(255,255,255,.4)"; g.lineWidth = 1; g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx, gy + gh); g.lineTo(gx + gw, gy + gh); g.stroke();
+      for (var t = 0; t <= 12; t++) txt(g, String(t), X(t), gy + gh + 10, 9, "#AFC2E8"); txt(g, "الزمن (min)", gx + gw / 2, gy + gh + 24, 10, "#AFC2E8"); txt(g, "درجة الحرارة", gx + 34, gy + 4, 10, "#AFC2E8");
+      if (added) { g.setLineDash([3, 4]); g.strokeStyle = "rgba(255,212,90,.6)"; g.beginPath(); g.moveTo(X(5), gy); g.lineTo(X(5), gy + gh); g.stroke(); g.setLineDash([]); txt(g, "X", X(5), gy + gh - 8, 11, "#FFD45A"); }
+      P.forEach(function (p) { ball(g, X(p[0]), Y(p[1]), 5, CB); });
+      if (ex) { g.setLineDash([6, 4]); g.strokeStyle = "#FFD45A"; g.lineWidth = 2; g.beginPath(); g.moveTo(X(1), Y(0)); g.lineTo(X(5), Y(0)); g.moveTo(X(12), Y(y(12))); g.lineTo(X(5), Y(8)); g.stroke(); g.setLineDash([]);
+        g.strokeStyle = "#FF8A8A"; g.beginPath(); g.moveTo(X(5) - 6, Y(0)); g.lineTo(X(5) - 6, Y(8)); g.stroke(); txt(g, "ΔT", X(5) - 22, Y(4), 13, "#FF8A8A"); txt(g, "T₁", X(5) + 12, Y(0) + 10, 11, "#FFD45A"); txt(g, "T₂", X(5) + 12, Y(8) - 10, 11, "#FFD45A"); }
+    });
+    ctl();
+  }
+  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal };
 
   /* ===== الواجهة: الطالب يسحب الماء ويختار الطرف، ثم سؤال، ثم العودة ===== */
   function open(id) {
