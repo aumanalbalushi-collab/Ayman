@@ -171,6 +171,7 @@
     function size() { var d = Math.min(2, window.devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); }
     function close() { alive = false; window.removeEventListener("resize", size); document.documentElement.classList.remove("f3-lock"); ov.remove(); }
     ov.querySelector(".f3-back").onclick = close; window.addEventListener("resize", size); size();
+    if (window.ResizeObserver) new ResizeObserver(function () { if (alive) size(); }).observe(cv);
     var api = {
       g: g, W: function () { return W; }, H: function () { return H; },
       say: function (t, k) { msg.textContent = bidi(t); msg.className = "f3-msg " + (k || ""); },
