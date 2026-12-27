@@ -834,7 +834,98 @@
     });
     L.say("كرتان فلزيتان مشحونتان بشحنتين موجبتين. أنزل الكرة العلوية أو ارفعها وراقب قراءة الميزان (القوة التنافرية)."); ctl();
   }
-  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul };
+  /* ===== الفيزياء ١٢ ف١ — الدفعة الثانية: الدوائر الكهربائية ===== */
+  /* ف٦) القسم ٣-٣ ص ٨٣–٨٤: المقاومة النوعية R = ρL/A */
+  function labRes() {
+    var L = shell("جرّب بنفسك: الطول والمقطع والمقاومة", "القسم ٣-٣ · فيزياء ١٢ ف١ · ص ٨٣–٨٤");
+    var l = 1, a = 1, n = 0;
+    function lab(x) { return x === 1 ? "R" : x > 1 ? x + "R" : "R/" + Math.round(1 / x); }
+    function act(dl, da, why) { var nl = l * dl, na = a * da; if (nl > 4 || nl < .25 || na > 4 || na < .25) return; l = nl; a = na; n++; L.say(why + " المقاومة الآن " + lab(l / a) + " (R = ρL/A).", "ok"); ctl(); }
+    function ctl() {
+      var b = [{ t: "ضاعف الطول", f: function () { act(2, 1, "المقاومة تتناسب طرديًا مع الطول:"); } }, { t: "نصّف الطول", f: function () { act(.5, 1, "المقاومة تتناسب طرديًا مع الطول:"); } },
+               { t: "ضاعف مساحة المقطع", f: function () { act(1, 2, "المقاومة تتناسب عكسيًا مع مساحة المقطع العرضي:"); } }, { t: "نصّف مساحة المقطع", f: function () { act(1, .5, "المقاومة تتناسب عكسيًا مع مساحة المقطع العرضي:"); } }];
+      if (n >= 3) b.push({ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "سلك ثانٍ من المادة نفسها طوله ضعف طول الأول، ومساحة مقطعه العرضي ضعف مساحة الأول. مقاومته مقارنة بالأول:", o: ["تساوي R", "تساوي 2R", "تساوي 4R"], a: 0, ok: "صحيح. R = ρL/A: مضاعفة الطول تضاعف المقاومة، ومضاعفة المساحة تنصّفها، فتبقى R." }); } });
+      L.btns(b);
+    }
+    L.run(function () {
+      var g = L.g, W = L.W(), H = L.H(), x0 = W * .1, len = W * .8 * l / 4, th = 4 + 5 * a, y = H * .45;
+      g.fillStyle = "#5A6472"; g.fillRect(x0 - 10, y - 20, 10, 40); g.fillRect(x0 + len, y - 20, 10, 40);
+      g.fillStyle = "#C8743A"; g.fillRect(x0, y - th / 2, len, th); txt(g, "L = " + lab(l).replace("R", "L"), x0 + len / 2, y + 30, 12, "#FFD45A"); txt(g, "A = " + lab(a).replace("R", "A"), x0 + len / 2, y - 26, 12, "#FFD45A");
+      meter(g, W / 2 - 48, H * .72, lab(l / a), "المقاومة");
+    });
+    L.say("سلك من مادة واحدة بين مشبكين. غيّر الطول ومساحة المقطع العرضي وراقب المقاومة (عند ثبات درجة الحرارة)."); ctl();
+  }
+
+  /* ف٧) الشكلان ٣-٩ و٣-١٦ ص ٨٧–٨٩: قانونا كيرشوف */
+  function labKir() {
+    var L = shell("جرّب بنفسك: قانونا كيرشوف", "الشكلان ٣-١٢ و٣-١٦ والمثال ٥ · فيزياء ١٢ ف١ · ص ٨٧–٨٩");
+    var part = 1;
+    function bad(m) { return function () { L.say(m, "bad"); }; }
+    function p1() { part = 1; L.say("الشكل ٣-١٢: ستة أسلاك تلتقي عند نقطة واحدة. الأسهم تبيّن اتجاه كل تيار. احسب مجموع التيارات الداخلة Σ I(داخل):");
+      L.btns([{ t: "6.5 A", f: function () { L.say("صحيح: 3.0 + 2.5 + 1.0 = 6.5 A. والتيارات الخارجة: 4.0 + 0.5 + 2.0 = 6.5 A. المجموعان متساويان، فيتحقق القانون الأول لكيرشوف: الشحنة الكهربائية محفوظة.", "ok"); L.btns([{ t: "إلى القانون الثاني", f: p2 }]); } }, { t: "13 A", f: bad("اجمع التيارات التي تتجه أسهمها نحو النقطة فقط.") }, { t: "3.0 A", f: bad("ثلاثة تيارات تتجه نحو النقطة: 3.0 A و 2.5 A و 1.0 A.") }]); }
+    function p2() { part = 2; L.say("دائرة توالي بها بطاريتان متعاكستان (6.0 V و 2.0 V) ومقاومتان (10 Ω و 30 Ω). نسير مع اتجاه عقارب الساعة. ما مجموع القوى الدافعة الكهربائية Σε؟");
+      L.btns([{ t: "4.0 V", f: p3 }, { t: "8.0 V", f: bad("البطاريتان متعاكستان: القوة الدافعة للبطارية المعاكسة لاتجاه المسار سالبة، Σε = 6.0 − 2.0.") }, { t: "−4.0 V", f: bad("نسير في اتجاه البطارية 6.0 V، فتكون موجبة.") }]); }
+    function p3() { L.say("صحيح: Σε = 6.0 V − 2.0 V = 4.0 V. ومجموع فروق الجهد ΣV = (I × 10) + (I × 30) = 40I. ساوِ بينهما: ما شدة التيار I؟", "ok");
+      L.btns([{ t: "0.10 A", f: function () { part = 3; L.say("صحيح: 4.0 = 40I، إذن I = 0.1 A. القانون الثاني لكيرشوف: مجموع القوى الدافعة الكهربائية في أي مسار مغلق يساوي مجموع فروق الجهد الكهربائي فيه.", "ok");
+        L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "القانون الأول لكيرشوف تعبير عن:", o: ["حفظ الشحنة الكهربائية", "حفظ الكتلة", "حفظ الزخم"], a: 0, ok: "صحيح. القانون الأول لكيرشوف تعبير عن حفظ الشحنة الكهربائية: الشحنة لا يمكن استحداثها أو إفناؤها." }); } }]); } },
+        { t: "0.20 A", f: bad("ΣV = 40I وليس 20I: اجمع المقاومتين 10 + 30.") }, { t: "0.40 A", f: bad("استخدم Σε = 4.0 V وقسّمها على 40 Ω.") }]); }
+    L.run(function (t) {
+      var g = L.g, W = L.W(), H = L.H();
+      if (part === 1) { var cx = W / 2, cy = H * .45, R = Math.min(W, H) * .34; ball(g, cx, cy, 6, CH);
+        [[200, "3.0 A", 1], [100, "4.0 A", 0], [-45, "2.5 A", 1], [-10, "0.5 A", 0], [135, "2.0 A", 0], [75, "1.0 A", 1]].forEach(function (s) { var an = s[0] * Math.PI / 180, x = cx + Math.cos(an) * R, y = cy - Math.sin(an) * R; g.strokeStyle = "#D7A649"; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke();
+          var f = ((t * .5) % 1), px = s[2] ? x + (cx - x) * f : cx + (x - cx) * f, py = s[2] ? y + (cy - y) * f : cy + (y - cy) * f; ball(g, px, py, 4, s[2] ? CN : CO); txt(g, s[1], cx + Math.cos(an) * (R + 22), cy - Math.sin(an) * (R + 14), 12, "#FFD45A"); });
+        txt(g, "داخل ●", W * .2, H * .88, 11, "#7FB2FF"); txt(g, "خارج ●", W * .8, H * .88, 11, "#FF9F7F"); return; }
+      var x0 = W * .12, x1 = W * .88, y0 = H * .22, y1 = H * .7; g.strokeStyle = "#D7A649"; g.lineWidth = 3; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
+      function cell(x, y, lb) { g.fillStyle = "#0C1B3A"; g.fillRect(x - 12, y - 14, 24, 28); g.fillStyle = "#fff"; g.fillRect(x - 6, y - 14, 3, 28); g.fillRect(x + 3, y - 8, 3, 16); txt(g, lb, x, y - 26, 12, "#FFD45A"); }
+      cell(W * .35, y0, "6.0 V"); cell(W * .65, y0, "2.0 V");
+      function res(x, y, lb) { g.fillStyle = "#0C1B3A"; g.fillRect(x - 30, y - 10, 60, 20); g.strokeStyle = "#fff"; g.lineWidth = 2; g.strokeRect(x - 30, y - 10, 60, 20); txt(g, lb, x, y + 26, 12, "#FFD45A"); }
+      res(W * .35, y1, "10 Ω"); res(W * .65, y1, "30 Ω");
+      if (part === 3) { txt(g, "I = 0.1 A", W / 2, (y0 + y1) / 2, 16, "#7CFFB2"); var per = 2 * ((x1 - x0) + (y1 - y0)), s = (t * 80) % per, px, py; if (s < x1 - x0) { px = x0 + s; py = y0; } else if (s < x1 - x0 + y1 - y0) { px = x1; py = y0 + s - (x1 - x0); } else if (s < 2 * (x1 - x0) + y1 - y0) { px = x1 - (s - (x1 - x0) - (y1 - y0)); py = y1; } else { px = x0; py = y1 - (s - 2 * (x1 - x0) - (y1 - y0)); } ball(g, px, py, 5, CB); }
+      else txt(g, "↻ مسار مغلق", W / 2, (y0 + y1) / 2, 14, "#AFC2E8");
+    });
+    p1();
+  }
+
+  /* ف٨) الشكل ٣-٢٢ والمثال ٧ ص ٩٣–٩٤: القوة الدافعة الكهربائية والمقاومة الداخلية */
+  function labEmf() {
+    var L = shell("جرّب بنفسك: القوة الدافعة والمقاومة الداخلية", "الشكل ٣-٢٢ والمثال ٧ · فيزياء ١٢ ف١ · ص ٩٣–٩٤");
+    var E = 6.0, r = 1.5, Rs = [13.5, 7.5, 4.5, 2.5], k = -1, P = [];
+    function step() { if (k < Rs.length - 1) { k++; var R = Rs[k], I = E / (R + r), V = I * R; P.push([I, V]); L.say("R = " + R + " Ω: الأميتر يقرأ I = " + I.toFixed(2) + " A، والفولتميتر يقرأ V = " + V.toFixed(2) + " V. فرق الجهد الطرفي أقل من ε بسبب المقاومة الداخلية.", "ok"); }
+      if (P.length >= 4) { L.say("لاحظ: كلما زادت شدة التيار قلّ فرق الجهد الطرفي، لأن V = ε − Ir. احسب r من القراءة الأولى: I = 0.40 A، وR = 13.5 Ω، وε = 6.0 V.", ""); L.btns([{ t: "r = 1.5 Ω", f: done }, { t: "r = 13.5 Ω", f: no }, { t: "r = 15 Ω", f: no }]); }
+      else L.btns([{ t: "قلّل المقاومة المتغيّرة", f: step }]); }
+    function no() { L.say("ε = I(R + r): 6.0 = 0.40 × (13.5 + r)، إذن 15 = 13.5 + r.", "bad"); }
+    function done() { L.say("صحيح: 6.0 = 0.40 × 13.5 + 0.40r = 5.4 + 0.40r، إذن r = 0.60 ÷ 0.40 = 1.5 Ω.", "ok");
+      L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "ما العلاقة بين فرق الجهد الطرفي V والقوة الدافعة الكهربائية ε للمصدر؟", o: ["V = ε − Ir", "V = ε + Ir", "V = ε × Ir"], a: 0, ok: "صحيح. فرق الجهد الطرفي = القوة الدافعة الكهربائية للمصدر − فرق الجهد الكهربائي عبر المقاومة الداخلية، أي V = ε − Ir." }); } }]); }
+    L.run(function () {
+      var g = L.g, W = L.W(), H = L.H(), gx = 50, gy = 20, gw = W - 70, gh = H * .62, X = function (i) { return gx + gw * i / 2; }, Y = function (v) { return gy + gh - gh * v / 7; };
+      g.strokeStyle = "rgba(255,255,255,.4)"; g.lineWidth = 1; g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx, gy + gh); g.lineTo(gx + gw, gy + gh); g.stroke();
+      for (var v = 0; v <= 6; v += 2) txt(g, String(v), gx - 12, Y(v), 9, "#AFC2E8"); for (var i = 0; i <= 2; i += .5) txt(g, i.toFixed(1), X(i), gy + gh + 10, 9, "#AFC2E8"); txt(g, "V (V)", gx + 18, gy + 4, 10, "#AFC2E8"); txt(g, "I (A)", gx + gw - 14, gy + gh + 24, 10, "#AFC2E8");
+      P.forEach(function (p) { ball(g, X(p[0]), Y(p[1]), 5, CB); });
+      if (P.length >= 4) { g.setLineDash([5, 4]); g.strokeStyle = "#FFD45A"; g.beginPath(); g.moveTo(X(0), Y(E)); g.lineTo(X(2), Y(E - 2 * r)); g.stroke(); g.setLineDash([]); txt(g, "ε = 6.0 V", X(0) + 40, Y(E) - 10, 11, "#FFD45A"); }
+      if (k >= 0) { meter(g, W - 214, H * .78, P[k][0].toFixed(2), "I (A)"); meter(g, W - 110, H * .78, P[k][1].toFixed(2), "V (V)"); txt(g, "R = " + Rs[k] + " Ω", 60, H * .82, 13, "#DDE6FF"); }
+    });
+    L.say("خلية قوتها الدافعة الكهربائية ε = 6.0 V متصلة بمقاومة متغيّرة (ريوستات) وأميتر، والفولتميتر بين طرفيها. قلّل المقاومة وسجّل القراءات."); L.btns([{ t: "ابدأ: R = 13.5 Ω", f: step }]);
+  }
+
+  /* ف٩) الشكل ٣-٢٦ ص ٩٧: مجزّئ الجهد الكهربائي */
+  function labDiv() {
+    var L = shell("جرّب بنفسك: مجزّئ الجهد الكهربائي", "الشكل ٣-٢٦ · فيزياء ١٢ ف١ · ص ٩٧");
+    var R1 = 200, R2 = 200, seen = {};
+    function vo() { return R2 / (R1 + R2) * 6.0; }
+    function ctl() { L.btns([100, 200, 400, 600].map(function (x) { return { t: "R₂ = " + x + " Ω", f: function () { R2 = x; seen[x] = 1; L.say("V_out = (R₂ / (R₁ + R₂)) × V_in = (" + x + " / " + (200 + x) + ") × 6.0 = " + vo().toFixed(1) + " V.", "ok");
+      if (Object.keys(seen).length >= 3) L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "في الدائرة (أ) من الشكل ٣-٢٦: V_in = 6.0 V، وR₁ = R₂ = 200 Ω. ما قيمة V_out؟", o: ["3.0 V", "6.0 V", "1.5 V"], a: 0, ok: "صحيح. المقاومتان متساويتان، فيتوزّع فرق الجهد بينهما بالتساوي: V_out = 3.0 V، وهو نصف الجهد الكلي." }); } }, { t: "قيمة أخرى", f: ctl }]); else ctl(); } }; })); }
+    L.run(function () {
+      var g = L.g, W = L.W(), H = L.H(), x = W * .45, y0 = H * .12, y1 = H * .78, ym = (y0 + y1) / 2;
+      g.strokeStyle = "#D7A649"; g.lineWidth = 3; g.beginPath(); g.moveTo(W * .15, y0); g.lineTo(x, y0); g.lineTo(x, y1); g.lineTo(W * .15, y1); g.lineTo(W * .15, y0); g.stroke();
+      txt(g, "V_in = 6.0 V", W * .15 - 2, ym, 12, "#FFD45A", "left");
+      function res(y, lb) { g.fillStyle = "#0C1B3A"; g.fillRect(x - 12, y - 30, 24, 60); g.strokeStyle = "#fff"; g.lineWidth = 2; g.strokeRect(x - 12, y - 30, 24, 60); txt(g, lb, x + 20, y, 12, "#DDE6FF", "left"); }
+      res((y0 + ym) / 2, "R₁ = " + R1 + " Ω"); res((ym + y1) / 2, "R₂ = " + R2 + " Ω");
+      g.strokeStyle = "#D7A649"; g.beginPath(); g.moveTo(x, ym); g.lineTo(W * .85, ym); g.moveTo(x, y1); g.lineTo(W * .85, y1); g.stroke();
+      meter(g, W * .85 - 96, (ym + y1) / 2 - 22, vo().toFixed(1), "V_out (V)");
+    });
+    L.say("دائرة مجزّئ جهد: بطارية 6.0 V ومقاومتان على التوالي، R₁ = 200 Ω. غيّر R₂ وراقب فرق الجهد الخارج V_out عبرها."); ctl();
+  }
+  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul, res: labRes, kir: labKir, emf: labEmf, div: labDiv };
 
   /* ===== الواجهة: الطالب يسحب الماء ويختار الطرف، ثم سؤال، ثم العودة ===== */
   function open(id) {
