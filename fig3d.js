@@ -487,7 +487,90 @@
     });
     m1();
   }
-  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo };
+  /* ===== الدفعة الثالثة: التركيز، والتحليل الكهربائي، وثابت أفوجادرو ===== */
+  /* ١٠) القسم ٢-٤ والشكل ٢-١٨ ص ٨٦–٨٨: تأثير التركيز في جهد الاختزال ومعادلة نيرنست */
+  function labConc() {
+    var L = shell("جرّب بنفسك: غيّر التركيز وراقب الجهد", "القسم ٢-٤ والشكل ٢-١٨ · كيمياء ١٢ ف١ · ص ٨٦–٨٨");
+    var Q = [{ eq: "Zn²⁺(aq) + 2e⁻ ⇌ Zn(s)", e0: "−0.76", t: "أصبح [Zn²⁺] أكبر من 1.00 mol/L", up: 1, v: "−0.61", why: "زيادة تركيز Zn²⁺ تزيح موضع الاتزان نحو اليمين، فتزداد قيمة Er (مثلًا −0.61 V)." },
+             { eq: "Zn²⁺(aq) + 2e⁻ ⇌ Zn(s)", e0: "−0.76", t: "أصبح [Zn²⁺] أقل من 1.00 mol/L", up: 0, v: "−0.80", why: "نقص تركيز Zn²⁺ يزيح موضع الاتزان نحو اليسار، فتقل قيمة Er (مثلًا −0.80 V)." },
+             { eq: "Fe³⁺ + e⁻ ⇌ Fe²⁺", e0: "+0.77", t: "أصبح [Fe³⁺] أكبر من 1.00 mol/L مع ثبات [Fe²⁺]", up: 1, v: "+0.85", why: "زيادة تركيز Fe³⁺ (في الطرف الأيسر) تزيد قيمة Er (مثلًا +0.85 V)." },
+             { eq: "Fe³⁺ + e⁻ ⇌ Fe²⁺", e0: "+0.77", t: "أصبح [Fe²⁺] أكبر من 1.00 mol/L مع ثبات [Fe³⁺]", up: 0, v: "+0.70", why: "زيادة تركيز Fe²⁺ (في الطرف الأيمن) تقلل قيمة Er (مثلًا +0.70 V)." }];
+    var k = 0, shown = null, part = 1, lg = 0, pts = [];
+    function ask() { shown = null; var q = Q[k]; L.say(q.eq + "   E⦵ = " + q.e0 + " V. " + q.t + ". ماذا يحدث لقيمة جهد الاختزال Er؟");
+      L.btns([{ t: "تزداد", f: function () { ans(1); } }, { t: "تقل", f: function () { ans(0); } }]); }
+    function ans(u) { var q = Q[k]; if (u !== q.up) { L.say("فكّر بمبدأ لوشاتلييه: إلى أي طرف يزيح هذا التغيير موضع الاتزان؟", "bad"); return; }
+      shown = q.v; L.say("صحيح: " + q.why, "ok");
+      L.btns([k < Q.length - 1 ? { t: "الحالة التالية", f: function () { k++; ask(); } } : { t: "إلى معادلة نيرنست", f: nern }]); }
+    function nern() { part = 2; lg = 0; pts = [];
+      L.say("الخلية Cu(s) + 2Ag⁺(aq) ⇌ Cu²⁺(aq) + 2Ag(s) و E⦵cell = +0.46 V، مع ثبات [Cu²⁺] عند 1.00 mol/L. قلّل تركيز أيونات الفضة وراقب Ecell.");
+      L.btns([{ t: "قلّل [Ag⁺] عشر مرات", f: function () { if (lg > -8) { lg--; pts.push(lg); } if (lg <= -8) done(); } }, { t: "أعد", cls: "alt", f: function () { lg = 0; pts = []; } }]); }
+    function ec(l) { return 0.46 + 0.059 * l; }
+    function done() { L.say("عند log[Ag⁺] = −8 تصبح Ecell ≈ −0.012 V. كلما قلّ تركيز Ag⁺ قلّت قيمة Ecell، كما في الشكل ٢-١٨.", "ok");
+      L.btns([{ t: "إلى السؤال", f: function () { L.quiz({ q: "ما الصيغة المتوقع منك معرفتها لمعادلة نيرنست؟", o: ["Er = E⦵ − (0.059/z) log₁₀ Q", "Er = E⦵ + (0.059/z) log₁₀ Q", "Er = E⦵ × z × Q"], a: 0, ok: "صحيح. Er = E⦵ − (0.059/z) log₁₀ Q، حيث z عدد الإلكترونات المتبادلة في التفاعل، وQ حاصل ضرب تراكيز المواد الناتجة مقسومًا على حاصل ضرب تراكيز المواد المتفاعلة." }); } }]); }
+    L.run(function () {
+      var g = L.g, W = L.W(), H = L.H();
+      if (part === 1) { var q = Q[k]; txt(g, q.eq, W / 2, H * .2, 16, "#DDE6FF"); meter(g, W / 2 - 48, H * .4, shown || q.e0, shown ? "Er (V)" : "E⦵ (V)"); if (shown) txt(g, (q.up ? "↑ تزداد" : "↓ تقل"), W / 2, H * .4 + 66, 15, "#FFD45A"); return; }
+      var gx = 50, gy = 20, gw = W - 70, gh = H * .7, Y = function (v) { return gy + gh - gh * (v + .1) / .6; }, X = function (l) { return gx + gw * (l + 8) / 8; };
+      g.strokeStyle = "rgba(255,255,255,.3)"; g.lineWidth = 1; g.strokeRect(gx, gy, gw, gh);
+      for (var v = 0; v <= .5; v += .1) txt(g, v.toFixed(1), gx - 16, Y(v), 9, "#AFC2E8"); for (var l = -8; l <= 0; l += 2) txt(g, String(l), X(l), gy + gh + 10, 9, "#AFC2E8");
+      txt(g, "log[Ag⁺]", gx + gw / 2, gy + gh + 24, 10, "#AFC2E8"); txt(g, "Ecell / V", gx + 30, gy + 10, 10, "#AFC2E8");
+      g.strokeStyle = "#7CFFB2"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(X(0), Y(ec(0))); pts.forEach(function (p) { g.lineTo(X(p), Y(ec(p))); }); g.stroke();
+      ball(g, X(lg), Y(ec(lg)), 7, CB); meter(g, W - 116, gy + gh + 34, ec(lg).toFixed(3), "Ecell (V)");
+    });
+    ask();
+  }
+
+  /* ١١) الشكل ٢-٢٠ والجدول ٢-٤ ص ٩٢: التحليل الكهربائي لمصاهير الأملاح */
+  function labElec() {
+    var L = shell("جرّب بنفسك: حلّل المصهور كهربائيًا", "الشكل ٢-٢٠ والجدول ٢-٤ · كيمياء ١٢ ف١ · ص ٩٢");
+    var S = [{ n: "كلوريد الخارصين ZnCl₂", c: "Zn²⁺", a: "Cl⁻", pc: "خارصين Zn", pa: "كلور Cl₂", h: ["Zn²⁺ + 2e⁻ → Zn", "2Cl⁻ → Cl₂ + 2e⁻"] },
+             { n: "بروميد الماغنيسيوم MgBr₂", c: "Mg²⁺", a: "Br⁻", pc: "ماغنيسيوم Mg", pa: "بروم Br₂" },
+             { n: "كلوريد البوتاسيوم KCl", c: "K⁺", a: "Cl⁻", pc: "بوتاسيوم K", pa: "كلور Cl₂" },
+             { n: "يوديد الخارصين ZnI₂", c: "Zn²⁺", a: "I⁻", pc: "خارصين Zn", pa: "يود I₂" }];
+    var cur = null, on = false, t0 = 0, now = 0, done = {}, P = [];
+    function menu() { on = false; cur = null; L.say("اختر مصهورًا وشغّل التيار."); L.btns(S.map(function (s, i) { return { t: s.n + (done[i] ? " ✓" : ""), f: function () { cur = i; mk(); L.btns([{ t: "شغّل التيار", cls: "pri", f: function () { on = true; t0 = now; setTimeout(askC, 1800); } }]); L.say("المصهور يحتوي أيونات " + s.c + " و" + s.a + " حرة الحركة."); } }; })); }
+    function mk() { P = []; for (var i = 0; i < 12; i++) P.push({ k: i % 2, x: .2 + Math.random() * .6, y: .2 + Math.random() * .6 }); }
+    function opts(right, other, next) { var o = [right, other]; if (Math.random() < .5) o.reverse(); L.btns(o.map(function (x) { return { t: x, f: function () { if (x === right) next(); else L.say("راقب اتجاه حركة الأيونات: الأيونات الموجبة تتجه نحو المهبط، والسالبة نحو المصعد.", "bad"); } }; })); }
+    function askC() { var s = S[cur]; L.say("تحركت الأيونات الموجبة " + s.c + " نحو المهبط (الكاثود). ماذا يتكوّن عند المهبط؟"); opts(s.pc, s.pa, askA); }
+    function askA() { var s = S[cur]; L.say("صحيح: عند المهبط تكتسب " + s.c + " إلكترونات (اختزال) فيتكوّن " + s.pc + ". ماذا يتكوّن عند المصعد (الأنود)؟", "ok"); opts(s.pa, s.pc, fin); }
+    function fin() { var s = S[cur]; done[cur] = 1; L.say("صحيح: عند المصعد تفقد " + s.a + " إلكترونات (أكسدة) فيتكوّن " + s.pa + "." + (s.h ? " " + s.h[0] + " (المهبط)، " + s.h[1] + " (المصعد)." : ""), "ok");
+      if (Object.keys(done).length >= 2) L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "أثناء التحليل الكهربائي، أين يحدث الاختزال؟", o: ["عند المهبط (الكاثود)", "عند المصعد (الأنود)", "في الإلكتروليت بعيدًا عن القطبين"], a: 0, ok: "صحيح. يحدث الاختزال عند الكاثود لأن الأيونات تكتسب إلكترونات من المهبط، وتحدث الأكسدة عند الأنود لأن الأيونات تفقد إلكترونات عند المصعد." }); } }, { t: "مصهور آخر", f: menu }]);
+      else L.btns([{ t: "مصهور آخر", f: menu }]); }
+    L.run(function (t) {
+      now = t; var g = L.g, W = L.W(), H = L.H(), bx = W * .12, by = H * .3, bw = W * .76, bh = H * .5;
+      beaker(g, bx, by, bw, bh, .8, "rgba(255,170,90,.28)", cur != null ? "مصهور " + S[cur].n : "");
+      var cx = bx + bw * .25, ax = bx + bw * .75; strip(g, cx - 8, by - 30, 16, bh * .8, "#5A6472", "المهبط (−)"); strip(g, ax - 8, by - 30, 16, bh * .8, "#5A6472", "المصعد (+)");
+      g.strokeStyle = "#D7A649"; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, by - 30); g.lineTo(cx, H * .1); g.lineTo(ax, H * .1); g.lineTo(ax, by - 30); g.stroke();
+      g.fillStyle = "#11203F"; g.fillRect(W / 2 - 30, H * .1 - 14, 60, 28); txt(g, "بطارية", W / 2, H * .1, 11, "#fff");
+      if (cur == null) return; var s = S[cur], e = on ? Math.min(1, (t - t0) / 1.6) : 0;
+      P.forEach(function (q) { var tx = q.k ? .75 : .25, x = q.x + (tx - q.x) * e * .85; ball(g, bx + x * bw, by + bh * (q.y * .7 + .2), 11, q.k ? CB : CO, q.k ? s.a : s.c, "#fff"); });
+    });
+    menu();
+  }
+
+  /* ١٢) مهارات عملية ٢-١ ص ٩٩–١٠٠: حساب ثابت أفوجادرو بالتحليل الكهربائي */
+  function labAvog() {
+    var L = shell("جرّب بنفسك: احسب ثابت أفوجادرو", "مهارات عملية ٢-١ · كيمياء ١٢ ف١ · ص ٩٩–١٠٠");
+    var st = 0, t0 = 0, now = 0, mass = "56.53";
+    function step(q, o, a, ok, next) { L.say(q); L.btns(o.map(function (x, i) { return { t: x, f: function () { if (i === a) { L.say(ok, "ok"); L.btns([{ t: "التالي", f: next }]); } else L.say("راجع الحساب: " + q, "bad"); } }; })); }
+    function s0() { L.say("قطبان من النحاس في محلول كبريتات النحاس (II). ابدأ بوزن المصعد (الأنود)."); L.btns([{ t: "زن المصعد", f: function () { mass = "56.53"; L.say("كتلة المصعد في بداية التجربة 56.53 g. مرّر تيارًا شدته 0.20 A لمدة 34 دقيقة."); L.btns([{ t: "مرّر التيار 34 دقيقة", cls: "pri", f: function () { st = 1; t0 = now; mass = "—"; L.btns([]); L.say("يذوب النحاس من المصعد ويترسب على المهبط..."); setTimeout(function () { st = 2; L.btns([{ t: "زن المصعد من جديد", f: function () { mass = "56.40"; s1(); } }]); L.say("انتهت 34 دقيقة. أخرج المصعد واغسله وجففه ثم زنه."); }, 3500); } }]); } }]); }
+    function s1() { step("كتلة المصعد في نهاية التجربة 56.40 g. ما كتلة النحاس المتآكلة من المصعد؟", ["0.13 g", "1.13 g", "0.31 g"], 0, "صحيح: 56.53 − 56.40 = 0.13 g.", s2); }
+    function s2() { step("ما كمية الشحنة التي مرت في الخلية؟ (Q = I × t)", ["408 C", "6.8 C", "4080 C"], 0, "صحيح: Q = 0.20 × 34 × 60 = 408 C.", s3); }
+    function s3() { step("لترسيب 0.13 g من النحاس يلزم 408 C. كم كولوم يلزم لترسيب مول واحد من النحاس (63.5 g)؟", ["199292 C", "99646 C", "53 C"], 0, "صحيح: (63.5 ÷ 0.13) × 408 = 199292 C.", s4); }
+    function s4() { step("Cu²⁺ + 2e⁻ → Cu: يلزم مولان من الإلكترونات لإنتاج مول واحد من النحاس. فما شحنة المول الواحد من الإلكترونات؟", ["99646 C", "199292 C", "398584 C"], 0, "صحيح: 199292 × ½ = 99646 C.", s5); }
+    function s5() { step("شحنة الإلكترون الواحد 1.60 × 10⁻¹⁹ C. ما قيمة ثابت أفوجادرو NA؟", ["6.2 × 10²³ mol⁻¹", "1.6 × 10²³ mol⁻¹", "6.2 × 10¹⁹ mol⁻¹"], 0, "صحيح: NA = 99646 ÷ (1.60 × 10⁻¹⁹) = 6.2 × 10²³ mol⁻¹ (تقرّب إلى رقمين معنويين)، وتتفق بشكل جيد مع القيمة الدقيقة 6.02 × 10²³ mol⁻¹.", function () {
+      L.quiz({ q: "ما العلاقة بين ثابت فارادي F وثابت أفوجادرو NA وشحنة الإلكترون e؟", o: ["F = NA × e", "F = NA ÷ e", "NA = F × e"], a: 0, ok: "صحيح. F = NA × e، ومنها NA = F ÷ e." }); }); }
+    L.run(function (t) {
+      now = t; var g = L.g, W = L.W(), H = L.H(), bx = W * .15, by = H * .32, bw = W * .7, bh = H * .46, e = st === 1 ? Math.min(1, (t - t0) / 3.5) : st === 2 ? 1 : 0;
+      beaker(g, bx, by, bw, bh, .78, "rgba(60,140,255,.5)", "كبريتات النحاس (II)");
+      var aw = 22 - 6 * e, cw = 22 + 6 * e; strip(g, bx + bw * .7 - aw / 2, by - 30, aw, bh * .8, "#C8743A", "المصعد (+)"); strip(g, bx + bw * .3 - cw / 2, by - 30, cw, bh * .8, "#C8743A", "المهبط (−)");
+      if (st === 1) for (var i = 0; i < 5; i++) { var f = ((t * .6 + i / 5) % 1); ball(g, bx + bw * (.68 - .36 * f), by + bh * (.3 + .1 * i), 7, CN, "", ""); }
+      meter(g, 14, 12, mass === "—" ? "--.--" : mass, "كتلة المصعد (g)"); meter(g, W - 110, 12, st ? "0.20" : "0.00", "A");
+      if (st) txt(g, st === 1 ? "⏱ " + Math.round(e * 34) + " دقيقة" : "⏱ 34 دقيقة", W / 2, 34, 13, "#FFD45A");
+    });
+    s0();
+  }
+  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog };
 
   /* ===== الواجهة: الطالب يسحب الماء ويختار الطرف، ثم سؤال، ثم العودة ===== */
   function open(id) {
