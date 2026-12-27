@@ -11,3 +11,4 @@ async function back(){await p.locator('.f3-back').click();await p.waitForTimeout
 for(const pg of [25,35,49,52,55]){await openAt(pg);await p.waitForTimeout(1200);const t=await p.evaluate(()=>{const b=document.querySelector('.f3-tt b');return b?b.textContent:'NONE'});console.log('LIVE',pg,t);await back();}
 console.log('errs',JSON.stringify(errs));for(const o of [{a:'read'}]){const x=await fetch('https://manhaj-sigma.vercel.app/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});console.log('API',o.a,x.status,(await x.text()).slice(0,80));}await c.close();await b.close();})().catch(e=>{console.log('ERR',e.message);process.exit(1)});
 // rerun
+// retry
