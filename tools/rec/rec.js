@@ -1,4 +1,4 @@
-const {chromium,devices}=require('playwright');const B='http://localhost:8080';
+const {chromium,devices}=require('playwright');const B='https://manhaj-sigma.vercel.app';
 (async()=>{const b=await chromium.launch();const c=await b.newContext({...devices['iPhone 13'],hasTouch:false,isMobile:false,recordVideo:{dir:'vid',size:{width:390,height:844}}});
 await c.route(/manhaj-books\.aumanalbalushi\.workers\.dev/,async r=>{const h={...r.request().headers(),origin:'https://manhaj-sigma.vercel.app',referer:'https://manhaj-sigma.vercel.app/'};const res=await r.fetch({headers:h});await r.fulfill({response:res,headers:{...res.headers(),'access-control-allow-origin':'*','access-control-expose-headers':'*'}});});
 const p=await c.newPage();p.setDefaultTimeout(20000);const errs=[];p.on('pageerror',e=>errs.push(e.message));
@@ -8,15 +8,6 @@ async function openAt(pg){await inp.fill(String(pg));await inp.press('Enter');aw
 async function tap(t){await p.locator('.lb-ctl button',{hasText:t}).first().click();await p.waitForTimeout(1300);}
 async function shot(n){await p.screenshot({path:'out/'+n+'.png'});}
 async function back(){await p.locator('.f3-back').click();await p.waitForTimeout(800);}
-const opt=async()=>{await p.locator('.f3-opts button').first().click();await p.waitForTimeout(1500);};
-await openAt(119);await tap('تذرير الليثيوم');await tap('تأيّن الليثيوم');await tap('تذرير الفلور');await tap('الألفة');await shot('b1');await tap('+432');await tap('−1049');await shot('b2');await tap('إلى السؤال');await opt();await shot('b3');await back();
-await openAt(126);for(let i=0;i<4;i++)await tap('سجّل درجة');await tap('أضف المادة');for(let i=0;i<7;i++)await tap('سجّل درجة');await shot('k1');await tap('مدّ الخطين');await shot('k2');await tap('1672 J');await tap('إلى السؤال');await opt();await shot('k3');await back();
-await openAt(142);await tap('الإيثانول');await p.waitForTimeout(2500);await tap('تكوّن راسب');await shot('o1');await tap('عيّنة أخرى');await tap('الميثانول');await p.waitForTimeout(2500);await tap('لا يتكوّن');await tap('عيّنة أخرى');await tap('بروبان-٢');await p.waitForTimeout(2500);await tap('تكوّن راسب');await tap('عيّنة أخرى');await tap('بروبان-١');await p.waitForTimeout(2500);await tap('لا يتكوّن');await tap('إلى السؤال');await opt();await back();
-await openAt(144);await tap('كاشف تولن');await tap('الإيثانال');await p.waitForTimeout(3000);await shot('o2');await tap('تجربة أخرى');await tap('محلول فهلنج');await tap('الإيثانال');await p.waitForTimeout(3000);await shot('o3');await tap('تجربة أخرى');await tap('محلول فهلنج');await tap('البروبانون');await p.waitForTimeout(3000);await tap('إلى السؤال');await opt();await back();
-await openAt(150);await tap('قطعة صوديوم');await tap('إيثوكسيد');await p.waitForTimeout(1500);await shot('o4');await tap('إضافة أخرى');await tap('بروميد الصوديوم');await tap('بروموإيثان');await tap('إضافة أخرى');await tap('تمرير البخار');await tap('الإيثين');await p.waitForTimeout(1500);await shot('o5');await tap('إلى السؤال');await opt();await back();
-await openAt(153);await tap('كحول أولي');await p.waitForTimeout(2500);await tap('تغيّر إلى');await shot('o6');await tap('عيّنة أخرى');await tap('كحول ثانوي');await p.waitForTimeout(2500);await tap('تغيّر إلى');await tap('عيّنة أخرى');await tap('كحول ثالثي');await p.waitForTimeout(2500);await tap('بقي برتقاليًا');await tap('إلى السؤال');await opt();await back();
-await openAt(155);await tap('الإيثانال');await tap('التقطير الفوري');await p.waitForTimeout(2500);await shot('o7');await tap('الهدف الآخر');await tap('حمض الإيثانويك');await tap('التسخين المرتد');await p.waitForTimeout(2500);await shot('o8');await tap('إلى السؤال');await opt();await shot('o9');await back();
+for(const pg of [119,126,142,144,145,149,150,151,153,155]){await openAt(pg);await p.waitForTimeout(1200);const t=await p.evaluate(()=>{const b=document.querySelector('.f3-tt b');return b?b.textContent:'NONE'});console.log('LIVE',pg,t);if(pg===142||pg===155)await shot('lv'+pg);await back();}
 console.log('errs',JSON.stringify(errs));for(const o of [{a:'read'}]){const x=await fetch('https://manhaj-sigma.vercel.app/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});console.log('API',o.a,x.status,(await x.text()).slice(0,80));}await c.close();await b.close();})().catch(e=>{console.log('ERR',e.message);process.exit(1)});
 // rerun
-// recheck
-// recheck2
