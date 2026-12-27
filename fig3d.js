@@ -153,7 +153,7 @@
   /* ===== مختبر ثنائي الأبعاد مشترك: الطالب يختار ويضيف ويقيس، وكل نص من صفحة الكتاب ===== */
   /* عزل المقاطع اللاتينية والرموز والأرقام داخل الجمل العربية حتى لا تنقلب الإشارات والوحدات */
   function bidi(t) {
-    return String(t).replace(/[A-Za-z0-9\u2070-\u209F\u00B9\u00B2\u00B3\u2296\u29B5\u00D7\u00F7\u2248\u00B7+\u2212=\u2192\u21CC.\/()\[\]][A-Za-z0-9\u2070-\u209F\u00B9\u00B2\u00B3\u2296\u29B5\u00D7\u00F7\u2248\u00B7+\u2212=\u2192\u21CC.\/()\[\] ]*/g, function (m) {
+    return String(t).replace(/[A-Za-z0-9\u2070-\u209F\u00B9\u00B2\u00B3\u2296\u29B5\u00D7\u00F7\u2248\u00B7+\u2212=\u2192\u21CC\u0370-\u03FF\u2126_.\/()\[\]][A-Za-z0-9\u2070-\u209F\u00B9\u00B2\u00B3\u2296\u29B5\u00D7\u00F7\u2248\u00B7+\u2212=\u2192\u21CC\u0370-\u03FF\u2126_.\/()\[\] ]*/g, function (m) {
       var pre = "", post = "";
       while (/^[\s)\].]/.test(m)) { pre += m[0]; m = m.slice(1); }
       while (/[\s(\[.,]$/.test(m)) { post = m.slice(-1) + post; m = m.slice(0, -1); }
@@ -861,7 +861,7 @@
     var L = shell("جرّب بنفسك: قانونا كيرشوف", "الشكلان ٣-١٢ و٣-١٦ والمثال ٥ · فيزياء ١٢ ف١ · ص ٨٧–٨٩");
     var part = 1;
     function bad(m) { return function () { L.say(m, "bad"); }; }
-    function p1() { part = 1; L.say("الشكل ٣-١٢: ستة أسلاك تلتقي عند نقطة واحدة. الأسهم تبيّن اتجاه كل تيار. احسب مجموع التيارات الداخلة Σ I(داخل):");
+    function p1() { part = 1; L.say("الشكل ٣-١٢: ستة أسلاك تلتقي عند نقطة واحدة. الأسهم تبيّن اتجاه كل تيار. احسب مجموع التيارات الداخلة إلى النقطة:");
       L.btns([{ t: "6.5 A", f: function () { L.say("صحيح: 3.0 + 2.5 + 1.0 = 6.5 A. والتيارات الخارجة: 4.0 + 0.5 + 2.0 = 6.5 A. المجموعان متساويان، فيتحقق القانون الأول لكيرشوف: الشحنة الكهربائية محفوظة.", "ok"); L.btns([{ t: "إلى القانون الثاني", f: p2 }]); } }, { t: "13 A", f: bad("اجمع التيارات التي تتجه أسهمها نحو النقطة فقط.") }, { t: "3.0 A", f: bad("ثلاثة تيارات تتجه نحو النقطة: 3.0 A و 2.5 A و 1.0 A.") }]); }
     function p2() { part = 2; L.say("دائرة توالي بها بطاريتان متعاكستان (6.0 V و 2.0 V) ومقاومتان (10 Ω و 30 Ω). نسير مع اتجاه عقارب الساعة. ما مجموع القوى الدافعة الكهربائية Σε؟");
       L.btns([{ t: "4.0 V", f: p3 }, { t: "8.0 V", f: bad("البطاريتان متعاكستان: القوة الدافعة للبطارية المعاكسة لاتجاه المسار سالبة، Σε = 6.0 − 2.0.") }, { t: "−4.0 V", f: bad("نسير في اتجاه البطارية 6.0 V، فتكون موجبة.") }]); }
@@ -872,7 +872,7 @@
     L.run(function (t) {
       var g = L.g, W = L.W(), H = L.H();
       if (part === 1) { var cx = W / 2, cy = H * .45, R = Math.min(W, H) * .34; ball(g, cx, cy, 6, CH);
-        [[200, "3.0 A", 1], [100, "4.0 A", 0], [-45, "2.5 A", 1], [-10, "0.5 A", 0], [135, "2.0 A", 0], [75, "1.0 A", 1]].forEach(function (s) { var an = s[0] * Math.PI / 180, x = cx + Math.cos(an) * R, y = cy - Math.sin(an) * R; g.strokeStyle = "#D7A649"; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke();
+        [[165, "3.0 A", 1], [100, "4.0 A", 0], [45, "2.5 A", 1], [-10, "0.5 A", 0], [225, "2.0 A", 0], [285, "1.0 A", 1]].forEach(function (s) { var an = s[0] * Math.PI / 180, x = cx + Math.cos(an) * R, y = cy - Math.sin(an) * R; g.strokeStyle = "#D7A649"; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke();
           var f = ((t * .5) % 1), px = s[2] ? x + (cx - x) * f : cx + (x - cx) * f, py = s[2] ? y + (cy - y) * f : cy + (y - cy) * f; ball(g, px, py, 4, s[2] ? CN : CO); txt(g, s[1], cx + Math.cos(an) * (R + 22), cy - Math.sin(an) * (R + 14), 12, "#FFD45A"); });
         txt(g, "داخل ●", W * .2, H * .88, 11, "#7FB2FF"); txt(g, "خارج ●", W * .8, H * .88, 11, "#FF9F7F"); return; }
       var x0 = W * .12, x1 = W * .88, y0 = H * .22, y1 = H * .7; g.strokeStyle = "#D7A649"; g.lineWidth = 3; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
@@ -915,13 +915,14 @@
     function ctl() { L.btns([100, 200, 400, 600].map(function (x) { return { t: "R₂ = " + x + " Ω", f: function () { R2 = x; seen[x] = 1; L.say("V_out = (R₂ / (R₁ + R₂)) × V_in = (" + x + " / " + (200 + x) + ") × 6.0 = " + vo().toFixed(1) + " V.", "ok");
       if (Object.keys(seen).length >= 3) L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "في الدائرة (أ) من الشكل ٣-٢٦: V_in = 6.0 V، وR₁ = R₂ = 200 Ω. ما قيمة V_out؟", o: ["3.0 V", "6.0 V", "1.5 V"], a: 0, ok: "صحيح. المقاومتان متساويتان، فيتوزّع فرق الجهد بينهما بالتساوي: V_out = 3.0 V، وهو نصف الجهد الكلي." }); } }, { t: "قيمة أخرى", f: ctl }]); else ctl(); } }; })); }
     L.run(function () {
-      var g = L.g, W = L.W(), H = L.H(), x = W * .45, y0 = H * .12, y1 = H * .78, ym = (y0 + y1) / 2;
-      g.strokeStyle = "#D7A649"; g.lineWidth = 3; g.beginPath(); g.moveTo(W * .15, y0); g.lineTo(x, y0); g.lineTo(x, y1); g.lineTo(W * .15, y1); g.lineTo(W * .15, y0); g.stroke();
-      txt(g, "V_in = 6.0 V", W * .15 - 2, ym, 12, "#FFD45A", "left");
+      var g = L.g, W = L.W(), H = L.H(), xl = W * .1, x = W * .32, y0 = H * .14, y1 = H * .8, ym = (y0 + y1) / 2;
+      g.strokeStyle = "#D7A649"; g.lineWidth = 3; g.beginPath(); g.moveTo(xl, y0); g.lineTo(x, y0); g.lineTo(x, y1); g.lineTo(xl, y1); g.lineTo(xl, y0); g.stroke();
+      g.fillStyle = "#0C1B3A"; g.fillRect(xl - 14, ym - 12, 28, 24); g.fillStyle = "#fff"; g.fillRect(xl - 14, ym - 6, 28, 3); g.fillRect(xl - 8, ym + 3, 16, 3);
+      txt(g, "V_in = 6.0 V", xl - 4, y0 - 14, 12, "#FFD45A", "left");
       function res(y, lb) { g.fillStyle = "#0C1B3A"; g.fillRect(x - 12, y - 30, 24, 60); g.strokeStyle = "#fff"; g.lineWidth = 2; g.strokeRect(x - 12, y - 30, 24, 60); txt(g, lb, x + 20, y, 12, "#DDE6FF", "left"); }
       res((y0 + ym) / 2, "R₁ = " + R1 + " Ω"); res((ym + y1) / 2, "R₂ = " + R2 + " Ω");
-      g.strokeStyle = "#D7A649"; g.beginPath(); g.moveTo(x, ym); g.lineTo(W * .85, ym); g.moveTo(x, y1); g.lineTo(W * .85, y1); g.stroke();
-      meter(g, W * .85 - 96, (ym + y1) / 2 - 22, vo().toFixed(1), "V_out (V)");
+      g.strokeStyle = "#D7A649"; g.lineWidth = 3; g.beginPath(); g.moveTo(x, ym); g.lineTo(W * .97, ym); g.moveTo(x, y1); g.lineTo(W * .97, y1); g.stroke();
+      meter(g, W * .97 - 96, (ym + y1) / 2 - 22, vo().toFixed(1), "V_out (V)");
     });
     L.say("دائرة مجزّئ جهد: بطارية 6.0 V ومقاومتان على التوالي، R₁ = 200 Ω. غيّر R₂ وراقب فرق الجهد الخارج V_out عبرها."); ctl();
   }
