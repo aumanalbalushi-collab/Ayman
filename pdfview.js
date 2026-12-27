@@ -290,7 +290,7 @@
     function st() { return sxStore(key); }
     function done(o) { return !!st()[n + "." + o.id]; }
     function mark(o, pts) { var s2 = st(), id = n + "." + o.id; if (s2[id]) return; s2[id] = 1; sxSave(key, s2); if (pts && window.dayT) { try { dayT("q", pts); if (window.save) save(); } catch (e) {} } upd(); }
-    var lay = document.createElement("div"); lay.className = "px-l"; lay.style.zIndex = "4"; slot.appendChild(lay);
+    var lay = document.createElement("div"); lay.className = "px-l"; slot.appendChild(lay);
     it.forEach(function (o, i) {
       var el;
       if (o.t === "r" && o.b) {
