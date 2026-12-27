@@ -85,6 +85,7 @@ function offBundleList(g, bookIds) {
   /* الكتب التفاعلية للعلوم: القارئ والتجارب وطبقة كل كتاب من كتب الصف */
   add("pdfview.js", "قارئ الكتب والتجارب التفاعلية", { opt: 1 });
   add("sim.js", "التجارب التفاعلية", { opt: 1 });
+  add("fig3d.js", "أشكال الكتاب ثلاثية الأبعاد", { opt: 1 });
   add("sx/index.js", "التجارب التفاعلية", { opt: 1 });
   var ix = window.__SX_INDEX, pre = "ict-g" + (g < 10 ? "0" : "") + g + "-";
   if (ix) Object.keys(ix).forEach(function (k) { if (k.indexOf(pre) === 0) add("sx/" + k + ".js", "تفاعل كتب العلوم", { opt: 1 }); });
