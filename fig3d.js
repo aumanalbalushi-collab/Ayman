@@ -764,10 +764,10 @@
   /* ف٢) الشكل ١-٩ ص ٣٤–٣٥: مدار القمر الصناعي الثابت بالنسبة إلى الأرض */
   function labOrbit() {
     var L = shell("جرّب بنفسك: ضع قمرًا صناعيًا ثابتًا", "الشكل ١-٩ · فيزياء ١٢ ف١ · ص ٣٤–٣٥");
-    var G = 6.67e-11, M = 6.0e24, r = 7000, tries = 0, ok = false;
+    var G = 6.67e-11, M = 6.0e24, r = 6800, tries = 0, ok = false;
     function T(rk) { return 2 * Math.PI * Math.sqrt(Math.pow(rk * 1e3, 3) / (G * M)) / 3600; }
-    function ctl() { L.btns([{ t: "− 5000 km", f: function () { r = Math.max(7000, r - 5000); chk(); } }, { t: "− 500 km", f: function () { r = Math.max(7000, r - 500); chk(); } }, { t: "+ 500 km", f: function () { r += 500; chk(); } }, { t: "+ 5000 km", f: function () { r = Math.min(60000, r + 5000); chk(); } }]); }
-    function chk() { var h = T(r); if (Math.abs(h - 24) < .3) { ok = true; L.say("ممتاز! عند r ≈ " + r + " km يكون الزمن الدوري ≈ 24 ساعة، فيبقى القمر فوق النقطة نفسها على خط الاستواء. نصف قطر المدار ≈ 6.6 مرة قدر نصف قطر الأرض (6400 km).", "ok");
+    function ctl() { L.btns([{ t: "− 5000 km", f: function () { r = Math.max(6800, r - 5000); chk(); } }, { t: "− 500 km", f: function () { r = Math.max(6800, r - 500); chk(); } }, { t: "+ 500 km", f: function () { r += 500; chk(); } }, { t: "+ 5000 km", f: function () { r = Math.min(60000, r + 5000); chk(); } }]); }
+    function chk() { var h = T(r); if (Math.abs(h - 24) < .15) { ok = true; L.say("ممتاز! عند r ≈ " + r + " km يكون الزمن الدوري ≈ 24 ساعة، فيبقى القمر فوق النقطة نفسها على خط الاستواء. نصف قطر المدار ≈ 6.6 مرة قدر نصف قطر الأرض (6400 km).", "ok");
         L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "ما نصف قطر مدار القمر الصناعي الثابت بالنسبة إلى الأرض (من مركز الأرض)؟", o: ["≈ 42300 km", "≈ 6400 km", "≈ 384000 km"], a: 0, ok: "صحيح. من T² = (4π²/GM) r³ مع T = 24 h = 86400 s نجد r ≈ 4.23 × 10⁷ m، أي ≈ 42300 km." }); } }]); return; }
       L.say("الزمن الدوري T = " + h.toFixed(1) + " ساعة. " + (h < 24 ? "القمر يدور أسرع من الأرض: زد نصف قطر المدار." : "القمر يدور أبطأ من الأرض: قلّل نصف قطر المدار."), ""); ctl(); }
     L.run(function (t) {
