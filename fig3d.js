@@ -644,9 +644,9 @@
       now = t; var g = L.g, W = L.W(), H = L.H(), tx = W / 2 - 28, ty = H * .2, tw = 56, th = H * .58;
       g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 3; g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx, ty + th - 28); g.arc(tx + 28, ty + th - 28, 28, Math.PI, 0, true); g.lineTo(tx + tw, ty); g.stroke();
       if (cur == null) { txt(g, "اختر عيّنة", W / 2, ty + th + 24, 13, "#DDE6FF"); return; }
-      var it = o.items[cur], e = Math.min(1, (t - t0) / 2), c0 = o.c0, c1 = it.col || c0, k = it.res === o.yes ? e : 0;
+      var it = o.items[cur], e = Math.min(1, (t - t0) / 2), c0 = o.c0, c1 = it.col || o.c1 || c0, k = it.res === o.yes ? e : 0, kc = o.c1 ? e : k;
       g.save(); g.beginPath(); g.moveTo(tx + 3, ty + th * .3); g.lineTo(tx + 3, ty + th - 28); g.arc(tx + 28, ty + th - 28, 25, Math.PI, 0, true); g.lineTo(tx + tw - 3, ty + th * .3); g.closePath(); g.clip();
-      g.fillStyle = c0; g.fillRect(tx, ty + th * .3, tw, th); if (k) { g.globalAlpha = k; g.fillStyle = c1; g.fillRect(tx, ty + th * .3, tw, th); g.globalAlpha = 1; }
+      g.fillStyle = c0; g.fillRect(tx, ty + th * .3, tw, th); if (kc) { g.globalAlpha = kc; g.fillStyle = c1; g.fillRect(tx, ty + th * .3, tw, th); g.globalAlpha = 1; }
       if (k && o.mirror) { g.fillStyle = "rgba(220,225,235," + k + ")"; g.fillRect(tx + 3, ty + th * .3, 8, th * .7); g.fillRect(tx + tw - 11, ty + th * .3, 8, th * .7); }
       if (k && o.ppt) { g.fillStyle = o.ppt; g.globalAlpha = k; g.fillRect(tx, ty + th - 30, tw, 30); g.globalAlpha = 1; }
       g.restore(); txt(g, it.lab, W / 2, ty + th + 24, 12, "#FFD45A"); if (o.heat) txt(g, "🔥 تسخين", W / 2, ty + th + 46, 11, "#FFB27A");
@@ -654,7 +654,7 @@
     menu();
   }
   /* ١٥) الصورة ٤-٢ ص ١٤٠: الكشف عن مجموعة CH₃CH(OH)– (اختبار اليودوفورم) */
-  function labIodo() { tubeLab({ title: "جرّب بنفسك: اختبار اليودوفورم", ref: "الصورة ٤-٢ · كيمياء ١٢ ف١ · ص ١٤٠", c0: "rgba(150,90,170,.35)", ppt: "#F2E38A", yes: 0, need: 4,
+  function labIodo() { tubeLab({ title: "جرّب بنفسك: اختبار اليودوفورم", ref: "الصورة ٤-٢ · كيمياء ١٢ ف١ · ص ١٤٠", c0: "rgba(150,90,170,.45)", c1: "rgba(225,230,245,.9)", ppt: "#F2E38A", yes: 0, need: 4,
     intro: "أضف محلول اليود إلى الكحول مع كمية كافية من محلول مخفف من هيدروكسيد الصوديوم لإزالة اللون الأرجواني لليود. اختر الكحول.", ask: "هل تكوّن راسب أصفر؟", choices: ["تكوّن راسب أصفر", "لا يتكوّن راسب"],
     hint: "الراسب الأصفر (CHI₃) يتكوّن فقط إذا احتوى الكحول على المجموعة CH₃CH(OH)–.",
     items: [{ n: "الإيثانول CH₃CH₂OH", lab: "الإيثانول", res: 0, ok: "تكوّن راسب أصفر من ثلاثي يودوميثان CHI₃، لأن الإيثانول يحتوي المجموعة CH₃CH(OH)– (وفيها R ذرة هيدروجين)." },
