@@ -153,7 +153,7 @@
   /* ===== مختبر ثنائي الأبعاد مشترك: الطالب يختار ويضيف ويقيس، وكل نص من صفحة الكتاب ===== */
   /* عزل المقاطع اللاتينية والرموز والأرقام داخل الجمل العربية حتى لا تنقلب الإشارات والوحدات */
   function bidi(t) {
-    return String(t).replace(/[A-Za-z0-9\u2070-\u209F\u00B9\u00B2\u00B3\u2296\u29B5\u00D7\u00F7\u2248\u00B7+\u2212=\u2192\u21CC\u0370-\u03FF\u2126_.\/()\[\]][A-Za-z0-9\u2070-\u209F\u00B9\u00B2\u00B3\u2296\u29B5\u00D7\u00F7\u2248\u00B7+\u2212=\u2192\u21CC\u0370-\u03FF\u2126_.\/()\[\] ]*/g, function (m) {
+    return String(t).replace(/[A-Za-z0-9\u2070-\u209F\u00B9\u00B2\u00B3\u2296\u29B5\u00D7\u00F7\u2248\u00B7+\u2212=\u2192\u21CC\u0370-\u03FF\u2126_^.\/()\[\]][A-Za-z0-9\u2070-\u209F\u00B9\u00B2\u00B3\u2296\u29B5\u00D7\u00F7\u2248\u00B7+\u2212=\u2192\u21CC\u0370-\u03FF\u2126_^.\/()\[\] ]*/g, function (m) {
       var pre = "", post = "";
       while (/^[\s)\].]/.test(m)) { pre += m[0]; m = m.slice(1); }
       while (/[\s(\[.,]$/.test(m)) { post = m.slice(-1) + post; m = m.slice(0, -1); }
@@ -931,7 +931,7 @@
   function labCapQ() {
     var L = shell("جرّب بنفسك: اشحن المكثف", "السعة الكهربائية والمثال ١ · فيزياء ١٢ ف١ · ص ١٢٠");
     var C = 5.0, V = 0, seen = {};
-    function ctl() { L.btns([3.0, 6.0, 9.0].map(function (v) { return { t: "V = " + v.toFixed(1) + " V", f: function () { V = v; seen[v] = 1; L.say("Q = CV = 5.0 mF × " + v.toFixed(1) + " V = " + (C * v).toFixed(0) + " mC. ضاعف فرق الجهد تتضاعف الشحنة.", "ok");
+    function ctl() { L.btns([3.0, 6.0, 9.0].map(function (v) { return { t: "V = " + v.toFixed(1) + " V", f: function () { V = v; seen[v] = 1; L.say("الشحنة Q = CV = 5.0 mF × " + v.toFixed(1) + " V = " + (C * v).toFixed(0) + " mC. إذا ضاعفت فرق الجهد تضاعفت الشحنة.", "ok");
       if (Object.keys(seen).length >= 3) L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "مكثف سعته 5.0 mF يخزّن شحنة مقدارها 45 mC. احسب فرق الجهد الكهربائي بين لوحيه:", o: ["9.0 V", "225 V", "0.11 V"], a: 0, ok: "صحيح. V = Q / C = (45 × 10⁻³) ÷ (5.0 × 10⁻³) = 9.0 V." }); } }]); else ctl(); } }; })); }
     L.run(function () {
       var g = L.g, W = L.W(), H = L.H(), cx = W / 2, y0 = H * .14, h = H * .5, n = Math.round(V * 2), i;
@@ -947,7 +947,7 @@
   function labCapW() {
     var L = shell("جرّب بنفسك: الطاقة المخزّنة في مكثف", "الشكل ٤-٦ والمهارة العملية ٤-١ · فيزياء ١٢ ف١ · ص ١٢٣");
     var q = 0;
-    function add() { if (q >= 4) return; q++; var dW = q - .5, Wt = q * q / 2; L.say("Q = " + q + ".0 mC، V = " + q + ".0 V. مساحة العمود الجديد ΔW = " + dW.toFixed(1) + " mJ، والطاقة الكلية W = " + Wt.toFixed(1) + " mJ.", "ok");
+    function add() { if (q >= 4) return; q++; var dW = q - .5, Wt = q * q / 2; L.say("الشحنة Q = " + q + ".0 mC، وفرق الجهد V = " + q + ".0 V. مساحة العمود الجديد ΔW = " + dW.toFixed(1) + " mJ، والطاقة الكلية W = " + Wt.toFixed(1) + " mJ.", "ok");
       if (q < 4) L.btns([{ t: "أضف 1.0 mC", f: add }]); else L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "شُحن المكثف حتى صارت شحنته 4.0 mC وفرق الجهد بين لوحيه 4.0 V. الطاقة المخزّنة فيه:", o: ["8.0 mJ", "16 mJ", "4.0 mJ"], a: 0, ok: "صحيح. W = ½ QV = ½ × 4.0 mC × 4.0 V = 8.0 mJ، وهي المساحة تحت منحنى (V − Q)." }); } }]); }
     L.run(function () {
       var g = L.g, W = L.W(), H = L.H(), gx = 50, gy = 24, gw = W - 80, gh = H * .62, X = function (x) { return gx + gw * x / 4; }, Y = function (v) { return gy + gh - gh * v / 4; }, k;
@@ -986,7 +986,7 @@
     function cur() { return I0 * Math.exp(-t / tau); }
     function bad(m) { return function () { L.say(m, "bad"); }; }
     function after() { L.say("انتهى التفريغ تقريبًا. لاحظ أن التيار يضمحل أسّيًا: I = I₀ e^(−t/RC).", "");
-      L.btns([{ t: "اقرأ التيار عند t = τ", f: function () { mark = 1; L.say("τ = RC = 600 Ω × 500 μF = 0.30 s. عندها I = 0.40 × e⁻¹ ≈ 0.15 A، أي نحو 37% من التيار الابتدائي.", "ok");
+      L.btns([{ t: "اقرأ التيار عند t = τ", f: function () { mark = 1; L.say("الثابت الزمني τ = RC = 600 Ω × 500 μF = 0.30 s. عندها I = 0.40 × e⁻¹ ≈ 0.15 A، أي نحو 37% من التيار الابتدائي.", "ok");
         L.btns([{ t: "كم يلزم ليصل التيار إلى 0.10 A؟", f: function () { L.say("عوّض في I = I₀ e^(−t/RC): 0.10 = 0.40 e^(−t/0.30). اختر الزمن:");
           L.btns([{ t: "0.42 s", f: function () { mark = 2; L.say("صحيح: e^(−t/0.30) = 0.25، فيكون t/0.30 = ln 4 = 1.386، إذن t = 1.386 × 0.30 ≈ 0.42 s.", "ok"); L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "الثابت الزمني τ لدائرة تتكوّن من مكثف ومقاومة يساوي:", o: ["RC", "R/C", "C/R"], a: 0, ok: "صحيح. τ = RC، وهو الزمن الذي يستغرقه التيار لينخفض إلى 1/e (نحو 37%) من قيمته الابتدائية." }); } }]); } },
             { t: "0.30 s", f: bad("عند t = 0.30 s يكون التيار 0.15 A تقريبًا، أي ما زال أكبر من 0.10 A.") }, { t: "1.2 s", f: bad("e^(−t/0.30) = 0.10/0.40 = 0.25. خذ ln للطرفين.") }]); } }]); } }]); }
