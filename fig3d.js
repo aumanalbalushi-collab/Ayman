@@ -926,7 +926,85 @@
     });
     L.say("دائرة مجزّئ جهد: بطارية 6.0 V ومقاومتان على التوالي، R₁ = 200 Ω. غيّر R₂ وراقب فرق الجهد الخارج V_out عبرها."); ctl();
   }
-  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul, res: labRes, kir: labKir, emf: labEmf, div: labDiv };
+  /* ===== الفيزياء ١٢ ف١ — الدفعة الثالثة: المكثفات ===== */
+  /* ف١٠) المثال ١ ص ١٢٠: Q = CV */
+  function labCapQ() {
+    var L = shell("جرّب بنفسك: اشحن المكثف", "السعة الكهربائية والمثال ١ · فيزياء ١٢ ف١ · ص ١٢٠");
+    var C = 5.0, V = 0, seen = {};
+    function ctl() { L.btns([3.0, 6.0, 9.0].map(function (v) { return { t: "V = " + v.toFixed(1) + " V", f: function () { V = v; seen[v] = 1; L.say("Q = CV = 5.0 mF × " + v.toFixed(1) + " V = " + (C * v).toFixed(0) + " mC. ضاعف فرق الجهد تتضاعف الشحنة.", "ok");
+      if (Object.keys(seen).length >= 3) L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "مكثف سعته 5.0 mF يخزّن شحنة مقدارها 45 mC. احسب فرق الجهد الكهربائي بين لوحيه:", o: ["9.0 V", "225 V", "0.11 V"], a: 0, ok: "صحيح. V = Q / C = (45 × 10⁻³) ÷ (5.0 × 10⁻³) = 9.0 V." }); } }]); else ctl(); } }; })); }
+    L.run(function () {
+      var g = L.g, W = L.W(), H = L.H(), cx = W / 2, y0 = H * .14, h = H * .5, n = Math.round(V * 2), i;
+      g.fillStyle = "#9AA7B8"; g.fillRect(cx - 50, y0, 10, h); g.fillRect(cx + 40, y0, 10, h);
+      for (i = 0; i < n; i++) { var y = y0 + 10 + i * (h - 20) / Math.max(1, n - 1); txt(g, "+", cx - 58, y, 13, "#FF8A7A"); txt(g, "−", cx + 58, y, 13, "#7FB2FF"); }
+      txt(g, "C = 5.0 mF", cx, y0 + h + 20, 13, "#FFD45A");
+      meter(g, W * .08, H * .78, V.toFixed(1), "V (V)"); meter(g, W * .92 - 96, H * .78, (C * V).toFixed(0), "Q (mC)");
+    });
+    L.say("مكثف سعته 5.0 mF. اختر فرق الجهد الكهربائي بين لوحيه وراقب الشحنة الكهربائية المخزّنة عليه. العلاقة: Q = CV"); ctl();
+  }
+
+  /* ف١١) الشكل ٤-٦ والجدول ٤-٢ والمهارة العملية ٤-١ ص ١٢٣: W = ½QV */
+  function labCapW() {
+    var L = shell("جرّب بنفسك: الطاقة المخزّنة في مكثف", "الشكل ٤-٦ والمهارة العملية ٤-١ · فيزياء ١٢ ف١ · ص ١٢٣");
+    var q = 0;
+    function add() { if (q >= 4) return; q++; var dW = q - .5, Wt = q * q / 2; L.say("Q = " + q + ".0 mC، V = " + q + ".0 V. مساحة العمود الجديد ΔW = " + dW.toFixed(1) + " mJ، والطاقة الكلية W = " + Wt.toFixed(1) + " mJ.", "ok");
+      if (q < 4) L.btns([{ t: "أضف 1.0 mC", f: add }]); else L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "شُحن المكثف حتى صارت شحنته 4.0 mC وفرق الجهد بين لوحيه 4.0 V. الطاقة المخزّنة فيه:", o: ["8.0 mJ", "16 mJ", "4.0 mJ"], a: 0, ok: "صحيح. W = ½ QV = ½ × 4.0 mC × 4.0 V = 8.0 mJ، وهي المساحة تحت منحنى (V − Q)." }); } }]); }
+    L.run(function () {
+      var g = L.g, W = L.W(), H = L.H(), gx = 50, gy = 24, gw = W - 80, gh = H * .62, X = function (x) { return gx + gw * x / 4; }, Y = function (v) { return gy + gh - gh * v / 4; }, k;
+      for (k = 0; k < q; k++) { g.fillStyle = k % 2 ? "rgba(200,120,220,.55)" : "rgba(200,120,220,.3)"; g.beginPath(); g.moveTo(X(k), Y(0)); g.lineTo(X(k), Y(k)); g.lineTo(X(k + 1), Y(k + 1)); g.lineTo(X(k + 1), Y(0)); g.closePath(); g.fill(); }
+      g.strokeStyle = "rgba(255,255,255,.4)"; g.lineWidth = 1; g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx, gy + gh); g.lineTo(gx + gw, gy + gh); g.stroke();
+      for (k = 0; k <= 4; k++) { txt(g, k + ".0", gx - 14, Y(k), 9, "#AFC2E8"); txt(g, k + ".0", X(k), gy + gh + 10, 9, "#AFC2E8"); }
+      txt(g, "V (V)", gx + 18, gy - 8, 10, "#AFC2E8"); txt(g, "Q (mC)", gx + gw - 20, gy + gh + 24, 10, "#AFC2E8");
+      g.strokeStyle = "#FFD45A"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(q), Y(q)); g.stroke();
+      meter(g, W - 110, H * .8, (q * q / 2).toFixed(1), "W (mJ)");
+    });
+    L.say("مكثف غير مشحون. أضف الشحنة الكهربائية على دفعات مقدار كل منها 1.0 mC، وراقب كيف تساوي الطاقة المخزّنة المساحة تحت منحنى فرق الجهد مقابل الشحنة."); L.btns([{ t: "أضف 1.0 mC", f: add }]);
+  }
+
+  /* ف١٢) القسمان ٤-٣ و٤-٤ ص ١٢٤–١٢٧: التوازي والتوالي */
+  function labCapC() {
+    var L = shell("جرّب بنفسك: وصّل المكثفين", "توصيل المكثفات على التوازي والتوالي · فيزياء ١٢ ف١ · ص ١٢٤–١٢٧");
+    var mode = 0, seen = {};
+    function pick(m) { mode = m; seen[m] = 1; if (m === 1) L.say("على التوازي: C = C₁ + C₂ = 300 + 600 = 900 μF. السعة المكافئة أكبر من أكبر سعة.", "ok"); else L.say("على التوالي: 1/C = 1/C₁ + 1/C₂ = 1/300 + 1/600 = 0.005 μF⁻¹، إذن C = 200 μF. السعة المكافئة أقل من أي من السعتين.", "ok"); ctl(); }
+    function ctl() { var b = [{ t: "على التوازي", f: function () { pick(1); } }, { t: "على التوالي", f: function () { pick(2); } }];
+      if (seen[1] && seen[2]) b.push({ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "مكثفان سعتاهما 300 μF و 600 μF موصلان على التوالي. السعة المكافئة لهما:", o: ["200 μF", "900 μF", "450 μF"], a: 0, ok: "صحيح. 1/C = 1/300 + 1/600 = 0.005 μF⁻¹، فتكون C = 200 μF." }); } }); L.btns(b); }
+    L.run(function () {
+      var g = L.g, W = L.W(), H = L.H(), cx = W / 2, cy = H * .38;
+      function cap(x, y, lb) { g.fillStyle = "#0C1B3A"; g.fillRect(x - 14, y - 22, 28, 44); g.fillStyle = "#fff"; g.fillRect(x - 7, y - 20, 4, 40); g.fillRect(x + 3, y - 20, 4, 40); txt(g, lb, x, y - 34, 12, "#FFD45A"); }
+      g.strokeStyle = "#D7A649"; g.lineWidth = 3; g.beginPath();
+      if (mode === 2) { g.moveTo(W * .1, cy); g.lineTo(W * .9, cy); g.stroke(); cap(W * .36, cy, "C₁ = 300 μF"); cap(W * .64, cy, "C₂ = 600 μF"); }
+      else { var x0 = W * .3, x1 = W * .7, ya = cy - 40, yb = cy + 40; g.moveTo(W * .1, cy); g.lineTo(x0, cy); g.moveTo(x0, ya); g.lineTo(x0, yb); g.moveTo(x1, ya); g.lineTo(x1, yb); g.moveTo(x1, cy); g.lineTo(W * .9, cy); g.moveTo(x0, ya); g.lineTo(x1, ya); g.moveTo(x0, yb); g.lineTo(x1, yb); g.stroke(); cap(cx, ya, "C₁ = 300 μF"); cap(cx, yb + 6, ""); txt(g, "C₂ = 600 μF", cx, yb + 40, 12, "#FFD45A"); }
+      if (mode) meter(g, cx - 48, H * .74, mode === 1 ? "900" : "200", "C (μF)");
+    });
+    L.say("مكثفان سعتاهما 300 μF و 600 μF. وصّلهما على التوازي ثم على التوالي، وقارن السعة المكافئة في الحالتين."); ctl();
+  }
+
+  /* ف١٣) الثابت الزمني والمثال ص ١٣٢–١٣٣: تفريغ مكثف */
+  function labCapD() {
+    var L = shell("جرّب بنفسك: فرّغ المكثف", "الثابت الزمني τ = RC والمثال · فيزياء ١٢ ف١ · ص ١٣٢–١٣٣");
+    var I0 = .4, tau = .3, T = 1.2, t = 0, run = false, mark = 0, st = -1, now = 0;
+    function cur() { return I0 * Math.exp(-t / tau); }
+    function bad(m) { return function () { L.say(m, "bad"); }; }
+    function after() { L.say("انتهى التفريغ تقريبًا. لاحظ أن التيار يضمحل أسّيًا: I = I₀ e^(−t/RC).", "");
+      L.btns([{ t: "اقرأ التيار عند t = τ", f: function () { mark = 1; L.say("τ = RC = 600 Ω × 500 μF = 0.30 s. عندها I = 0.40 × e⁻¹ ≈ 0.15 A، أي نحو 37% من التيار الابتدائي.", "ok");
+        L.btns([{ t: "كم يلزم ليصل التيار إلى 0.10 A؟", f: function () { L.say("عوّض في I = I₀ e^(−t/RC): 0.10 = 0.40 e^(−t/0.30). اختر الزمن:");
+          L.btns([{ t: "0.42 s", f: function () { mark = 2; L.say("صحيح: e^(−t/0.30) = 0.25، فيكون t/0.30 = ln 4 = 1.386، إذن t = 1.386 × 0.30 ≈ 0.42 s.", "ok"); L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "الثابت الزمني τ لدائرة تتكوّن من مكثف ومقاومة يساوي:", o: ["RC", "R/C", "C/R"], a: 0, ok: "صحيح. τ = RC، وهو الزمن الذي يستغرقه التيار لينخفض إلى 1/e (نحو 37%) من قيمته الابتدائية." }); } }]); } },
+            { t: "0.30 s", f: bad("عند t = 0.30 s يكون التيار 0.15 A تقريبًا، أي ما زال أكبر من 0.10 A.") }, { t: "1.2 s", f: bad("e^(−t/0.30) = 0.10/0.40 = 0.25. خذ ln للطرفين.") }]); } }]); } }]); }
+    L.run(function (tt) { now = tt;
+      var g = L.g, W = L.W(), H = L.H(), gx = 52, gy = 24, gw = W - 80, gh = H * .58, X = function (s) { return gx + gw * s / T; }, Y = function (i) { return gy + gh - gh * i / .45; };
+      if (run) { if (st < 0) st = tt; t = (tt - st) * .2; if (t >= T) { t = T; run = false; after(); } }
+      g.strokeStyle = "rgba(255,255,255,.4)"; g.lineWidth = 1; g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx, gy + gh); g.lineTo(gx + gw, gy + gh); g.stroke();
+      [0, .1, .2, .3, .4].forEach(function (i) { txt(g, i.toFixed(2), gx - 22, Y(i), 9, "#AFC2E8"); }); [0, .3, .6, .9, 1.2].forEach(function (s) { txt(g, s.toFixed(1), X(s), gy + gh + 10, 9, "#AFC2E8"); });
+      txt(g, "I (A)", gx + 16, gy - 10, 10, "#AFC2E8"); txt(g, "t (s)", gx + gw - 10, gy + gh + 24, 10, "#AFC2E8");
+      g.strokeStyle = "#7CFFB2"; g.lineWidth = 2.5; g.beginPath(); for (var s = 0; s <= t + 1e-9; s += .01) { var y = Y(I0 * Math.exp(-s / tau)); s ? g.lineTo(X(s), y) : g.moveTo(X(s), y); } g.stroke();
+      if (mark >= 1) { g.setLineDash([4, 4]); g.strokeStyle = "#FFD45A"; g.beginPath(); g.moveTo(X(.3), gy + gh); g.lineTo(X(.3), Y(.147)); g.lineTo(gx, Y(.147)); g.stroke(); g.setLineDash([]); txt(g, "τ", X(.3), gy + gh + 22, 12, "#FFD45A"); }
+      if (mark >= 2) { var t2 = .3 * Math.log(4); ball(g, X(t2), Y(.1), 5, CO); txt(g, "0.42 s", X(t2) + 26, Y(.1) - 12, 11, "#FFD45A"); }
+      meter(g, W - 110, H * .8, cur().toFixed(2), "I (A)"); txt(g, "t = " + t.toFixed(2) + " s", 70, H * .84, 13, "#DDE6FF");
+    });
+    L.say("مكثف سعته 500 μF مشحون إلى 240 V، يُفرَّغ عبر مقاومة 600 Ω. التيار الابتدائي I₀ = 240 ÷ 600 = 0.40 A. ابدأ التفريغ وراقب التيار.");
+    L.btns([{ t: "ابدأ التفريغ", f: function () { t = 0; mark = 0; st = -1; run = true; L.btns([]); } }]);
+  }
+  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul, res: labRes, kir: labKir, emf: labEmf, div: labDiv, capq: labCapQ, capw: labCapW, capc: labCapC, capd: labCapD };
 
   /* ===== الواجهة: الطالب يسحب الماء ويختار الطرف، ثم سؤال، ثم العودة ===== */
   function open(id) {
