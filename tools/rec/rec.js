@@ -9,9 +9,9 @@ async function tap(t){await p.locator('.lb-ctl button',{hasText:t}).first().clic
 async function shot(n){await p.screenshot({path:'out/'+n+'.png'});}
 async function back(){await p.locator('.f3-back').click();await p.waitForTimeout(800);}
 const opt=async()=>{await p.locator('.f3-opts button').first().click();await p.waitForTimeout(1500);};
-await openAt(121);await shot('h0');await tap('V = 3.0 V');await tap('V = 9.0 V');await shot('h1');await tap('V = 6.0 V');await tap('إلى السؤال');await opt();await back();
-await openAt(124);for(let i=0;i<4;i++)await tap('أضف 1.0 mC');await shot('h2');await tap('إلى السؤال');await opt();await back();
-await openAt(125);await tap('على التوازي');await shot('h3');await tap('على التوالي');await shot('h4');await tap('إلى السؤال');await opt();await back();
+await openAt(121);await shot('h0');await tap('V = 3.0 V');await tap('V = 9.0 V');await shot('h1');await tap('V = 6.0 V');await tap('إلى السؤال');await opt();await shot('h1q');await back();
+await openAt(124);for(let i=0;i<4;i++)await tap('أضف 1.0 mC');await shot('h2');await tap('إلى السؤال');await opt();await shot('h2q');await back();
+await openAt(125);await tap('على التوازي');await shot('h3');await tap('على التوالي');await shot('h4');await tap('إلى السؤال');await opt();await shot('h4q');await back();
 await openAt(134);await shot('h5');await tap('ابدأ التفريغ');await p.waitForTimeout(7000);await tap('اقرأ التيار عند t = τ');await shot('h6');await tap('كم يلزم ليصل التيار إلى 0.10 A؟');await tap('0.30 s');await tap('0.42 s');await shot('h7');await tap('إلى السؤال');await opt();await shot('h8');await back();
 console.log('errs',JSON.stringify(errs));for(const o of [{a:'read'}]){const x=await fetch('https://manhaj-sigma.vercel.app/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});console.log('API',o.a,x.status,(await x.text()).slice(0,80));}await c.close();await b.close();})().catch(e=>{console.log('ERR',e.message);process.exit(1)});
 // rerun
