@@ -9,7 +9,7 @@ async function tap(t){await p.locator('.lb-ctl button',{hasText:t}).first().clic
 async function shot(n){await p.screenshot({path:'out/'+n+'.png'});}
 async function back(){await p.locator('.f3-back').click();await p.waitForTimeout(800);}
 const opt=async()=>{await p.locator('.f3-opts button').first().click();await p.waitForTimeout(1500);};
-await openAt(57);await shot('b0');await tap('Bb × Bb');await shot('b1');await tap('Bb × bb');await shot('b2');await tap('إلى السؤال');await opt();await shot('b3');await back();
+await openAt(57);await shot('b0');await tap('Bb × Bb');await shot('b1');await p.getByRole('button',{name:'Bb × bb',exact:true}).click();await p.waitForTimeout(1300);await shot('b2');await tap('إلى السؤال');await opt();await shot('b3');await back();
 await openAt(97);await tap('72°C');await tap('95°C');await shot('b4');await tap('60°C');await tap('72°C');await shot('b5');for(let i=0;i<2;i++){await tap('95°C');await tap('60°C');await tap('72°C');}await shot('b6');await tap('إلى السؤال');await opt();await shot('b7');await back();
 await openAt(98);await shot('b8');await tap('شغّل التيار الكهربائي');await p.waitForTimeout(6500);await shot('b9');await tap('إلى السؤال');await opt();await shot('b10');await back();
 await openAt(144);await tap('اغمس الشريط في محلول جلوكوز');await shot('b11');await tap('اغمس الشريط في محلول فركتوز');await shot('b12');await tap('اغمس الشريط في محلول سكروز');await tap('اغمس الشريط في محلول لاكتوز');await tap('إلى جهاز الاستشعار الحيوي');await tap('عيّنة فيها جلوكوز كثير');await shot('b13');await tap('إلى السؤال');await opt();await shot('b14');await back();
