@@ -1004,7 +1004,90 @@
     L.say("مكثف سعته 500 μF مشحون إلى 240 V، يُفرَّغ عبر مقاومة 600 Ω. التيار الابتدائي I₀ = 240 ÷ 600 = 0.40 A. ابدأ التفريغ وراقب التيار.");
     L.btns([{ t: "ابدأ التفريغ", f: function () { t = 0; mark = 0; st = -1; run = true; L.btns([]); } }]);
   }
-  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul, res: labRes, kir: labKir, emf: labEmf, div: labDiv, capq: labCapQ, capw: labCapW, capc: labCapC, capd: labCapD };
+  /* ===== الفيزياء ١٢ ف١ — الدفعة الرابعة: المغناطيسية والحث ===== */
+  /* ف١٤) ص ١٤٨–١٥١: F = BIL (السؤال ٥ والشكل ٥-١٧) */
+  function labMagF() {
+    var L = shell("جرّب بنفسك: القوة على سلك في مجال مغناطيسي", "F = BIL والشكل ٥-١٧ · فيزياء ١٢ ف١ · ص ١٤٨–١٥١");
+    var I = 0, par = false, seen = {};
+    function F() { return par ? 0 : .06 * I * 2.5; }
+    function ctl() { var b = [0.10, 0.20, 0.40].map(function (x) { return { t: "I = " + x.toFixed(2) + " A", f: function () { I = x; par = false; seen[x] = 1; L.say("السلك بزاوية قائمة مع المجال: F = BIL = 0.060 T × " + x.toFixed(2) + " A × 2.50 m = " + F().toFixed(3) + " N. إذا ضاعفت التيار تضاعفت القوة.", "ok"); ctl(); } }; });
+      b.push({ t: "ضع السلك موازيًا للمجال", f: function () { par = true; seen.p = 1; L.say("السلك موازٍ للمجال المغناطيسي: لا توجد قوة تؤثر عليه (الشكل ٥-١٧). المعادلة F = BIL تُستخدم فقط عندما يكون المجال بزاوية قائمة مع التيار.", "ok"); ctl(); } });
+      if (seen.p && Object.keys(seen).length >= 3) b.push({ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "يتدفق تيار كهربائي شدته 0.20 A في سلك طوله 2.50 m موضوع بزاوية قائمة مع مجال مغناطيسي كثافة فيضه 0.060 T. القوة المؤثرة على السلك:", o: ["0.030 N", "0.30 N", "0.0030 N"], a: 0, ok: "صحيح. F = BIL = 0.060 × 0.20 × 2.50 = 0.030 N." }); } });
+      L.btns(b); }
+    L.run(function (t) {
+      var g = L.g, W = L.W(), H = L.H(), y, x;
+      g.strokeStyle = "rgba(120,170,255,.6)"; g.lineWidth = 1.5;
+      for (y = H * .12; y < H * .66; y += H * .09) { g.beginPath(); g.moveTo(W * .06, y); g.lineTo(W * .94, y); g.stroke(); txt(g, "›", W * .9, y, 16, "#7FB2FF"); }
+      txt(g, "B = 0.060 T", W * .2, H * .06, 12, "#7FB2FF");
+      var cx = W / 2, cy = H * .39, dx = par ? W * .3 : 0, dy = par ? 0 : H * .26;
+      g.strokeStyle = "#E8A13A"; g.lineWidth = 6; g.beginPath(); g.moveTo(cx - dx, cy - dy); g.lineTo(cx + dx, cy + dy); g.stroke();
+      if (I) txt(g, (par ? "I →  " : "I ↓  ") + I.toFixed(2) + " A", cx + (par ? 0 : 64), cy + (par ? 22 : 40), 12, "#FFD45A");
+      if (F()) { var k = .7 + .3 * Math.sin(t * 4); g.fillStyle = "rgba(124,255,178," + k + ")"; g.beginPath(); g.arc(cx, cy, 13, 0, Math.PI * 2); g.fill(); g.fillStyle = "#0B1530"; g.beginPath(); g.arc(cx, cy, 4, 0, Math.PI * 2); g.fill(); txt(g, "F", cx - 26, cy - 14, 14, "#7CFFB2"); txt(g, "⊙ القوة عمودية على الشاشة نحو الخارج", cx, H * .7, 11, "#AFC2E8"); }
+      meter(g, W / 2 - 48, H * .76, F().toFixed(3), "F (N)");
+    });
+    L.say("سلك طوله 2.50 m في مجال مغناطيسي منتظم كثافة فيضه 0.060 T. اختر شدة التيار، ثم ضع السلك موازيًا للمجال وقارن."); ctl();
+  }
+
+  /* ف١٥) المثال الإثرائي ١ ص ١٥١: عزم الازدواج على ملف محرك */
+  function labMotor() {
+    var L = shell("جرّب بنفسك: محرك كهربائي بسيط", "الشكل ٥-١٨ والمثال الإثرائي ١ · فيزياء ١٢ ف١ · ص ١٥١");
+    var st = 0;
+    function s1() { st = 1; L.say("القوة على أحد ضلعي الملف: F = BIL = 0.10 T × 2.0 A × 0.05 m = 0.010 N. والقوة على الضلع المقابل مساوية لها في المقدار ومعاكسة في الاتجاه.", "ok"); L.btns([{ t: "احسب عزم الازدواج", f: s2 }]); }
+    function s2() { st = 2; L.say("القوتان تشكلان ازدواجًا. عزم الازدواج = القوة × المسافة العمودية بين القوتين = 0.010 N × 0.08 m = 8.0 × 10⁻⁴ N m.", "ok");
+      L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "عزم الازدواج لزوج القوى المؤثرتين على ملف المحرك يساوي:", o: ["مقدار إحدى القوتين × المسافة العمودية الفاصلة بينهما", "مجموع القوتين", "مقدار إحدى القوتين ÷ المسافة بينهما"], a: 0, ok: "صحيح. عزم الازدواج = القوة × المسافة العمودية الفاصلة بين القوتين، وهنا 0.010 × 0.08 = 8.0 × 10⁻⁴ N m." }); } }]); }
+    L.run(function (t) {
+      var g = L.g, W = L.W(), H = L.H(), cx = W / 2, cy = H * .4, a = st === 2 ? Math.sin(t * 2) * .4 : 0, r = W * .24, y;
+      g.strokeStyle = "rgba(120,170,255,.5)"; g.lineWidth = 1.5; for (y = H * .1; y < H * .72; y += H * .1) { g.beginPath(); g.moveTo(W * .05, y); g.lineTo(W * .95, y); g.stroke(); txt(g, "›", W * .92, y, 16, "#7FB2FF"); }
+      txt(g, "B = 0.10 T", W * .2, H * .05, 12, "#7FB2FF");
+      var x1 = cx - r * Math.cos(a), y1 = cy - r * Math.sin(a), x2 = cx + r * Math.cos(a), y2 = cy + r * Math.sin(a);
+      g.strokeStyle = "#E8503A"; g.lineWidth = 4; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+      txt(g, "⊙", x1, y1, 20, "#FFD45A"); txt(g, "⊗", x2, y2, 20, "#FFD45A"); txt(g, "0.08 m", cx, cy + 22, 11, "#FFD45A");
+      txt(g, "منظر جانبي للملف: ضلعا الملف (0.05 m) عموديان على الشاشة، I = 2.0 A", cx, H * .7, 10, "#AFC2E8");
+      if (st) { g.strokeStyle = "#7CFFB2"; g.lineWidth = 3; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1, y1 - 50); g.moveTo(x2, y2); g.lineTo(x2, y2 + 50); g.stroke(); txt(g, "F", x1 - 12, y1 - 54, 13, "#7CFFB2"); txt(g, "F", x2 + 12, y2 + 54, 13, "#7CFFB2"); }
+      meter(g, W / 2 - 48, H * .8, st === 2 ? "8.0×10⁻⁴" : st ? "0.010" : "—", st === 2 ? "العزم (N m)" : "F (N)");
+    });
+    L.say("ملف مستطيل في محرك كهربائي: طول ضلعه الحامل للتيار 0.05 m، والمسافة بين الضلعين 0.08 m. المجال 0.10 T، والتيار 2.0 A."); L.btns([{ t: "احسب القوة على الضلع", f: s1 }]);
+  }
+
+  /* ف١٦) المثال ٣ ص ١٦٠: الفيض المغناطيسي Φ = BA cos θ */
+  function labFlux() {
+    var L = shell("جرّب بنفسك: الفيض المغناطيسي", "المثال ٣ والشكل ٥-٣٢ · فيزياء ١٢ ف١ · ص ١٦٠");
+    var th = 0, seen = {}, val = { 0: "2.0 × 10⁻⁴", 60: "1.0 × 10⁻⁴", 90: "0" };
+    function ctl() { var b = [0, 60, 90].map(function (d) { return { t: "θ = " + d + "°", f: function () { th = d; seen[d] = 1; L.say("الفيض Φ = BA cos θ = 2.0 × 10⁻³ T × 0.10 m² × cos " + d + "° = " + val[d] + " Wb.", "ok"); ctl(); } }; });
+      if (Object.keys(seen).length >= 3) b.push({ t: "احسب الفيض الكلي", cls: "pri", f: function () { th = 0; L.say("عند θ = 0°: الفيض المغناطيسي الكلي NΦ = 2.0 × 10⁻⁴ Wb × 250 = 5.0 × 10⁻² Wb.", "ok"); L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "ملف حلزوني مساحة مقطعه 0.10 m²، وعدد لفاته 250، يخترقه عموديًا مجال كثافة فيضه 2.0 × 10⁻³ T. الفيض المغناطيسي الكلي:", o: ["5.0 × 10⁻² Wb", "2.0 × 10⁻⁴ Wb", "5.0 × 10⁻⁵ Wb"], a: 0, ok: "صحيح. Φ = BA = 2.0 × 10⁻⁴ Wb، والفيض الكلي NΦ = 2.0 × 10⁻⁴ × 250 = 5.0 × 10⁻² Wb." }); } }]); } });
+      L.btns(b); }
+    L.run(function () {
+      var g = L.g, W = L.W(), H = L.H(), cx = W / 2, cy = H * .4, y, r = Math.cos(th * Math.PI / 180);
+      g.strokeStyle = "rgba(120,170,255,.6)"; g.lineWidth = 1.5; for (y = H * .12; y < H * .7; y += H * .08) { g.beginPath(); g.moveTo(W * .05, y); g.lineTo(W * .95, y); g.stroke(); txt(g, "›", W * .92, y, 16, "#7FB2FF"); }
+      txt(g, "B = 2.0 × 10⁻³ T", W * .25, H * .06, 12, "#7FB2FF");
+      g.strokeStyle = "#E8A13A"; g.lineWidth = 4; g.beginPath(); g.ellipse(cx, cy, Math.max(3, 60 * r), 90, 0, 0, Math.PI * 2); g.stroke();
+      txt(g, "θ = " + th + "°", cx, cy + 108, 13, "#FFD45A"); txt(g, "N = 250 ، A = 0.10 m²", cx, H * .06, 12, "#FFD45A");
+      meter(g, W / 2 - 48, H * .8, val[th], "Φ (Wb)");
+    });
+    L.say("ملف مساحته 0.10 m² وعدد لفاته 250 في مجال 2.0 × 10⁻³ T. θ الزاوية بين خطوط المجال والعمودي على مستوى الملف. غيّر الزاوية وراقب الفيض."); ctl();
+  }
+
+  /* ف١٧) المثالان ٤ و٥ ص ١٦٢–١٦٣: قانون فاراداي */
+  function labFaraday() {
+    var L = shell("جرّب بنفسك: قانون فاراداي", "المثالان ٤ و٥ والشكل ٥-٣٥ · فيزياء ١٢ ف١ · ص ١٦٢–١٦٣");
+    var v = 0, seen = {};
+    function e() { return .1 * .2 * v; }
+    function ctl() { var b = [1.5, 3.0, 6.0].map(function (x) { return { t: "v = " + x.toFixed(1) + " m s⁻¹", f: function () { v = x; seen[x] = 1; L.say("في ثانية واحدة يمسح السلك مساحة " + (x * .2).toFixed(2) + " m²، فيتغيّر الفيض بمعدّل " + e().toFixed(3) + " Wb s⁻¹. القوة الدافعة المستحثة ε = Δ(NΦ)/Δt = " + e().toFixed(3) + " V.", "ok"); ctl(); } }; });
+      if (Object.keys(seen).length >= 3) b.push({ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "ملف بحث عدد لفاته 2500 ومساحة مقطعه 1.2 cm²، سُحب من بين قطبي مغناطيس في 0.10 s، فكان متوسط القوة الدافعة المستحثة 1.5 V. كثافة الفيض المغناطيسي بين القطبين:", o: ["0.50 T", "0.15 T", "5.0 T"], a: 0, ok: "صحيح. Δ(NΦ) = εΔt = 1.5 × 0.10 = 0.15 Wb، و B = 0.15 ÷ (1.2 × 10⁻⁴ × 2500) = 0.50 T." }); } });
+      L.btns(b); }
+    L.run(function (t) {
+      var g = L.g, W = L.W(), H = L.H(), x0 = W * .12, x1 = W * .88, y0 = H * .14, y1 = H * .56, sp = v ? ((t * v * 20) % (x1 - x0)) : 0, x = x0 + sp, i, j;
+      g.fillStyle = "rgba(120,170,255,.12)"; g.fillRect(x0, y0, x1 - x0, y1 - y0);
+      for (i = x0 + 16; i < x1; i += 34) for (j = y0 + 16; j < y1; j += 34) txt(g, "⊗", i, j, 12, "#7FB2FF");
+      txt(g, "B = 0.10 T", x1 - 40, y0 - 10, 12, "#7FB2FF");
+      g.fillStyle = "rgba(255,212,90,.25)"; g.fillRect(x0, y0, x - x0, y1 - y0);
+      g.strokeStyle = "#C8743A"; g.lineWidth = 8; g.beginPath(); g.moveTo(x, y0 - 6); g.lineTo(x, y1 + 6); g.stroke();
+      txt(g, "0.20 m", x0 - 2, (y0 + y1) / 2, 11, "#FFD45A", "right"); if (v) txt(g, v.toFixed(1) + " m s⁻¹ →", Math.min(x + 50, x1 - 20), y1 + 18, 11, "#FFD45A");
+      meter(g, W / 2 - 48, H * .76, e().toFixed(3), "ε (V)");
+    });
+    L.say("سلك طوله 0.20 m يتحرك بزاوية قائمة مع مجال كثافة فيضه 0.10 T. اختر السرعة وراقب القوة الدافعة الكهربائية المستحثة بين طرفيه."); ctl();
+  }
+  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul, res: labRes, kir: labKir, emf: labEmf, div: labDiv, capq: labCapQ, capw: labCapW, capc: labCapC, capd: labCapD, magf: labMagF, motor: labMotor, flux: labFlux, fara: labFaraday };
 
   /* ===== الواجهة: الطالب يسحب الماء ويختار الطرف، ثم سؤال، ثم العودة ===== */
   function open(id) {
