@@ -1086,7 +1086,94 @@
     });
     L.say("سلك طوله 0.20 m يتحرك بزاوية قائمة مع مجال كثافة فيضه 0.10 T. اختر السرعة وراقب القوة الدافعة الكهربائية المستحثة بين طرفيه."); ctl();
   }
-  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul, res: labRes, kir: labKir, emf: labEmf, div: labDiv, capq: labCapQ, capw: labCapW, capc: labCapC, capd: labCapD, magf: labMagF, motor: labMotor, flux: labFlux, fara: labFaraday };
+  /* ===== الأحياء ١٢ ف١ ===== */
+  /* أ١) ص ٥٧: تزاوج أحادي الهجين في الأرانب (مربع بانيت) */
+  function labCross() {
+    var L = shell("جرّب بنفسك: مربع بانيت", "تزاوج أحادي الهجين · أحياء ١٢ ف١ · ص ٥٧");
+    var P = null, seen = {};
+    function cross(a, b) { var g = [], i, j; for (i = 0; i < 2; i++) for (j = 0; j < 2; j++) { var s = [a[i], b[j]].sort().join(""); g.push(s); } return g; }
+    function go(a, b) { P = [a, b]; seen[a + b] = 1; var g = cross(a, b), br = g.filter(function (x) { return x.indexOf("B") >= 0; }).length;
+      L.say("الأبوان " + a + " × " + b + ". الأبناء: " + g.join("، ") + ". النسبة المتوقعة: " + br + " فراء بنّي : " + (4 - br) + " فراء أبيض.", "ok"); ctl(); }
+    function ctl() { var b = [{ t: "Bb × Bb", f: function () { go("Bb", "Bb"); } }, { t: "Bb × bb", f: function () { go("Bb", "bb"); } }];
+      if (seen.BbBb && seen.Bbbb) b.push({ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "تزاوج أرنبان غير متماثلي الأليلات (Bb × Bb)، والأليل B للفراء البنّي سائد. النسبة المتوقعة للطرز المظهرية للأبناء:", o: ["3 فراء بنّي : 1 فراء أبيض", "1 فراء بنّي : 1 فراء أبيض", "جميعها فراء بنّي"], a: 0, ok: "صحيح. الأبناء BB و Bb و Bb و bb: ثلاثة بفراء بنّي وواحد بفراء أبيض. وهذه نسبة متوقعة تعتمد على الاحتمال، وقد تختلف النتيجة الفعلية." }); } });
+      L.btns(b); }
+    L.run(function () {
+      var g = L.g, W = L.W(), H = L.H(), s = Math.min(W * .26, H * .24), x0 = W / 2 - s, y0 = H * .2, i, j;
+      if (!P) { txt(g, "اختر الأبوين", W / 2, H * .4, 15, "#AFC2E8"); return; }
+      var a = P[0], b = P[1], kids = cross(a, b);
+      txt(g, "♂ " + a, W / 2, y0 - 34, 13, "#7FB2FF"); txt(g, "♀ " + b, x0 - 30, y0 + s, 13, "#FF9FB2");
+      for (j = 0; j < 2; j++) txt(g, a[j], x0 + s * (j + .5), y0 - 12, 14, "#7FB2FF");
+      for (i = 0; i < 2; i++) txt(g, b[i], x0 - 12, y0 + s * (i + .5), 14, "#FF9FB2");
+      for (i = 0; i < 2; i++) for (j = 0; j < 2; j++) { var k = kids[i * 2 + j] ; var kk = [b[i], a[j]].sort().join(""), brown = kk.indexOf("B") >= 0;
+        g.fillStyle = brown ? "rgba(150,95,50,.75)" : "rgba(235,235,235,.85)"; g.fillRect(x0 + s * j + 3, y0 + s * i + 3, s - 6, s - 6);
+        txt(g, kk, x0 + s * (j + .5), y0 + s * (i + .4), 16, brown ? "#fff" : "#223"); txt(g, brown ? "بنّي" : "أبيض", x0 + s * (j + .5), y0 + s * (i + .7), 11, brown ? "#FFE7C2" : "#445"); }
+    });
+    L.say("الأليل B (فراء بنّي) سائد على الأليل b (فراء أبيض). اختر الأبوين وراقب مربع بانيت والطرز المظهرية المتوقعة للأبناء."); ctl();
+  }
+
+  /* أ٢) ص ٩٦–٩٨: تفاعل البوليميريز المتسلسل PCR */
+  function labPCR() {
+    var L = shell("جرّب بنفسك: تفاعل البوليميريز المتسلسل", "PCR والشكل ٣-٦ · أحياء ١٢ ف١ · ص ٩٦–٩٨");
+    var stage = 0, cyc = 0, T = 25, need = [95, 60, 72], name = ["التمسخ", "الالتصاق", "الإطالة"];
+    function bad() { L.say("ليست درجة الحرارة المطلوبة لمرحلة " + name[stage] + ". حاول مرة أخرى.", "bad"); }
+    function why(s) { return ["عند 95°C تقريبًا تنكسر الروابط الهيدروجينية بين أزواج القواعد، فينفصل شريطا DNA.", "عند 60°C تقريبًا ترتبط البادئات بتتابع القواعد على كلا الشريطين.", "عند 72°C تقريبًا يستخدم إنزيم Taq بوليميريز النيوكليوتيدات الحرة dNTPs لبناء أشرطة جديدة."][s]; }
+    function ctl() { L.btns([95, 72, 60].map(function (t) { return { t: t + "°C", f: function () { if (t !== need[stage]) return bad(); T = t; L.say(why(stage), "ok"); stage++; if (stage === 3) { stage = 0; cyc++; L.say("انتهت الدورة " + cyc + ": عدد جزيئات DNA المزدوجة الآن " + Math.pow(2, cyc) + ". كل دورة تضاعف العدد.", "ok"); } if (cyc >= 3) return fin(); ctl(); } }; })); }
+    function fin() { L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "كم عدد جزيئات DNA التي يمكن تكوينها من جزيء DNA مزدوج واحد بعد 8 دورات من PCR؟", o: ["256", "16", "64"], a: 0, ok: "صحيح. كل دورة تضاعف العدد: 2⁸ = 256 جزيئًا." }); } }]); }
+    L.run(function (t) {
+      var g = L.g, W = L.W(), H = L.H(), n = Math.pow(2, cyc), i, y;
+      txt(g, "درجة حرارة الجهاز: " + T + "°C", W / 2, H * .07, 14, T >= 90 ? "#FF8A7A" : T >= 70 ? "#FFD45A" : "#7FB2FF");
+      for (i = 0; i < Math.min(n, 8); i++) { y = H * .17 + i * H * .065; var sep = stage === 1 || stage === 2 ? 6 : 0;
+        g.strokeStyle = "#7CFFB2"; g.lineWidth = 3; g.beginPath(); g.moveTo(W * .2, y - 3 - sep); g.lineTo(W * .8, y - 3 - sep); g.stroke();
+        g.strokeStyle = "#7FB2FF"; g.beginPath(); g.moveTo(W * .2, y + 3 + sep); g.lineTo(W * .8, y + 3 + sep); g.stroke(); }
+      if (n > 8) txt(g, "… و" + (n - 8) + " جزيئات أخرى", W / 2, H * .72, 12, "#AFC2E8");
+      meter(g, W / 2 - 48, H * .78, String(n), "جزيئات DNA");
+      txt(g, "المرحلة التالية: " + name[stage], W / 2, H * .7 + (n > 8 ? 18 : 0), 12, "#DDE6FF");
+    });
+    L.say("جهاز PCR فيه عيّنة DNA وبادئات ونيوكليوتيدات حرة وإنزيم Taq بوليميريز. اضبط درجة الحرارة المناسبة لكل مرحلة بالترتيب: التمسخ، ثم الالتصاق، ثم الإطالة. نفّذ 3 دورات."); ctl();
+  }
+
+  /* أ٣) ص ٩٨: الفصل الكهربائي الهلامي */
+  function labGel() {
+    var L = shell("جرّب بنفسك: الفصل الكهربائي الهلامي", "الفصل الكهربائي الهلامي · أحياء ١٢ ف١ · ص ٩٨");
+    var on = false, t0 = -1, prog = 0;
+    L.run(function (t) {
+      var g = L.g, W = L.W(), H = L.H(), x0 = W * .12, x1 = W * .88, y0 = H * .14, y1 = H * .64;
+      if (on) { if (t0 < 0) t0 = t; prog = Math.min(1, (t - t0) / 5); if (prog >= 1 && on) { on = false; done(); } }
+      g.fillStyle = "rgba(190,220,255,.16)"; g.fillRect(x0, y0, x1 - x0, y1 - y0);
+      txt(g, "− القطب السالب", W / 2, y0 - 14, 12, "#7FB2FF"); txt(g, "+ القطب الموجب", W / 2, y1 + 16, 12, "#FF8A7A");
+      var lanes = [W * .32, W * .5, W * .68], frag = [[1, .35], [.55], [1, .55, .2]];
+      lanes.forEach(function (x, k) { g.fillStyle = "#0B1530"; g.fillRect(x - 18, y0 + 4, 36, 8);
+        frag[k].forEach(function (sz) { var y = y0 + 16 + prog * (y1 - y0 - 30) * (1 - sz * .85); g.fillStyle = "rgba(124,255,178,.9)"; g.fillRect(x - 16, y, 32, 5); }); });
+      txt(g, "الآبار", x0 + 26, y0 + 8, 10, "#AFC2E8");
+      if (prog >= 1) { txt(g, "قطع قصيرة: أبعد", x1 - 50, y1 - 18, 10, "#FFD45A"); txt(g, "قطع طويلة: أقرب", x1 - 50, y0 + 30, 10, "#FFD45A"); }
+    });
+    function done() { L.say("انفصلت القطع: DNA سالب الشحنة بسبب مجموعات الفوسفات، فيتحرك نحو القطب الموجب. والقطع الأقصر تتحرك عبر الهلام أسرع من الأطول، فتقطع مسافة أطول.", "ok");
+      L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "في الفصل الكهربائي الهلامي، أي قطع DNA تقطع أطول مسافة في الهلام؟", o: ["القطع الأقصر، وتتحرك نحو القطب الموجب", "القطع الأطول، وتتحرك نحو القطب الموجب", "القطع الأقصر، وتتحرك نحو القطب السالب"], a: 0, ok: "صحيح. DNA سالب الشحنة فيتجه إلى القطب الموجب، والقطع الأقصر أسرع حركة عبر الهلام." }); } }]); }
+    L.say("وُضعت عيّنات من قطع DNA مختلفة الأطوال في آبار الهلام. شغّل التيار الكهربائي وراقب حركة القطع.");
+    L.btns([{ t: "شغّل التيار الكهربائي", f: function () { on = true; t0 = -1; L.btns([]); } }]);
+  }
+
+  /* أ٤) ص ١٤٤–١٤٥: شرائط فحص الجلوكوز وجهاز الاستشعار الحيوي */
+  function labGlu() {
+    var L = shell("جرّب بنفسك: فحص الجلوكوز", "قياس الجلوكوز في البول والدم · أحياء ١٢ ف١ · ص ١٤٤–١٤٥");
+    var tested = {}, col = null, lvl = 0;
+    var S = [["جلوكوز", 1], ["فركتوز", 0], ["سكروز", 0], ["لاكتوز", 0]];
+    function ctl() { var b = S.map(function (s) { return { t: "اغمس الشريط في محلول " + s[0], f: function () { tested[s[0]] = 1; col = s[1]; L.say(s[1] ? "تغيّر لون اللوحة: إنزيم جلوكوز أكسيديز يحفز تفاعل الجلوكوز، ثم يحفز البيروكسيديز تفاعلًا يغيّر اللون." : "لم يتغيّر اللون: جلوكوز أكسيديز خاص بالجلوكوز، فيعطي الفحص نتيجة سلبية مع " + s[0] + ".", s[1] ? "ok" : ""); ctl(); } }; });
+      if (Object.keys(tested).length >= 4) b = [{ t: "إلى جهاز الاستشعار الحيوي", cls: "pri", f: bio }]; L.btns(b); }
+    function bio() { col = null; L.say("جهاز الاستشعار الحيوي: جلوكوز أكسيديز مثبّت على طبقة التعرف. يتأكسد بيروكسيد الهيدروجين الناتج عند القطب، ويتناسب تدفق الإلكترونات مع عدد جزيئات الجلوكوز. ضع قطرة دم:");
+      L.btns([{ t: "عيّنة فيها جلوكوز قليل", f: function () { lvl = 1; L.say("جزيئات جلوكوز قليلة: تيار ضعيف، فقراءة الجهاز منخفضة.", "ok"); q(); } }, { t: "عيّنة فيها جلوكوز كثير", f: function () { lvl = 3; L.say("جزيئات جلوكوز أكثر: تيار أكبر، فقراءة الجهاز أعلى.", "ok"); q(); } }]); }
+    function q() { L.btns([{ t: "عيّنة أخرى", f: bio }, { t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "لماذا يعطي شريط فحص الجلوكوز نتيجة سلبية مع الفركتوز والسكروز واللاكتوز؟", o: ["لأن إنزيم جلوكوز أكسيديز خاص بالجلوكوز", "لأن هذه السكريات لا تذوب في البول", "لأن البيروكسيديز يحللها قبل وصولها"], a: 0, ok: "صحيح. جلوكوز أكسيديز خاص بالجلوكوز، وهذا مثال جيد على تخصص الإنزيم واستخدام الإنزيمات المثبتة." }); } }]); }
+    L.run(function (t) {
+      var g = L.g, W = L.W(), H = L.H(), cx = W / 2;
+      if (lvl || (!col && Object.keys(tested).length >= 4)) { g.fillStyle = "#1E2A44"; g.fillRect(cx - 70, H * .12, 140, H * .4); g.fillStyle = "#AEE8C8"; g.fillRect(cx - 54, H * .17, 108, H * .14);
+        txt(g, lvl ? "▮".repeat(lvl * 2) : "--", cx, H * .24, 18, "#0B1530"); txt(g, "جهاز الاستشعار الحيوي", cx, H * .58, 12, "#AFC2E8");
+        if (lvl) { var k = (t * 2) % 1; for (var i = 0; i < lvl * 3; i++) ball(g, cx - 40 + ((i * 23 + k * 40) % 80), H * .44, 3, CB); } return; }
+      g.fillStyle = "#EEE"; g.fillRect(cx - 12, H * .1, 24, H * .46); g.fillStyle = col === null ? "#E8E2C8" : col ? "#6B3FA0" : "#E8E2C8"; g.fillRect(cx - 12, H * .46, 24, H * .1);
+      txt(g, "شريط فحص", cx + 50, H * .2, 12, "#AFC2E8"); txt(g, "لوحة الإنزيمين", cx + 62, H * .51, 11, "#FFD45A");
+    });
+    L.say("شريط فحص البول عليه لوحة فيها إنزيما جلوكوز أكسيديز والبيروكسيديز. اغمسه في محاليل سكريات مختلفة وراقب اللون."); ctl();
+  }
+  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul, res: labRes, kir: labKir, emf: labEmf, div: labDiv, capq: labCapQ, capw: labCapW, capc: labCapC, capd: labCapD, magf: labMagF, motor: labMotor, flux: labFlux, fara: labFaraday, cross: labCross, pcr: labPCR, gel: labGel, glu: labGlu };
 
   /* ===== الواجهة: الطالب يسحب الماء ويختار الطرف، ثم سؤال، ثم العودة ===== */
   function open(id) {
