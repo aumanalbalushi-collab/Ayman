@@ -1121,7 +1121,7 @@
     function fin() { L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "كم عدد جزيئات DNA التي يمكن تكوينها من جزيء DNA مزدوج واحد بعد 8 دورات من PCR؟", o: ["256", "16", "64"], a: 0, ok: "صحيح. كل دورة تضاعف العدد: 2⁸ = 256 جزيئًا." }); } }]); }
     L.run(function (t) {
       var g = L.g, W = L.W(), H = L.H(), n = Math.pow(2, cyc), i, y;
-      txt(g, "درجة حرارة الجهاز: " + T + "°C", W / 2, H * .07, 14, T >= 90 ? "#FF8A7A" : T >= 70 ? "#FFD45A" : "#7FB2FF");
+      txt(g, "درجة حرارة الجهاز", W / 2 + 40, H * .07, 13, "#DDE6FF"); txt(g, T + "°C", W / 2 - 60, H * .07, 15, T >= 90 ? "#FF8A7A" : T >= 70 ? "#FFD45A" : "#7FB2FF");
       for (i = 0; i < Math.min(n, 8); i++) { y = H * .17 + i * H * .065; var sep = stage === 1 || stage === 2 ? 6 : 0;
         g.strokeStyle = "#7CFFB2"; g.lineWidth = 3; g.beginPath(); g.moveTo(W * .2, y - 3 - sep); g.lineTo(W * .8, y - 3 - sep); g.stroke();
         g.strokeStyle = "#7FB2FF"; g.beginPath(); g.moveTo(W * .2, y + 3 + sep); g.lineTo(W * .8, y + 3 + sep); g.stroke(); }
@@ -1141,11 +1141,11 @@
       if (on) { if (t0 < 0) t0 = t; prog = Math.min(1, (t - t0) / 5); if (prog >= 1 && on) { on = false; done(); } }
       g.fillStyle = "rgba(190,220,255,.16)"; g.fillRect(x0, y0, x1 - x0, y1 - y0);
       txt(g, "− القطب السالب", W / 2, y0 - 14, 12, "#7FB2FF"); txt(g, "+ القطب الموجب", W / 2, y1 + 16, 12, "#FF8A7A");
-      var lanes = [W * .32, W * .5, W * .68], frag = [[1, .35], [.55], [1, .55, .2]];
+      var lanes = [W * .24, W * .4, W * .56], frag = [[1, .35], [.55], [1, .55, .2]];
       lanes.forEach(function (x, k) { g.fillStyle = "#0B1530"; g.fillRect(x - 18, y0 + 4, 36, 8);
         frag[k].forEach(function (sz) { var y = y0 + 16 + prog * (y1 - y0 - 30) * (1 - sz * .85); g.fillStyle = "rgba(124,255,178,.9)"; g.fillRect(x - 16, y, 32, 5); }); });
       txt(g, "الآبار", x0 + 26, y0 + 8, 10, "#AFC2E8");
-      if (prog >= 1) { txt(g, "قطع قصيرة: أبعد", x1 - 50, y1 - 18, 10, "#FFD45A"); txt(g, "قطع طويلة: أقرب", x1 - 50, y0 + 30, 10, "#FFD45A"); }
+      if (prog >= 1) { txt(g, "قطع قصيرة: أبعد", x1 - 42, y1 - 18, 10, "#FFD45A"); txt(g, "قطع طويلة: أقرب", x1 - 42, y0 + 34, 10, "#FFD45A"); }
     });
     function done() { L.say("انفصلت القطع: DNA سالب الشحنة بسبب مجموعات الفوسفات، فيتحرك نحو القطب الموجب. والقطع الأقصر تتحرك عبر الهلام أسرع من الأطول، فتقطع مسافة أطول.", "ok");
       L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "في الفصل الكهربائي الهلامي، أي قطع DNA تقطع أطول مسافة في الهلام؟", o: ["القطع الأقصر، وتتحرك نحو القطب الموجب", "القطع الأطول، وتتحرك نحو القطب الموجب", "القطع الأقصر، وتتحرك نحو القطب السالب"], a: 0, ok: "صحيح. DNA سالب الشحنة فيتجه إلى القطب الموجب، والقطع الأقصر أسرع حركة عبر الهلام." }); } }]); }
