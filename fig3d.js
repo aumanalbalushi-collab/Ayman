@@ -1173,7 +1173,88 @@
     });
     L.say("شريط فحص البول عليه لوحة فيها إنزيما جلوكوز أكسيديز والبيروكسيديز. اغمسه في محاليل سكريات مختلفة وراقب اللون."); ctl();
   }
-  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul, res: labRes, kir: labKir, emf: labEmf, div: labDiv, capq: labCapQ, capw: labCapW, capc: labCapC, capd: labCapD, magf: labMagF, motor: labMotor, flux: labFlux, fara: labFaraday, cross: labCross, pcr: labPCR, gel: labGel, glu: labGlu };
+  /* ===== العلوم البيئية ١٢ ف١ ===== */
+  /* ب١) الشكل ١-٣٢ ص ٦١: جهد الماء */
+  function labWaterPot() {
+    var L = shell("جرّب بنفسك: اتجاه حركة الماء", "جهد الماء والشكل ١-٣٢ · العلوم البيئية ١٢ ف١ · ص ٦١");
+    var C = [["أ", -1200], ["ب", -600], ["ج", -800]], pairs = [[1, 2], [1, 0], [2, 0]], k = 0, done = [];
+    function ask() { if (k >= pairs.length) return fin(); var p = pairs[k], a = C[p[0]], b = C[p[1]];
+      L.say("بين الخلية (" + a[0] + ") وجهد الماء فيها " + a[1] + " kPa، والخلية (" + b[0] + ") وجهد الماء فيها " + b[1] + " kPa: في أي اتجاه ينتقل الماء؟");
+      L.btns([{ t: "من (" + a[0] + ") إلى (" + b[0] + ")", f: function () { done.push(p); k++; L.say("صحيح: ينتقل الماء بالأسموزية من جهد الماء الأعلى (الأقل سالبية) إلى جهد الماء الأقل.", "ok"); setTimeout(ask, 1400); } },
+        { t: "من (" + b[0] + ") إلى (" + a[0] + ")", f: function () { L.say("انتبه: " + a[1] + " kPa أعلى من " + b[1] + " kPa لأنه أقل سالبية.", "bad"); } }]); }
+    function fin() { L.say("الماء ينتقل من (ب) إلى (ج) وإلى (أ)، ومن (ج) إلى (أ). الخلية (أ) جهد الماء فيها هو الأقل.", "ok");
+      L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "ينتقل الماء بالأسموزية:", o: ["من منطقة جهد ماء أعلى إلى منطقة جهد ماء أقل", "من منطقة جهد ماء أقل إلى منطقة جهد ماء أعلى", "بين أي منطقتين دون اتجاه محدد"], a: 0, ok: "صحيح. وجهد الماء النقي هو الأعلى ومقداره 0 kPa، وإضافة المذاب تجعله أكثر سالبية." }); } }]); }
+    L.run(function (t) {
+      var g = L.g, W = L.W(), H = L.H(), r = Math.min(W, H) * .17, P = [[W * .3, H * .22], [W * .7, H * .22], [W * .5, H * .55]];
+      P.forEach(function (q, i) { g.beginPath(); for (var j = 0; j < 6; j++) { var an = Math.PI / 3 * j + Math.PI / 6; g.lineTo(q[0] + r * Math.cos(an), q[1] + r * Math.sin(an)); } g.closePath(); g.fillStyle = "rgba(124,255,178,.12)"; g.fill(); g.strokeStyle = "#7CFFB2"; g.lineWidth = 2; g.stroke();
+        txt(g, "(" + C[i][0] + ")", q[0], q[1] - 12, 14, "#FFD45A"); txt(g, C[i][1] + " kPa", q[0], q[1] + 12, 13, "#DDE6FF"); });
+      done.forEach(function (p) { var a = P[p[0]], b = P[p[1]], f = (t * .6) % 1, x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f; g.strokeStyle = "rgba(127,178,255,.8)"; g.lineWidth = 3; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); ball(g, x, y, 5, CN); });
+    });
+    ask();
+  }
+
+  /* ب٢) الشكل ١-٣٣ ص ٦١: امتصاص أيونات البوتاسيوم والسيانيد */
+  function labKUptake() {
+    var L = shell("جرّب بنفسك: النقل النشط والسيانيد", "الشكل ١-٣٣ · العلوم البيئية ١٢ ف١ · ص ٦١");
+    var runs = {}, st = -1, cur = null;
+    function go(m) { cur = m; st = -1; runs[m] = 0; L.btns([]); }
+    function after() { L.say(cur ? "مع السيانيد: ارتفع تركيز أيونات البوتاسيوم قليلًا ثم توقف عند مستوى منخفض. السيانيد يثبّط التنفس، فلا يتوفر ATP للنقل النشط." : "دون سيانيد: يستمر تركيز أيونات البوتاسيوم داخل الخلايا في الارتفاع حتى مستوى أعلى بكثير، لأن الخلايا تنقلها بالنقل النشط مستخدمة ATP من التنفس.", "ok");
+      var b = []; if (!(0 in runs)) b.push({ t: "دون سيانيد", f: function () { go(0); } }); if (!(1 in runs)) b.push({ t: "مع سيانيد", f: function () { go(1); } });
+      if (!b.length) b.push({ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "لماذا قلّ امتصاص أيونات البوتاسيوم في خلايا جذور حشائش البحر بعد معالجتها بالسيانيد؟", o: ["لأن السيانيد يثبّط التنفس فيقل ATP اللازم للنقل النشط", "لأن السيانيد يزيد نفاذية الغشاء", "لأن أيونات البوتاسيوم تنتقل بالانتشار فقط"], a: 0, ok: "صحيح. امتصاص أيونات البوتاسيوم نقل نشط يحتاج ATP من التنفس، والسيانيد مثبط للتنفس." }); } });
+      L.btns(b); }
+    L.run(function (tt) {
+      var g = L.g, W = L.W(), H = L.H(), gx = 40, gy = 24, gw = W - 70, gh = H * .6, X = function (s) { return gx + gw * s; }, Y = function (v) { return gy + gh - gh * v; };
+      if (cur !== null) { if (st < 0) st = tt; runs[cur] = Math.min(1, (tt - st) / 4); if (runs[cur] >= 1 && st > 0) { st = 0; var c = cur; setTimeout(after, 50); cur = null; runs[c] = 1; } }
+      g.strokeStyle = "rgba(255,255,255,.4)"; g.lineWidth = 1; g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx, gy + gh); g.lineTo(gx + gw, gy + gh); g.stroke();
+      txt(g, "الزمن", gx + gw / 2, gy + gh + 16, 11, "#AFC2E8"); txt(g, "تركيز أيونات البوتاسيوم داخل الخلايا", gx + 110, gy - 10, 10, "#AFC2E8");
+      function curve(m, col, lab) { if (!(m in runs)) return; var e = runs[m]; g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); for (var s = 0; s <= e + 1e-9; s += .01) { var v = m ? Math.min(s, .18) / .18 * .28 : Math.min(s, .55) / .55 * .85; s ? g.lineTo(X(s), Y(v)) : g.moveTo(X(s), Y(v)); } g.stroke(); if (e >= 1) txt(g, lab, X(.8), Y(m ? .28 : .85) - 12, 11, col); }
+      curve(0, "#7FB2FF", "دون سيانيد"); curve(1, "#FF8A7A", "مع سيانيد");
+    });
+    L.say("وُضعت خلايا جذور حشائش البحر في محلول أيونات بوتاسيوم. سجّل حركة الأيونات إلى الخلايا، ثم كرّر التجربة بعد معالجة الخلايا بالسيانيد (مثبط للتنفس).");
+    L.btns([{ t: "دون سيانيد", f: function () { go(0); } }, { t: "مع سيانيد", f: function () { go(1); } }]);
+  }
+
+  /* ب٣) المهارة العملية ٢-١ والجدول ٢-١ ص ٧٠–٧١: الكروماتوجرافيا */
+  function labChrom() {
+    var L = shell("جرّب بنفسك: فصل الصبغات بالكروماتوجرافيا", "المهارة العملية ٢-١ والجدول ٢-١ · العلوم البيئية ١٢ ف١ · ص ٧٠–٧١");
+    var P = [["كاروتين", .95, "#F2A33A", "برتقالي مصفر"], ["فيوفيتين", .83, "#9A9A9A", "رمادي"], ["زانثوفيل", .71, "#C9A43C", "بنّي مصفر"], ["كلوروفيل (a)", .65, "#2E8B6E", "أخضر مزرق"], ["كلوروفيل (b)", .45, "#6CBF4A", "أخضر"]], prog = 0, st = -1, run = false, pick = -1;
+    function ctl() { L.btns(P.map(function (p, i) { return { t: "قِس البقعة " + (i + 1), f: function () { pick = i; var d = Math.round(p[1] * 100); L.say("البقعة " + (i + 1) + ": قطعت " + d + " mm، والمذيب قطع 100 mm. Rf = " + d + " ÷ 100 = " + p[1].toFixed(2) + "، فهي " + p[0] + " (" + p[3] + ") حسب الجدول ٢-١.", "ok"); if (i === 4) L.btns([{ t: "إلى السؤال", cls: "pri", f: q }]); } }; })); }
+    function q() { L.quiz({ q: "قطعت بقعة صبغة 71 mm وقطع المذيب 100 mm. حسب الجدول ٢-١ فإن الصبغة:", o: ["زانثوفيل", "كاروتين", "كلوروفيل (b)"], a: 0, ok: "صحيح. Rf = 71 ÷ 100 = 0.71، وهي قيمة الزانثوفيل (بنّي مصفر) في الجدول ٢-١." }); }
+    L.run(function (tt) {
+      var g = L.g, W = L.W(), H = L.H(), x = W * .35, w = W * .3, y0 = H * .72, top = H * .08, len = y0 - top - 10;
+      if (run) { if (st < 0) st = tt; prog = Math.min(1, (tt - st) / 5); if (prog >= 1) { run = false; L.say("انفصلت الصبغات. الصبغات الأكثر قابلية للذوبان تتحرك أسرع وتقطع مسافة أطول. قِس كل بقعة من نقطة الأصل.", ""); ctl(); } }
+      g.fillStyle = "#F3EFE2"; g.fillRect(x, top, w, y0 - top + 20);
+      g.strokeStyle = "#555"; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y0); g.lineTo(x + w, y0); g.stroke(); txt(g, "خط البداية (قلم جرافيت)", x + w + 4, y0, 10, "#AFC2E8", "left");
+      g.fillStyle = "rgba(120,170,255,.25)"; g.fillRect(x, y0 - len * prog, w, len * prog + 20);
+      if (prog > 0) { g.strokeStyle = "#7FB2FF"; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(x, y0 - len * prog); g.lineTo(x + w, y0 - len * prog); g.stroke(); g.setLineDash([]); if (prog >= 1) txt(g, "مقدمة المذيب 100 mm", x + w + 4, top + 10, 10, "#7FB2FF", "left"); }
+      P.forEach(function (p, i) { var y = y0 - len * p[1] * prog; g.fillStyle = p[2]; g.beginPath(); g.ellipse(x + w / 2, y, 14, 6, 0, 0, Math.PI * 2); g.fill(); if (prog >= 1) txt(g, String(i + 1), x - 12, y, 11, i === pick ? "#FFD45A" : "#DDE6FF"); });
+      if (pick >= 0) { var yy = y0 - len * P[pick][1]; g.strokeStyle = "#FFD45A"; g.lineWidth = 2; g.beginPath(); g.moveTo(x + w / 2 + 22, y0); g.lineTo(x + w / 2 + 22, yy); g.stroke(); }
+    });
+    L.say("مستخلص صبغات من طحالب بحرية على ورقة كروماتوجرافيا، وطرفها في المذيب. ابدأ وراقب انفصال الصبغات. Rf = المسافة التي قطعتها الصبغة ÷ المسافة التي قطعها المذيب.");
+    L.btns([{ t: "ابدأ الفصل", f: function () { run = true; st = -1; L.btns([]); } }]);
+  }
+
+  /* ب٤) الشكل ٢-١٣ ص ٧٧: تجربة إنجلمان */
+  function labEngel() {
+    var L = shell("جرّب بنفسك: تجربة إنجلمان", "الشكل ٢-١٣ · العلوم البيئية ١٢ ف١ · ص ٧٧");
+    var on = false, st = -1, prog = 0;
+    function act(nm) { var dens = function (n) { return n < 500 ? 1 : n < 600 ? .15 : n < 640 ? .4 : n <= 700 ? 1 : .3; }; return dens(nm); }
+    L.run(function (tt) {
+      var g = L.g, W = L.W(), H = L.H(), x0 = W * .08, x1 = W * .92, yb = H * .5, i;
+      if (on) { if (st < 0) st = tt; prog = Math.min(1, (tt - st) / 4); if (prog >= 1 && on) { on = false; fin(); } }
+      for (i = 0; i < 60; i++) { var nm = 400 + i * 5, hue = 270 - (nm - 400) * .9; g.fillStyle = on || prog ? "hsla(" + hue + ",90%,55%,.55)" : "rgba(255,255,255,.08)"; g.fillRect(x0 + (x1 - x0) * i / 60, yb + 16, (x1 - x0) / 60 + 1, 18); }
+      g.fillStyle = "#3FA34D"; g.fillRect(x0, yb, x1 - x0, 12); txt(g, "خيط طحلب سبيروجيرا", W / 2, yb + 52, 11, "#AFC2E8");
+      [400, 500, 600, 700].forEach(function (n) { txt(g, n + " nm", x0 + (x1 - x0) * (n - 400) / 300, yb + 70, 10, "#AFC2E8"); });
+      var seed = 7; for (i = 0; i < 160; i++) { seed = (seed * 9301 + 49297) % 233280; var r1 = seed / 233280; seed = (seed * 9301 + 49297) % 233280; var r2 = seed / 233280; var nm2 = 400 + r1 * 300, keep = r2 < act(nm2);
+        var x = x0 + (x1 - x0) * (nm2 - 400) / 300, yr = H * .1 + r2 * H * .3, yt = yb - 6 - r2 * 40 * act(nm2), y = keep ? yr + (yt - yr) * prog : yr; ball(g, x, y, 2.5, CC); }
+      txt(g, "البكتيريا الهوائية", x0 + 40, H * .06, 11, "#7CFFB2");
+    });
+    function fin() { L.say("تجمعت البكتيريا الهوائية عند أجزاء الطحلب التي أضاءها الضوء الأزرق والضوء الأحمر، لأن الطحلب أنتج هناك أكسجينًا أكثر، أي أن معدل التمثيل الضوئي كان أعلى. وقلّت البكتيريا في منطقة الضوء الأخضر.", "ok");
+      L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "في تجربة إنجلمان، لماذا تجمعت البكتيريا الهوائية عند أجزاء معيّنة من خيط الطحلب؟", o: ["لأن تلك الأجزاء أنتجت أكسجينًا أكثر في الضوء الأزرق والأحمر", "لأن تلك الأجزاء كانت أكثر دفئًا", "لأن البكتيريا تنجذب إلى الضوء الأخضر"], a: 0, ok: "صحيح. البكتيريا الهوائية تتحرك نحو المناطق ذات التركيز الأعلى من الأكسجين، وهي حيث كان معدل التمثيل الضوئي أعلى." }); } }]); }
+    L.say("خيط من طحلب سبيروجيرا على شريحة مجهرية مع بكتيريا هوائية تتحرك نحو المناطق الأعلى تركيزًا في الأكسجين. استخدم المنشور لإضاءة الخيط بألوان الطيف.");
+    L.btns([{ t: "أضئ الخيط بالمنشور", f: function () { on = true; st = -1; L.btns([]); } }]);
+  }
+  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul, res: labRes, kir: labKir, emf: labEmf, div: labDiv, capq: labCapQ, capw: labCapW, capc: labCapC, capd: labCapD, magf: labMagF, motor: labMotor, flux: labFlux, fara: labFaraday, cross: labCross, pcr: labPCR, gel: labGel, glu: labGlu, wpot: labWaterPot, kup: labKUptake, chrom: labChrom, engel: labEngel };
 
   /* ===== الواجهة: الطالب يسحب الماء ويختار الطرف، ثم سؤال، ثم العودة ===== */
   function open(id) {
