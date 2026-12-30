@@ -9,7 +9,7 @@ async function tap(t){await p.locator('.lb-ctl button',{hasText:t}).first().clic
 async function shot(n){await p.screenshot({path:'out/'+n+'.png'});}
 async function back(){await p.locator('.f3-back').click();await p.waitForTimeout(800);}
 const opt=async()=>{await p.locator('.f3-opts button').first().click();await p.waitForTimeout(1500);};
-await openAt(63);await shot('e0');await tap('من (ب) إلى (أ)');await shot('e1');await tap('من (ب) إلى (ج)');await p.waitForTimeout(1500);await tap('من (ب) إلى (أ)');await p.waitForTimeout(1500);await tap('من (ج) إلى (أ)');await p.waitForTimeout(1500);await shot('e2');await tap('إلى السؤال');await opt();await shot('e3');await back();
+await openAt(63);await shot('e0');await tap('من (ج) إلى (ب)');await shot('e1');await tap('من (ب) إلى (ج)');await p.waitForTimeout(1500);await tap('من (ب) إلى (أ)');await p.waitForTimeout(1500);await tap('من (ج) إلى (أ)');await p.waitForTimeout(1500);await shot('e2');await tap('إلى السؤال');await opt();await shot('e3');await back();
 {const fb=p.locator('[data-p="63"] .f3-btn').nth(1);await fb.evaluate(e=>e.scrollIntoView({block:'center'}));await p.waitForTimeout(800);await fb.click();await p.waitForTimeout(1200);}
 await tap('دون سيانيد');await p.waitForTimeout(4800);await shot('e4');await tap('مع سيانيد');await p.waitForTimeout(4800);await shot('e5');await tap('إلى السؤال');await opt();await shot('e6');await back();
 await openAt(72);await tap('ابدأ الفصل');await p.waitForTimeout(5800);await shot('e7');for(let i=1;i<=5;i++){await tap('قِس البقعة '+i);}await shot('e8');await tap('إلى السؤال');await opt();await shot('e9');await back();
