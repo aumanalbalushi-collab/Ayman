@@ -192,6 +192,7 @@
     return api;
   }
   /* أدوات رسم بسيطة */
+  function rtxt(g, s, x, y, sz, c, al) { g.direction = "rtl"; txt(g, s, x, y, sz, c, al); g.direction = "ltr"; }
   function txt(g, s, x, y, sz, c, al) { g.fillStyle = c || "#fff"; g.font = "800 " + (sz || 14) + "px Tajawal,system-ui,sans-serif"; g.textAlign = al || "center"; g.textBaseline = "middle"; g.fillText(s, x, y); }
   function ball(g, x, y, r, cols, label, lc) {
     var gr = g.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); gr.addColorStop(0, cols[0]); gr.addColorStop(.55, cols[1]); gr.addColorStop(1, cols[2]);
@@ -1383,12 +1384,12 @@
     var T = ["C", "A", "A"], M = { A: "U", T: "A", G: "C", C: "G" }, K = { A: "#E5484D", T: "#4C7BE5", U: "#B07CF0", G: "#3FBF5A", C: "#F2C94C" }, got = [], anti = false;
     L.run(function () {
       var g = L.g, W = L.W(), H = L.H(), bw = W * .18, x0 = W / 2 - bw * 1.5;
-      txt(g, "شريط القالب في DNA", W / 2, H * .1, 12, "#AFC2E8"); txt(g, "mRNA", W / 2, H * .5, 12, "#AFC2E8");
+      rtxt(g, "شريط القالب في DNA", W / 2, H * .1, 12, "#AFC2E8"); txt(g, "mRNA", W / 2, H * .5, 12, "#AFC2E8");
       T.forEach(function (b, i) { var x = x0 + bw * i; g.fillStyle = K[b]; g.fillRect(x + 4, H * .15, bw - 8, H * .12); txt(g, b, x + bw / 2, H * .21, 20, "#0B1530");
         if (i < got.length) { g.fillStyle = K[got[i]]; g.fillRect(x + 4, H * .32, bw - 8, H * .12); txt(g, got[i], x + bw / 2, H * .38, 20, "#0B1530"); }
         else if (i === got.length) { g.strokeStyle = "#FFD45A"; g.lineWidth = 2; g.strokeRect(x + 4, H * .32, bw - 8, H * .12); }
         if (anti) { g.fillStyle = K[T[i]]; g.fillRect(x + 4, H * .6, bw - 8, H * .1); txt(g, T[i], x + bw / 2, H * .65, 18, "#0B1530"); } });
-      if (anti) txt(g, "الكودون المضاد في tRNA", W / 2, H * .76, 12, "#AFC2E8");
+      if (anti) rtxt(g, "الكودون المضاد في tRNA", W / 2, H * .76, 12, "#AFC2E8");
     });
     function menu() { L.btns(["A", "U", "C", "G"].map(function (b) { return { t: b, f: function () { var need = M[T[got.length]];
       if (b !== need) { L.say("ليست صحيحة. القاعدة " + T[got.length] + " في DNA تُنسخ إلى " + need + " في mRNA.", "bad"); return; }
@@ -1411,10 +1412,10 @@
       if (st === 3) { if (t0 < 0) t0 = tt; var ms = Math.min(4, (tt - t0) * 1.3); v = ap(ms); tr.push([ms, v]); if (ms >= 4) { st = 4; fin(); } }
       g.fillStyle = "#E8D27A"; g.fillRect(W * .08, ay, W * .84, H * .1); txt(g, "محور أسطواني", W * .5, ay + H * .05, 12, "#4A3B0A");
       g.strokeStyle = "#DDE6FF"; g.lineWidth = 2; g.beginPath(); g.moveTo(W * .3, ay - 30); g.lineTo(W * .3, st >= 2 ? ay + H * .05 : ay - 4); g.moveTo(W * .7, ay - 30); g.lineTo(W * .7, ay - 4); g.stroke();
-      meter(g, W / 2 - 48, ay - 78, (st >= 1 ? (v >= 0 ? "+" : "") + Math.round(v) : "--"), "mV");
+      meter(g, W / 2 - 48, ay - 78, (st >= 1 ? (v > 0 ? "+" : v < 0 ? "\u2212" : "") + Math.abs(Math.round(v)) : "--"), "mV");
       g.strokeStyle = "#AFC2E8"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(gx, gy - gh); g.lineTo(gx, gy); g.lineTo(gx + gw, gy); g.stroke();
-      [40, 0, -40, -80].forEach(function (y) { txt(g, (y > 0 ? "+" : "") + y, gx - 16, gy - gh * (y + 80) / 120, 10, "#AFC2E8"); });
-      [0, 1, 2, 3, 4].forEach(function (x) { txt(g, String(x), gx + gw * x / 4, gy + 12, 10, "#AFC2E8"); }); txt(g, "الزمن ms", gx + gw / 2, gy + 26, 10, "#AFC2E8");
+      [40, 0, -40, -80].forEach(function (y) { txt(g, (y > 0 ? "+" : y < 0 ? "\u2212" : "") + Math.abs(y), gx - 16, gy - gh * (y + 80) / 120, 10, "#AFC2E8"); });
+      [0, 1, 2, 3, 4].forEach(function (x) { txt(g, String(x), gx + gw * x / 4, gy + 12, 10, "#AFC2E8"); }); rtxt(g, "الزمن (ms)", gx + gw / 2, gy + 26, 10, "#AFC2E8");
       if (tr.length) { g.strokeStyle = "#7CFFB2"; g.lineWidth = 2; g.beginPath(); tr.forEach(function (p, i) { var x = gx + gw * p[0] / 4, y = gy - gh * (p[1] + 80) / 120; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
     });
     function fin() { L.say("تغيّر فرق الجهد فجأة من −70 mV إلى +30 mV، ثم عاد بسرعة إلى طبيعته. تستغرق العملية بأكملها نحو 3 ms، وهذا هو جهد الفعل.", "ok");
