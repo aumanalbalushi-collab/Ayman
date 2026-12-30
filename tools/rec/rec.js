@@ -1,4 +1,4 @@
-const {chromium,devices}=require('playwright');const B='http://localhost:8080';
+const {chromium,devices}=require('playwright');const B='https://manhaj-sigma.vercel.app';
 (async()=>{const b=await chromium.launch();const c=await b.newContext({...devices['iPhone 13'],hasTouch:false,isMobile:false,recordVideo:{dir:'vid',size:{width:390,height:844}}});
 await c.route(/manhaj-books\.aumanalbalushi\.workers\.dev/,async r=>{const h={...r.request().headers(),origin:'https://manhaj-sigma.vercel.app',referer:'https://manhaj-sigma.vercel.app/'};const res=await r.fetch({headers:h});await r.fulfill({response:res,headers:{...res.headers(),'access-control-allow-origin':'*','access-control-expose-headers':'*'}});});
 const p=await c.newPage();p.setDefaultTimeout(20000);const errs=[];p.on('pageerror',e=>errs.push(e.message));
@@ -15,6 +15,7 @@ await tap('دون سيانيد');await p.waitForTimeout(4800);await shot('e4');a
 await openAt(72);await tap('ابدأ الفصل');await p.waitForTimeout(5800);await shot('e7');for(let i=1;i<=5;i++){await tap('قِس البقعة '+i);}await shot('e8');await tap('إلى السؤال');await opt();await shot('e9');await back();
 await openAt(79);await tap('أضئ الخيط بالمنشور');await p.waitForTimeout(5000);await shot('e10');await tap('إلى السؤال');await opt();await shot('e11');await back();
 await p.goto(B+'/#/');await p.waitForTimeout(3000);console.log('HAS_ENV',await p.evaluate(()=>JSON.stringify((window.MOE_CATALOG||[]).filter(c=>/العلوم البيئية/.test(c.t)).map(c=>c.t))));
+console.log('LIVE caches',await p.evaluate(async()=>JSON.stringify(await caches.keys())));
 console.log('errs',JSON.stringify(errs));for(const o of [{a:'read'}]){const x=await fetch('https://manhaj-sigma.vercel.app/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});console.log('API',o.a,x.status,(await x.text()).slice(0,80));}await c.close();await b.close();})().catch(e=>{console.log('ERR',e.message);process.exit(1)});
 // rerun
 // retry
