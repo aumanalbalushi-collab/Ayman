@@ -1,3 +1,4 @@
+// rec env b2 v4
 // rec env b2 v3
 // rec env b2 v2
 const {chromium,devices}=require('playwright');const B='http://localhost:8080';
