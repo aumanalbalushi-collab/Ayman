@@ -1265,7 +1265,7 @@
       g.fillStyle = "#9CC4F0"; g.beginPath(); g.arc(cx, cy, r * .26, 0, 6.2832); g.fill();
       g.strokeStyle = "#fff"; g.lineWidth = 3; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + sw, sy); g.stroke(); txt(g, "25 μm", sx + sw / 2, sy - 12, 11, "#fff");
       if (step >= 1) { g.strokeStyle = "#FFD45A"; g.lineWidth = 2; g.beginPath(); g.moveTo(sx, sy + 10); g.lineTo(sx + sw, sy + 10); g.stroke(); txt(g, "20 mm", sx + sw / 2, sy + 22, 11, "#FFD45A"); }
-      if (step >= 2) { g.strokeStyle = "#FFD45A"; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - r, cy); g.lineTo(cx + r, cy); g.stroke(); txt(g, "100 mm", cx, cy - 12, 12, "#FFD45A"); }
+      if (step >= 2) { g.strokeStyle = "#FFD45A"; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - r, cy); g.lineTo(cx + r, cy); g.stroke(); g.fillStyle = "rgba(6,18,40,.85)"; g.fillRect(cx + r * .62 - 30, cy - 26, 60, 18); txt(g, "100 mm", cx + r * .62, cy - 17, 12, "#FFD45A"); }
       txt(g, "صورة مجهرية لدياتوم", cx, H * .06, 12, "#AFC2E8");
     });
     L.say("صورة مجهرية لدياتوم، وعليها شريط قياس مكتوب فوقه طوله الحقيقي 25 μm. ابدأ بقياس شريط القياس بالمسطرة.");
