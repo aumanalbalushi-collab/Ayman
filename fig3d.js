@@ -1254,7 +1254,106 @@
     L.say("خيط من طحلب سبيروجيرا على شريحة مجهرية مع بكتيريا هوائية تتحرك نحو المناطق الأعلى تركيزًا في الأكسجين. استخدم المنشور لإضاءة الخيط بألوان الطيف.");
     L.btns([{ t: "أضئ الخيط بالمنشور", f: function () { on = true; st = -1; L.btns([]); } }]);
   }
-  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul, res: labRes, kir: labKir, emf: labEmf, div: labDiv, capq: labCapQ, capw: labCapW, capc: labCapC, capd: labCapD, magf: labMagF, motor: labMotor, flux: labFlux, fara: labFaraday, cross: labCross, pcr: labPCR, gel: labGel, glu: labGlu, wpot: labWaterPot, kup: labKUptake, chrom: labChrom, engel: labEngel };
+  /* ب٥) الصورة ١-١١ ص ٣١: حساب الطول الحقيقي بشريط القياس */
+  function labMag() {
+    var L = shell("جرّب بنفسك: الطول الحقيقي من صورة مجهرية", "الصورة ١-١١ · العلوم البيئية ١٢ ف١ · ص ٣١");
+    var step = 0;
+    L.run(function (tt) {
+      var g = L.g, W = L.W(), H = L.H(), cx = W / 2, cy = H * .42, r = Math.min(W, H) * .3, i, sx = cx - r * .9, sy = cy + r + 26, sw = r * .36;
+      g.fillStyle = "#6E9BD8"; g.beginPath(); g.arc(cx, cy, r, 0, 6.2832); g.fill();
+      g.strokeStyle = "#2E5C9E"; g.lineWidth = 2; for (i = 0; i < 24; i++) { var a = i * 6.2832 / 24; g.beginPath(); g.moveTo(cx + Math.cos(a) * r * .28, cy + Math.sin(a) * r * .28); g.lineTo(cx + Math.cos(a) * r * .95, cy + Math.sin(a) * r * .95); g.stroke(); }
+      g.fillStyle = "#9CC4F0"; g.beginPath(); g.arc(cx, cy, r * .26, 0, 6.2832); g.fill();
+      g.strokeStyle = "#fff"; g.lineWidth = 3; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + sw, sy); g.stroke(); txt(g, "25 μm", sx + sw / 2, sy - 12, 11, "#fff");
+      if (step >= 1) { g.strokeStyle = "#FFD45A"; g.lineWidth = 2; g.beginPath(); g.moveTo(sx, sy + 10); g.lineTo(sx + sw, sy + 10); g.stroke(); txt(g, "20 mm", sx + sw / 2, sy + 22, 11, "#FFD45A"); }
+      if (step >= 2) { g.strokeStyle = "#FFD45A"; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - r, cy); g.lineTo(cx + r, cy); g.stroke(); txt(g, "100 mm", cx, cy - 12, 12, "#FFD45A"); }
+      txt(g, "صورة مجهرية لدياتوم", cx, H * .06, 12, "#AFC2E8");
+    });
+    L.say("صورة مجهرية لدياتوم، وعليها شريط قياس مكتوب فوقه طوله الحقيقي 25 μm. ابدأ بقياس شريط القياس بالمسطرة.");
+    L.btns([{ t: "قِس شريط القياس", f: function () { step = 1;
+      L.say("طول الشريط في الصورة 20 mm، أي 20000 μm، وطوله الحقيقي 25 μm. نقسم 20000 ÷ 25 فيكون مقدار التكبير ×800.", "ok");
+      L.btns([{ t: "قِس الدياتوم", f: function () { step = 2;
+        L.say("طول صورة الدياتوم 100 mm. الطول الحقيقي يساوي طول الصورة ÷ مقدار التكبير: نقسم 100 ÷ 800 فيكون 0.125 mm، أي 125 μm.", "ok");
+        L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "شريط قياس طوله في الصورة 20 mm وطوله الحقيقي 25 μm. مقدار التكبير:", o: ["×800", "×500", "×80"], a: 0, ok: "صحيح. نحوّل 20 mm إلى 20000 μm ثم نقسم 20000 ÷ 25 فيكون ×800." }); } }]); } }]); } }]);
+  }
+
+  /* ب٦) الشكل ١-٢٢ ص ٤١: نسبة مساحة السطح إلى الحجم */
+  function labSAV() {
+    var L = shell("جرّب بنفسك: نسبة مساحة السطح إلى الحجم", "الشكل ١-٢٢ · العلوم البيئية ١٢ ف١ · ص ٤١");
+    var S = [[.2, "0.24", "0.008", 30], [.4, "0.96", "0.064", 15], [.8, "3.84", "0.512", 7.5], [1.6, "15.36", "4.096", 3.75]], cur = -1, done = {}, n = 0;
+    L.run(function () {
+      var g = L.g, W = L.W(), H = L.H(), gx = W * .14, gy = H * .9, gw = W * .78, gh = H * .5, a;
+      if (cur >= 0) { var s = 22 + S[cur][0] * 50, x = W / 2 - s / 2, y = H * .08 + (80 - s) / 2, d = s * .35;
+        g.fillStyle = "#4C7BE5"; g.fillRect(x, y + d, s, s); g.fillStyle = "#7FA4F0"; g.beginPath(); g.moveTo(x, y + d); g.lineTo(x + d, y); g.lineTo(x + d + s, y); g.lineTo(x + s, y + d); g.fill();
+        g.fillStyle = "#2F57B8"; g.beginPath(); g.moveTo(x + s, y + d); g.lineTo(x + s + d, y); g.lineTo(x + s + d, y + s); g.lineTo(x + s, y + s + d); g.fill(); }
+      g.strokeStyle = "#AFC2E8"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(gx, gy - gh); g.lineTo(gx, gy); g.lineTo(gx + gw, gy); g.stroke();
+      [0, .4, .8, 1.2, 1.6].forEach(function (v) { txt(g, String(v), gx + gw * v / 1.6, gy + 12, 10, "#AFC2E8"); });
+      [0, 100, 200].forEach(function (v) { txt(g, String(v), gx - 14, gy - gh * v / 250, 10, "#AFC2E8"); });
+      txt(g, "طول الضلع", gx + gw / 2, gy + 26, 11, "#AFC2E8");
+      g.strokeStyle = "rgba(124,255,178,.6)"; g.lineWidth = 2; g.beginPath(); for (a = .024; a <= 1.6; a += .01) { var px = gx + gw * a / 1.6, py = gy - gh * Math.min(250, 6 / a) / 250; a < .025 ? g.moveTo(px, py) : g.lineTo(px, py); } g.stroke();
+      S.forEach(function (p, i) { if (done[i]) ball(g, gx + gw * p[0] / 1.6, gy - gh * p[3] / 250, 6, i === cur ? CO : CB); });
+    });
+    L.say("مساحة سطح المكعب ستة أضعاف مربع طول الضلع، وحجمه مكعب طول الضلع. كبّر المكعب واحسب النسبة كل مرة.");
+    L.btns(S.map(function (p, i) { return { t: "طول الضلع " + p[0], f: function () { cur = i; if (!done[i]) { done[i] = 1; n++; }
+      L.say("طول الضلع " + p[0] + ": مساحة السطح " + p[1] + "، والحجم " + p[2] + "، فتكون نسبة مساحة السطح إلى الحجم " + p[3] + ".", "ok");
+      if (n === 4) L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "عند زيادة طول ضلع المكعب، فإن نسبة مساحة السطح إلى الحجم:", o: ["تقل، فيقل معدل الانتشار", "تزيد، فيزيد معدل الانتشار", "لا تتغير"], a: 0, ok: "صحيح. مع زيادة حجم المكعب تقل نسبة مساحة السطح إلى الحجم، فتصبح معدلات انتشار المواد عبر السطح أقل." }); } }]); } }; }));
+  }
+
+  /* ب٧) الشكلان ٢-٧ و٢-٨ ص ٧٣: مقياس التمثيل الضوئي */
+  function labPhotoM() {
+    var L = shell("جرّب بنفسك: مقياس التمثيل الضوئي", "الشكلان ٢-٧ و٢-٨ · العلوم البيئية ١٢ ف١ · ص ٧٣");
+    var C = [["الأزرق", "#4C7BE5", .85], ["الأخضر", "#3FBF5A", .25], ["الأحمر", "#E5484D", .8]], cur = -1, st = -1, prog = 0, done = {}, n = 0;
+    var T = ["في الضوء الأزرق أنتج النبات أكسجينًا كثيرًا، فدفع مكبس المحقن مسافة طويلة.", "في الضوء الأخضر كانت المسافة قصيرة، لأن النبات يعكس الضوء الأخضر أو يسمح بانتقاله ولا يمتص منه إلا القليل.", "في الضوء الأحمر كانت المسافة طويلة أيضًا، لأن الكلوروفيل يمتص الضوء الأحمر."];
+    L.run(function (tt) {
+      var g = L.g, W = L.W(), H = L.H(), bx = W * .3, by = H * .3, bw = W * .2, bh = H * .4, tx = bx + bw * .35, sx = bx + bw * .7, sy = by - 30;
+      if (cur >= 0 && prog < 1) { if (st < 0) st = tt; prog = Math.min(1, (tt - st) / 3); if (prog >= 1) fin(); }
+      if (cur >= 0) { g.fillStyle = C[cur][1]; g.globalAlpha = .35; g.beginPath(); g.moveTo(W * .1, by + bh * .5); g.lineTo(bx, by); g.lineTo(bx, by + bh); g.fill(); g.globalAlpha = 1; ball(g, W * .08, by + bh * .5, 12, ["#FFF6C8", C[cur][1], "#333"]); }
+      txt(g, "ضوء", W * .08, by + bh * .5 + 26, 11, "#AFC2E8");
+      beaker(g, bx, by, bw, bh, .85, "rgba(120,170,255,.35)", "كأس ماء تحفظ الحرارة");
+      g.strokeStyle = "#fff"; g.lineWidth = 2; g.strokeRect(tx - 9, by - 10, 18, bh * .9);
+      g.strokeStyle = "#3FA34D"; g.lineWidth = 3; g.beginPath(); for (var i = 0; i < 6; i++) { g.moveTo(tx, by + bh * .8); g.lineTo(tx + (i % 2 ? 6 : -6), by + bh * (.75 - i * .1)); } g.stroke();
+      g.strokeStyle = "#DDE6FF"; g.lineWidth = 2; g.beginPath(); g.moveTo(tx, by - 10); g.lineTo(tx, sy); g.lineTo(W * .88, sy); g.stroke();
+      var ln = (W * .88 - sx) * (cur >= 0 ? C[cur][2] * prog : 0); g.strokeStyle = "#FFD45A"; g.lineWidth = 6; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + ln, sy); g.stroke();
+      g.fillStyle = "#AFC2E8"; g.fillRect(sx + ln, sy - 12, 4, 24); txt(g, "مكبس المحقن", W * .8, sy - 22, 11, "#AFC2E8"); txt(g, "نبات مائي", tx, by + bh + 34, 11, "#AFC2E8");
+      for (i = 0; i <= 10; i++) { g.fillStyle = "#AFC2E8"; g.fillRect(sx + (W * .88 - sx) * i / 10, sy + 8, 1, 6); }
+      if (cur >= 0 && prog < 1) for (i = 0; i < 3; i++) ball(g, tx, by + bh * (.7 - ((tt * .6 + i / 3) % 1) * .65), 3, CH);
+    });
+    function fin() { L.say(T[cur], "ok"); if (!done[cur]) { done[cur] = 1; n++; } menu(); }
+    function menu() { var b = C.map(function (c, i) { return { t: "ضوء " + c[0], f: function () { cur = i; st = -1; prog = 0; L.btns([]); L.say("يعمل الضوء " + c[0] + "، راقب حركة المكبس."); } }; });
+      if (n === 3) b.push({ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "باستخدام مقياس التمثيل الضوئي، يكون معدل التمثيل الضوئي أعلى في الضوء:", o: ["الأزرق والأحمر", "الأخضر", "الأخضر والأحمر"], a: 0, ok: "صحيح. شكل طيف النشاط يشبه طيف الامتصاص، والكلوروفيل يمتص الضوء في المنطقتين الحمراء والزرقاء." }); } });
+      L.btns(b); }
+    L.say("نبات مائي في أنبوبة اختبار داخل كأس ماء تحفظ درجة الحرارة. الأكسجين الناتج يدفع مكبس المحقن مسافة يمكن قياسها: كلما زاد معدل التمثيل الضوئي كانت المسافة أطول. اختر لون الضوء.");
+    menu();
+  }
+
+  /* ب٨) الشكل ٣-١ ص ٩٩: مقياس pH والترسيب الحمضي */
+  function labAcidDep() {
+    var L = shell("جرّب بنفسك: متى يصبح الماء ترسيبًا حمضيًا؟", "الشكل ٣-١ · العلوم البيئية ١٢ ف١ · ص ٩٩");
+    var v = 7, shown = 7;
+    L.run(function () {
+      var g = L.g, W = L.W(), H = L.H(), x0 = W * .08, x1 = W * .92, y = H * .55, i;
+      shown += (v - shown) * .12;
+      for (i = 0; i < 14; i++) { g.fillStyle = "hsl(" + (i < 7 ? i * 17 : 120 + (i - 7) * 22) + ",80%,50%)"; g.fillRect(x0 + (x1 - x0) * i / 14, y, (x1 - x0) / 14 + 1, 26); }
+      for (i = 0; i <= 14; i += 2) txt(g, String(i), x0 + (x1 - x0) * i / 14, y + 40, 11, "#DDE6FF");
+      txt(g, "حمضي", x0 + 20, y - 18, 11, "#FFB4B4"); txt(g, "متعادل", x0 + (x1 - x0) / 2, y - 18, 11, "#DDE6FF"); txt(g, "قاعدي", x1 - 20, y - 18, 11, "#AFC2E8");
+      var bx = x0 + (x1 - x0) * 5.6 / 14; g.strokeStyle = "#fff"; g.setLineDash([4, 3]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(bx, y - 6); g.lineTo(bx, y + 32); g.stroke(); g.setLineDash([]); txt(g, "5.6", bx, y + 58, 11, "#FFD45A");
+      var mx = x0 + (x1 - x0) * shown / 14; g.fillStyle = "#fff"; g.beginPath(); g.moveTo(mx, y - 2); g.lineTo(mx - 7, y - 14); g.lineTo(mx + 7, y - 14); g.fill();
+      beaker(g, W / 2 - 40, H * .1, 80, H * .26, .7, v < 5.6 ? "rgba(229,72,77,.45)" : "rgba(120,170,255,.4)", "");
+      meter(g, W / 2 + 56, H * .14, v.toFixed(1), "pH");
+    });
+    function msg() {
+      if (v >= 7) return "ماء نقي قيمة pH له 7، فهو متعادل. أضف قطرة ملوّثات حمضية.";
+      if (v <= 3) return "وصلت قيمة pH إلى 3، وهي مماثلة لقيمة pH الخل، وهي أقل قيمة سُجّلت للترسيب الحمضي الرطب.";
+      if (v >= 5.6) return "قيمة pH الآن " + v.toFixed(1) + "، أكبر من 5.6، فهو ليس ترسيبًا حمضيًا بعد.";
+      return "قيمة pH الآن " + v.toFixed(1) + "، أقل من 5.6، فهذا ترسيب حمضي.";
+    }
+    function menu() { var b = [];
+      if (v > 3) b.push({ t: "أضف قطرة ملوّثات حمضية", f: function () { v = Math.max(3, Math.round((v - .4) * 10) / 10); L.say(msg(), v < 5.6 ? "ok" : ""); menu(); } });
+      b.push({ t: "ابدأ من جديد", f: function () { v = 7; L.say(msg()); menu(); } });
+      if (v <= 3) b.push({ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "الترسيب الحمضي مزيج من ملوّثات الهواء الحمضية، وتكون قيمة pH له:", o: ["أقل من 5.6", "تساوي 7", "أكبر من 7"], a: 0, ok: "صحيح. الترسيب الحمضي قيمة pH له أقل من 5.6، وقد سُجّل ترسيب حمضي رطب بقيمة منخفضة تصل إلى 3." }); } });
+      L.btns(b); }
+    L.say(msg()); menu();
+  }
+  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul, res: labRes, kir: labKir, emf: labEmf, div: labDiv, capq: labCapQ, capw: labCapW, capc: labCapC, capd: labCapD, magf: labMagF, motor: labMotor, flux: labFlux, fara: labFaraday, cross: labCross, pcr: labPCR, gel: labGel, glu: labGlu, wpot: labWaterPot, kup: labKUptake, chrom: labChrom, engel: labEngel, mag: labMag, sav: labSAV, photom: labPhotoM, aciddep: labAcidDep };
 
   /* ===== الواجهة: الطالب يسحب الماء ويختار الطرف، ثم سؤال، ثم العودة ===== */
   function open(id) {
