@@ -1353,7 +1353,78 @@
       L.btns(b); }
     L.say(msg()); menu();
   }
-  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul, res: labRes, kir: labKir, emf: labEmf, div: labDiv, capq: labCapQ, capw: labCapW, capc: labCapC, capd: labCapD, magf: labMagF, motor: labMotor, flux: labFlux, fara: labFaraday, cross: labCross, pcr: labPCR, gel: labGel, glu: labGlu, wpot: labWaterPot, kup: labKUptake, chrom: labChrom, engel: labEngel, mag: labMag, sav: labSAV, photom: labPhotoM, aciddep: labAcidDep };
+  /* أحياء ب٥) الشكلان ١-٥ و١-٦ ص ٢٤: ازدواج القواعد المكملة */
+  function labPair() {
+    var L = shell("جرّب بنفسك: ازدواج القواعد في DNA", "الشكلان ١-٥ و١-٦ · أحياء ١٢ ف١ · ص ٢٤");
+    var T = ["A", "T", "G", "C", "A", "G"], M = { A: "T", T: "A", G: "C", C: "G" }, K = { A: "#E5484D", T: "#4C7BE5", G: "#3FBF5A", C: "#F2C94C" }, got = [];
+    L.run(function () {
+      var g = L.g, W = L.W(), H = L.H(), x1 = W * .3, x2 = W * .7, y0 = H * .08, dy = (H * .78) / T.length;
+      g.strokeStyle = "#AFC2E8"; g.lineWidth = 3; g.beginPath(); g.moveTo(x1 - 22, y0); g.lineTo(x1 - 22, y0 + dy * T.length); g.moveTo(x2 + 22, y0); g.lineTo(x2 + 22, y0 + dy * T.length); g.stroke();
+      txt(g, "سكر - فوسفات", x1 - 22, y0 + dy * T.length + 14, 10, "#AFC2E8"); txt(g, "سكر - فوسفات", x2 + 22, y0 + dy * T.length + 14, 10, "#AFC2E8");
+      T.forEach(function (b, i) { var y = y0 + dy * (i + .5);
+        g.fillStyle = K[b]; g.fillRect(x1 - 18, y - 12, (x2 - x1) / 2, 24); txt(g, b, x1 + 4, y, 15, "#0B1530");
+        if (i < got.length) { var c = got[i]; g.fillStyle = K[c]; g.fillRect(W / 2 + 4, y - 12, x2 + 18 - W / 2 - 4, 24); txt(g, c, x2 - 4, y, 15, "#0B1530");
+          var n = b === "A" || b === "T" ? 2 : 3; g.strokeStyle = "#fff"; g.setLineDash([3, 3]); g.lineWidth = 1.5; for (var k = 0; k < n; k++) { var yy = y - 6 + k * (12 / (n - 1)); g.beginPath(); g.moveTo(W / 2 - 14, yy); g.lineTo(W / 2 + 2, yy); g.stroke(); } g.setLineDash([]); }
+        else if (i === got.length) { g.strokeStyle = "#FFD45A"; g.lineWidth = 2; g.strokeRect(W / 2 + 4, y - 12, x2 + 18 - W / 2 - 4, 24); } });
+    });
+    function menu() { L.btns(["A", "T", "C", "G"].map(function (b) { return { t: b, f: function () { var need = M[T[got.length]];
+      if (b !== need) { L.say("ليست صحيحة. القاعدة " + T[got.length] + " ترتبط مع " + need + " فقط.", "bad"); return; }
+      got.push(b); var bt = got[got.length - 1] === "T" || got[got.length - 1] === "A" ? "رابطتان هيدروجينيتان" : "ثلاث روابط هيدروجينية";
+      if (got.length < T.length) { L.say("صحيح: " + T[got.length - 1] + " مع " + b + " (" + bt + "). أكمل القاعدة التالية.", "ok"); return; }
+      L.say("اكتمل الشريط المكمل. ترتبط A مع T برابطتين هيدروجينيتين، وترتبط C مع G بثلاث روابط هيدروجينية، والشريطان متعاكسا الاتجاه.", "ok");
+      L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "في جزيء DNA ترتبط القاعدة G مع:", o: ["القاعدة C بثلاث روابط هيدروجينية", "القاعدة T برابطتين هيدروجينيتين", "القاعدة A برابطتين هيدروجينيتين"], a: 0, ok: "صحيح. يرتبط G مع C بثلاث روابط هيدروجينية، ويرتبط A مع T برابطتين." }); } }]); } }; })); }
+    L.say("هذا شريط من DNA. كوّن الشريط المكمل له: اختر القاعدة التي ترتبط مع كل قاعدة بالترتيب من الأعلى.");
+    menu();
+  }
+
+  /* أحياء ب٦) الشكل ١-١١ ص ٢٩–٣٠: النسخ من DNA إلى mRNA */
+  function labTrans() {
+    var L = shell("جرّب بنفسك: نسخ ثلاثية DNA إلى mRNA", "الشكل ١-١١ · أحياء ١٢ ف١ · ص ٢٩–٣٠");
+    var T = ["C", "A", "A"], M = { A: "U", T: "A", G: "C", C: "G" }, K = { A: "#E5484D", T: "#4C7BE5", U: "#B07CF0", G: "#3FBF5A", C: "#F2C94C" }, got = [], anti = false;
+    L.run(function () {
+      var g = L.g, W = L.W(), H = L.H(), bw = W * .18, x0 = W / 2 - bw * 1.5;
+      txt(g, "شريط القالب في DNA", W / 2, H * .1, 12, "#AFC2E8"); txt(g, "mRNA", W / 2, H * .5, 12, "#AFC2E8");
+      T.forEach(function (b, i) { var x = x0 + bw * i; g.fillStyle = K[b]; g.fillRect(x + 4, H * .15, bw - 8, H * .12); txt(g, b, x + bw / 2, H * .21, 20, "#0B1530");
+        if (i < got.length) { g.fillStyle = K[got[i]]; g.fillRect(x + 4, H * .32, bw - 8, H * .12); txt(g, got[i], x + bw / 2, H * .38, 20, "#0B1530"); }
+        else if (i === got.length) { g.strokeStyle = "#FFD45A"; g.lineWidth = 2; g.strokeRect(x + 4, H * .32, bw - 8, H * .12); }
+        if (anti) { g.fillStyle = K[T[i]]; g.fillRect(x + 4, H * .6, bw - 8, H * .1); txt(g, T[i], x + bw / 2, H * .65, 18, "#0B1530"); } });
+      if (anti) txt(g, "الكودون المضاد في tRNA", W / 2, H * .76, 12, "#AFC2E8");
+    });
+    function menu() { L.btns(["A", "U", "C", "G"].map(function (b) { return { t: b, f: function () { var need = M[T[got.length]];
+      if (b !== need) { L.say("ليست صحيحة. القاعدة " + T[got.length] + " في DNA تُنسخ إلى " + need + " في mRNA.", "bad"); return; }
+      got.push(b); if (got.length < 3) { L.say("صحيح. أكمل القاعدة التالية.", "ok"); return; }
+      L.say("الكودون في mRNA هو GUU. الثلاثية CAA في DNA شيفرة للحمض الأميني فالين (Val) كما في الصفحة ٣٠.", "ok");
+      L.btns([{ t: "أظهر الكودون المضاد", f: function () { anti = true;
+        L.say("الكودون المضاد في tRNA مكمل للكودون GUU، فهو CAA، ويحمل tRNA الحمض الأميني فالين إلى الرايبوسوم.", "ok");
+        L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "أثناء النسخ، تُنسخ القاعدة A في شريط القالب في DNA إلى القاعدة في mRNA:", o: ["U (يوراسيل)", "T (ثايمين)", "G (جوانين)"], a: 0, ok: "صحيح. يحتوي RNA على القاعدة يوراسيل بدلًا من الثايمين." }); } }]); } }]); } }; })); }
+    L.say("يرتبط إنزيم RNA بوليميريز بالجين وينسخ شريط القالب. كوّن mRNA المكمل للثلاثية CAA. تذكّر أن RNA يحتوي على يوراسيل (U) بدلًا من الثايمين.");
+    menu();
+  }
+
+  /* أحياء ب٧) الشكلان ٥-٧ و٥-١٠ ص ١٧٢–١٧٣: جهد الراحة وجهد الفعل */
+  function labAxon() {
+    var L = shell("جرّب بنفسك: جهد الراحة وجهد الفعل", "الشكلان ٥-٧ و٥-١٠ · أحياء ١٢ ف١ · ص ١٧٢–١٧٣");
+    var st = 0, v = 0, t0 = -1, tr = [];
+    function ap(t) { if (t < .5) return -70; if (t < 1) return -70 + (t - .5) / .5 * 100; if (t < 1.8) return 30 - (t - 1) / .8 * 105; if (t < 3) return -75 + (t - 1.8) / 1.2 * 5; return -70; }
+    L.run(function (tt) {
+      var g = L.g, W = L.W(), H = L.H(), ay = H * .2, gx = W * .16, gy = H * .88, gw = W * .76, gh = H * .4;
+      if (st === 3) { if (t0 < 0) t0 = tt; var ms = Math.min(4, (tt - t0) * 1.3); v = ap(ms); tr.push([ms, v]); if (ms >= 4) { st = 4; fin(); } }
+      g.fillStyle = "#E8D27A"; g.fillRect(W * .08, ay, W * .84, H * .1); txt(g, "محور أسطواني", W * .5, ay + H * .05, 12, "#4A3B0A");
+      g.strokeStyle = "#DDE6FF"; g.lineWidth = 2; g.beginPath(); g.moveTo(W * .3, ay - 30); g.lineTo(W * .3, st >= 2 ? ay + H * .05 : ay - 4); g.moveTo(W * .7, ay - 30); g.lineTo(W * .7, ay - 4); g.stroke();
+      meter(g, W / 2 - 48, ay - 78, (st >= 1 ? (v >= 0 ? "+" : "") + Math.round(v) : "--"), "mV");
+      g.strokeStyle = "#AFC2E8"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(gx, gy - gh); g.lineTo(gx, gy); g.lineTo(gx + gw, gy); g.stroke();
+      [40, 0, -40, -80].forEach(function (y) { txt(g, (y > 0 ? "+" : "") + y, gx - 16, gy - gh * (y + 80) / 120, 10, "#AFC2E8"); });
+      [0, 1, 2, 3, 4].forEach(function (x) { txt(g, String(x), gx + gw * x / 4, gy + 12, 10, "#AFC2E8"); }); txt(g, "الزمن ms", gx + gw / 2, gy + 26, 10, "#AFC2E8");
+      if (tr.length) { g.strokeStyle = "#7CFFB2"; g.lineWidth = 2; g.beginPath(); tr.forEach(function (p, i) { var x = gx + gw * p[0] / 4, y = gy - gh * (p[1] + 80) / 120; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
+    });
+    function fin() { L.say("تغيّر فرق الجهد فجأة من −70 mV إلى +30 mV، ثم عاد بسرعة إلى طبيعته. تستغرق العملية بأكملها نحو 3 ms، وهذا هو جهد الفعل.", "ok");
+      L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "عند تنبيه المحور الأسطواني يتغير فرق الجهد عبر غشائه فجأة من −70 mV إلى:", o: ["+30 mV", "0 mV", "−30 mV"], a: 0, ok: "صحيح. يتحول فرق الجهد من −70 mV إلى +30 mV، ثم يعود بسرعة إلى طبيعته." }); } }]); }
+    L.say("جهاز قياس فرق الجهد موصول بقطبين كهربائيين بجوار محور أسطواني. ابدأ بلمس المحور من الخارج.");
+    L.btns([{ t: "القطبان خارج المحور", f: function () { st = 1; v = 0; L.say("القطبان عند الجهد الكهربائي نفسه، لذا يُظهر الفولتميتر فرق جهد يساوي صفرًا.");
+      L.btns([{ t: "اغرز قطبًا داخل المحور", f: function () { st = 2; v = -70; L.say("صار فرق الجهد نحو −70 mV في الداخل مقارنة بالخارج، وهذا جهد الراحة. تُخرج المضخة ثلاثة أيونات صوديوم وتُدخل أيوني بوتاسيوم باستخدام جزيء واحد من ATP.", "ok");
+        L.btns([{ t: "نبّه المحور بتيار صغير", f: function () { st = 3; t0 = -1; tr = []; L.btns([]); } }]); } }]); } }]);
+  }
+  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul, res: labRes, kir: labKir, emf: labEmf, div: labDiv, capq: labCapQ, capw: labCapW, capc: labCapC, capd: labCapD, magf: labMagF, motor: labMotor, flux: labFlux, fara: labFaraday, cross: labCross, pcr: labPCR, gel: labGel, glu: labGlu, wpot: labWaterPot, kup: labKUptake, chrom: labChrom, engel: labEngel, mag: labMag, sav: labSAV, photom: labPhotoM, aciddep: labAcidDep, pair: labPair, trans: labTrans, axon: labAxon };
 
   /* ===== الواجهة: الطالب يسحب الماء ويختار الطرف، ثم سؤال، ثم العودة ===== */
   function open(id) {
