@@ -1,3 +1,4 @@
+// rec env b2 v3
 // rec env b2 v2
 const {chromium,devices}=require('playwright');const B='http://localhost:8080';
 (async()=>{const b=await chromium.launch();const c=await b.newContext({...devices['iPhone 13'],hasTouch:false,isMobile:false,recordVideo:{dir:'vid',size:{width:390,height:844}}});
