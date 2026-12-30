@@ -1,36 +1,4 @@
-// bio b2 v2
-// rec env b2 v4
-// rec env b2 v3
-// rec env b2 v2
-const {chromium,devices}=require('playwright');const B='http://localhost:8080';
-(async()=>{const b=await chromium.launch();const c=await b.newContext({...devices['iPhone 13'],hasTouch:false,isMobile:false,recordVideo:{dir:'vid',size:{width:390,height:844}}});
-await c.route(/manhaj-books\.aumanalbalushi\.workers\.dev/,async r=>{const h={...r.request().headers(),origin:'https://manhaj-sigma.vercel.app',referer:'https://manhaj-sigma.vercel.app/'};const res=await r.fetch({headers:h});await r.fulfill({response:res,headers:{...res.headers(),'access-control-allow-origin':'*','access-control-expose-headers':'*'}});});
-const p=await c.newPage();p.setDefaultTimeout(20000);const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto(B+'/');await p.waitForTimeout(2500);await p.goto(B+'/#/pdf/'+encodeURIComponent('12|الأحياء - كتاب الطالب - الصف الثاني عشر - الفصل الأول (1)'));await p.waitForTimeout(9000);await shot('load0');await p.locator('input[type=number]').first().waitFor({timeout:60000}).catch(async()=>{await shot('load1');});
-const inp=p.locator('input[type=number]').first();
-async function openAt(pg){await inp.fill(String(pg));await inp.press('Enter');await p.waitForTimeout(4500);const fb=p.locator('[data-p="'+pg+'"] .f3-btn').first();await fb.waitFor({state:'attached',timeout:45000});await fb.evaluate(e=>e.scrollIntoView({block:'center'}));await p.waitForTimeout(1200);await fb.click();await p.waitForTimeout(1200);}
-async function tap(t){await p.locator('.lb-ctl button',{hasText:t}).first().click();await p.waitForTimeout(1300);}
-async function shot(n){await p.screenshot({path:'out/'+n+'.png'});}
-async function back(){await p.locator('.f3-back').click();await p.waitForTimeout(800);}
-const opt=async()=>{await p.locator('.f3-opts button').first().click();await p.waitForTimeout(1500);};
-const X=async t=>{await p.getByRole('button',{name:t,exact:true}).click();await p.waitForTimeout(1200);};
-await openAt(24);await shot('b0');await X('C');await shot('b0w');for(const b of ['T','A','C','G','T','C'])await X(b);await shot('b1');await tap('إلى السؤال');await opt();await shot('b2');await back();
-await openAt(30);await X('G');await X('U');await X('U');await shot('t1');await tap('أظهر الكودون المضاد');await shot('t2');await tap('إلى السؤال');await opt();await shot('t3');await back();
-await openAt(172);await tap('القطبان خارج المحور');await shot('x1');await tap('اغرز قطبًا');await shot('x2');await tap('نبّه المحور');await p.waitForTimeout(4500);await shot('x3');await tap('إلى السؤال');await opt();await shot('x4');await back();
-console.log('errs',JSON.stringify(errs));for(const o of [{a:'read'}]){const x=await fetch('https://manhaj-sigma.vercel.app/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});console.log('API',o.a,x.status,(await x.text()).slice(0,80));}await c.close();await b.close();})().catch(e=>{console.log('ERR',e.message);process.exit(1)});
-// rerun
-// retry
-// rerun
-// retry
-// rerun
-// live
-// rerun
-// rerun
-// live
-// rerun
-// retry
-// live
-// review
-// rerun
-// live
-// rerun
+// book check
+(async()=>{const P=['/ar/manaheg/6/file/7','/ar/manaheg/21/file/28','/ar/manaheg/42/file/55','/ar/manaheg/63/file/83','/ar/manaheg/85/file/108','/ar/manaheg/107/file/129','/ar/manaheg/147/file/168','/ar/manaheg/170/file/190','/ar/manaheg/191/file/224','/ar/manaheg/193/file/226','/ar/manaheg/198/file/229','/ar/manaheg/221/file/264','/ar/manaheg/257/file/306','/ar/manaheg/295/file/353','/ar/manaheg/46/file/58','/ar/manaheg/64/file/84','/ar/manaheg/190/file/223','/ar/manaheg/275/file/326'];
+for(const p of P){try{const r=await fetch('https://manhaj-sigma.vercel.app/api/moe?p='+encodeURIComponent(p));const t=await r.text();console.log('BK',p,r.status,t.slice(0,200));}catch(e){console.log('BK',p,'ERR',e.message)}}
+require('fs').mkdirSync('out',{recursive:true});require('fs').writeFileSync('out/ok.txt','ok');})();
