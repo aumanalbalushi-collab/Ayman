@@ -1287,10 +1287,10 @@
         g.fillStyle = "#2F57B8"; g.beginPath(); g.moveTo(x + s, y + d); g.lineTo(x + s + d, y); g.lineTo(x + s + d, y + s); g.lineTo(x + s, y + s + d); g.fill(); }
       g.strokeStyle = "#AFC2E8"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(gx, gy - gh); g.lineTo(gx, gy); g.lineTo(gx + gw, gy); g.stroke();
       [0, .4, .8, 1.2, 1.6].forEach(function (v) { txt(g, String(v), gx + gw * v / 1.6, gy + 12, 10, "#AFC2E8"); });
-      [0, 100, 200].forEach(function (v) { txt(g, String(v), gx - 14, gy - gh * v / 250, 10, "#AFC2E8"); });
+      [0, 10, 20, 30].forEach(function (v) { txt(g, String(v), gx - 14, gy - gh * v / 30, 10, "#AFC2E8"); });
       txt(g, "طول الضلع", gx + gw / 2, gy + 26, 11, "#AFC2E8");
-      g.strokeStyle = "rgba(124,255,178,.6)"; g.lineWidth = 2; g.beginPath(); for (a = .024; a <= 1.6; a += .01) { var px = gx + gw * a / 1.6, py = gy - gh * Math.min(250, 6 / a) / 250; a < .025 ? g.moveTo(px, py) : g.lineTo(px, py); } g.stroke();
-      S.forEach(function (p, i) { if (done[i]) ball(g, gx + gw * p[0] / 1.6, gy - gh * p[3] / 250, 6, i === cur ? CO : CB); });
+      g.strokeStyle = "rgba(124,255,178,.6)"; g.lineWidth = 2; g.beginPath(); for (a = .2; a <= 1.601; a += .01) { var px = gx + gw * a / 1.6, py = gy - gh * (6 / a) / 30; a < .205 ? g.moveTo(px, py) : g.lineTo(px, py); } g.stroke();
+      S.forEach(function (p, i) { if (done[i]) ball(g, gx + gw * p[0] / 1.6, gy - gh * p[3] / 30, 6, i === cur ? CO : CB); });
     });
     L.say("مساحة سطح المكعب ستة أضعاف مربع طول الضلع، وحجمه مكعب طول الضلع. كبّر المكعب واحسب النسبة كل مرة.");
     L.btns(S.map(function (p, i) { return { t: "طول الضلع " + p[0], f: function () { cur = i; if (!done[i]) { done[i] = 1; n++; }
@@ -1342,7 +1342,7 @@
     });
     function msg() {
       if (v >= 7) return "ماء نقي قيمة pH له 7، فهو متعادل. أضف قطرة ملوّثات حمضية.";
-      if (v <= 3) return "وصلت قيمة pH إلى 3، وهي مماثلة لقيمة pH الخل، وهي أقل قيمة سُجّلت للترسيب الحمضي الرطب.";
+      if (v <= 3) return "وصلت قيمة pH إلى 3، وهي مماثلة لقيمة pH الخل. سُجّل ترسيب حمضي رطب بقيمة pH منخفضة تصل إلى 3.";
       if (v >= 5.6) return "قيمة pH الآن " + v.toFixed(1) + "، أكبر من 5.6، فهو ليس ترسيبًا حمضيًا بعد.";
       return "قيمة pH الآن " + v.toFixed(1) + "، أقل من 5.6، فهذا ترسيب حمضي.";
     }
