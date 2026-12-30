@@ -1,8 +1,9 @@
+// bio b2 + page box
 // bio b2 v2
 // rec env b2 v4
 // rec env b2 v3
 // rec env b2 v2
-const {chromium,devices}=require('playwright');const B='http://localhost:8080';
+const {chromium,devices}=require('playwright');const B='https://manhaj-sigma.vercel.app';
 (async()=>{const b=await chromium.launch();const c=await b.newContext({...devices['iPhone 13'],hasTouch:false,isMobile:false,recordVideo:{dir:'vid',size:{width:390,height:844}}});
 await c.route(/manhaj-books\.aumanalbalushi\.workers\.dev/,async r=>{const h={...r.request().headers(),origin:'https://manhaj-sigma.vercel.app',referer:'https://manhaj-sigma.vercel.app/'};const res=await r.fetch({headers:h});await r.fulfill({response:res,headers:{...res.headers(),'access-control-allow-origin':'*','access-control-expose-headers':'*'}});});
 const p=await c.newPage();p.setDefaultTimeout(20000);const errs=[];p.on('pageerror',e=>errs.push(e.message));
@@ -16,7 +17,8 @@ const opt=async()=>{await p.locator('.f3-opts button').first().click();await p.w
 const X=async t=>{await p.getByRole('button',{name:t,exact:true}).click();await p.waitForTimeout(1200);};
 await openAt(24);await shot('b0');await X('C');await shot('b0w');for(const b of ['T','A','C','G','T','C'])await X(b);await shot('b1');await tap('إلى السؤال');await opt();await shot('b2');await back();
 await openAt(30);await X('G');await X('U');await X('U');await shot('t1');await tap('أظهر الكودون المضاد');await shot('t2');await tap('إلى السؤال');await opt();await shot('t3');await back();
-await openAt(172);await tap('القطبان خارج المحور');await shot('x1');await tap('اغرز قطبًا');await shot('x2');await tap('نبّه المحور');await p.waitForTimeout(4500);await shot('x3');await tap('إلى السؤال');await opt();await shot('x4');await back();
+await openAt(172);await back();await p.screenshot({path:'out/pg172.png',clip:{x:0,y:0,width:390,height:140}});await openAt(172);await tap('القطبان خارج المحور');await shot('x1');await tap('اغرز قطبًا');await shot('x2');await tap('نبّه المحور');await p.waitForTimeout(4500);await shot('x3');await tap('إلى السؤال');await opt();await shot('x4');await back();
+console.log('LIVE caches',await p.evaluate(async()=>JSON.stringify(await caches.keys())));
 console.log('errs',JSON.stringify(errs));for(const o of [{a:'read'}]){const x=await fetch('https://manhaj-sigma.vercel.app/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});console.log('API',o.a,x.status,(await x.text()).slice(0,80));}await c.close();await b.close();})().catch(e=>{console.log('ERR',e.message);process.exit(1)});
 // rerun
 // retry
