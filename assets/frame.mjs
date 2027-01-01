@@ -21,7 +21,7 @@ export function pickFrame(readings) {
   return { best, rows: [...rows, ...slow] };
 }
 
-const WHY = { ok: "✓ يوافق الفريم الأكبر", against: "✗ لا يوافق الفريم الأكبر", slow: "للاتجاه فقط، بطيء للصفقة السريعة", neutral: "✗ بلا اتجاه واضح", nodata: "— لا توجد بيانات حديثة (ربما السوق مغلق)" };
+const WHY = { ok: "✓ يوافق الفريم الأكبر", against: "✗ لا يوافق الفريم الأكبر", slow: "للاتجاه فقط، بطيء للصفقة السريعة", neutral: "✗ بلا اتجاه واضح", nodata: "— غير متاح الآن (السوق مغلق أو المصدر لا يوفره)" };
 
 if (typeof document !== "undefined") {
   const { ASSETS, MS, candles } = await import("./data.mjs");
