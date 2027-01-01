@@ -40,7 +40,9 @@ const brokers = (symbol) => [
   { name: `Exness · ${symbol}`, url: "https://www.exness.com/exness-terminal/" },
 ];
 
+const FUNDS = new Set(["SPY", "QQQ", "DIA"]); // صناديق: رمزها عند الوسيط مختلف
 export function tradeLinks({ source, symbol }) {
+  if (source === "yahoo") return FUNDS.has(symbol) ? [] : brokers(symbol);
   if (source === "binance") {
     const pair = symbol.replace("USDT", "");
     return [

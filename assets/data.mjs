@@ -8,7 +8,10 @@ export const ASSETS = [
   { id: "XAU", name: "Gold", ar: "الذهب", group: "gold", source: "okx", symbol: "XAU-USDT-SWAP" },
   stock("AAPL", "Apple", "آبل"), stock("MSFT", "Microsoft", "مايكروسوفت"), stock("NVDA", "Nvidia", "إنفيديا"), stock("TSLA", "Tesla", "تسلا"),
   stock("AMZN", "Amazon", "أمازون"), stock("GOOGL", "Google", "قوقل"), stock("META", "Meta", "ميتا"),
-  stock("SPY", "S&P 500", "مؤشر"), stock("QQQ", "Nasdaq 100", "مؤشر ناسداك"),
+  stock("AMD", "AMD", "اي ام دي"), stock("NFLX", "Netflix", "نتفلكس"), stock("AVGO", "Broadcom", "برودكوم"), stock("PLTR", "Palantir", "بالانتير"),
+  stock("INTC", "Intel", "انتل"), stock("COIN", "Coinbase", "كوينبيس"), stock("JPM", "JPMorgan", "جي بي مورغان"), stock("V", "Visa", "فيزا"),
+  stock("DIS", "Disney", "ديزني"), stock("BA", "Boeing", "بوينغ"),
+  stock("SPY", "S&P 500", "مؤشر"), stock("QQQ", "Nasdaq 100", "مؤشر ناسداك"), stock("DIA", "Dow Jones", "مؤشر داو"),
 ];
 export const MS = { "1m": 6e4, "5m": 3e5, "15m": 9e5, "30m": 18e5, "1h": 36e5, "4h": 144e5, "1d": 864e5 };
 
@@ -24,10 +27,27 @@ async function okx(symbol, tf) {
   const bar = { "1m": "1m", "5m": "5m", "15m": "15m", "30m": "30m", "1h": "1H", "4h": "4H", "1d": "1Dutc" }[tf];
   return rows((await getJSON(`https://www.okx.com/api/v5/market/candles?instId=${symbol}&bar=${bar}&limit=300`)).data).reverse();
 }
+// رموز يخدمها /api/us؛ البقية من /api/market
+const EXTRA = new Set(["AMD", "NFLX", "AVGO", "PLTR", "INTC", "COIN", "JPM", "V", "DIS", "BA"]);
+const path = (symbol) => (EXTRA.has(symbol) ? "/api/us?" : "/api/market?kind=chart&") + `symbol=${symbol}`;
+
+// ياهو بلا فريم 4 ساعات: تُجمع كل 4 شموع ساعة من اليوم نفسه
+export function fourHours(hourly) {
+  const out = [];
+  let day = "", n = 0;
+  for (const k of hourly) {
+    const d = new Date(k.t).toISOString().slice(0, 10), last = out.at(-1);
+    if (d !== day || n === 4) { out.push({ ...k }); day = d; n = 1; continue; }
+    Object.assign(last, { h: Math.max(last.h, k.h), l: Math.min(last.l, k.l), c: k.c, v: last.v + k.v });
+    n++;
+  }
+  return out;
+}
+
 async function server(symbol, tf) { // خادم التطبيق نفسه (ياهو)
-  if (tf === "4h") throw new Error("فريم 4 ساعات غير متاح من هذا المصدر؛ اختر ساعة أو يومي.");
-  const [range, interval] = { "1m": ["5d", "1m"], "5m": ["5d", "5m"], "15m": ["1mo", "15m"], "30m": ["1mo", "30m"], "1h": ["1mo", "60m"], "1d": ["1y", "1d"] }[tf];
-  return (await getJSON(`/api/market?kind=chart&symbol=${symbol}&range=${range}&interval=${interval}`)).candles;
+  const [range, interval] = { "1m": ["5d", "1m"], "5m": ["5d", "5m"], "15m": ["1mo", "15m"], "30m": ["1mo", "30m"], "1h": ["1mo", "60m"], "4h": ["6mo", "60m"], "1d": ["1y", "1d"] }[tf];
+  const list = (await getJSON(`${path(symbol)}&range=${range}&interval=${interval}`)).candles;
+  return tf === "4h" ? fourHours(list) : list;
 }
 
 // مصادر كل أصل بالترتيب: إن تعطل أحدها جُرّب التالي.
@@ -85,7 +105,7 @@ const okxQuote = async (symbol) => {
   return { price: +d.last, change: round2((d.last / d.open24h - 1) * 100), at: +d.ts };
 };
 const serverQuote = async (symbol) => {
-  const m = (await getJSON(`/api/market?kind=chart&symbol=${symbol}&range=1mo&interval=60m`)).meta;
+  const m = (await getJSON(`${path(symbol)}&range=1mo&interval=60m`)).meta;
   return { price: m.regularMarketPrice, change: round2(m.regularMarketChangePercent), at: m.regularMarketTime * 1000 };
 };
 function quoteSources({ source, symbol }) {

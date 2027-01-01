@@ -56,6 +56,7 @@ function paint(id) {
   if (!q || q.error) return void (live.textContent = q ? "السعر اللحظي متعذر الآن." : "السعر اللحظي…");
   live.replaceChildren(
     "السعر الآن ", el("strong", formatPrice(q.price)), " ", el("bdi", signed(q.change), tone(q.change)),
+    open.group === "stocks" && Date.now() - q.at > 20 * 60000 ? el("span", "السوق الأمريكي مغلق الآن (أو السعر متأخر)", "block") : "",
     el("span", `${at(q.at)}${q.note ? ` · ${q.note}` : ""}${q.stale ? " · 🕓 سعر محفوظ لتعذر المصدر" : ""}`, q.stale ? "block" : "note"),
   );
 }

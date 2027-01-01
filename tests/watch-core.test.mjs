@@ -36,11 +36,11 @@ test("aiPrompt carries the numbers and asks for the other side", () => {
 });
 
 import { tradeLinks } from "../assets/watch-core.mjs";
-test("gold and crypto open XM and Exness first, then the exchanges; none for stocks", () => {
+test("gold and crypto open XM and Exness first, then the exchanges; company stocks too", () => {
   const names = (a) => tradeLinks(a).map((l) => l.name);
   assert.deepEqual(names({ source: "binance", symbol: "BTCUSDT" }), ["XM · BTCUSD", "Exness · BTCUSD", "Binance", "OKX"]);
   assert.deepEqual(names({ source: "okx", symbol: "XAU-USDT-SWAP" }), ["XM · XAUUSD", "Exness · XAUUSD", "OKX"]);
-  assert.deepEqual(tradeLinks({ source: "yahoo", symbol: "AAPL" }), []);
+  assert.deepEqual(names({ source: "yahoo", symbol: "AAPL" }), ["XM · AAPL", "Exness · AAPL"]);
 });
 
 import { goldLots, rankHits } from "../assets/watch-core.mjs";
