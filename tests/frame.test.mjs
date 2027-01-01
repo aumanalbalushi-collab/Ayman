@@ -31,3 +31,11 @@ test("old candles (closed market) are not fresh", () => {
   assert.equal(isFresh([{ t: 0 }], 300000, 600000), true);
   assert.equal(isFresh([{ t: 0 }], 300000, 172800000), false);
 });
+test("the helper states the past result of the chosen frame, and says when it was not tested", async () => {
+  const { testedNote } = await import("../assets/frame.mjs");
+  assert.match(testedNote("crypto", "5m"), /خسرت.*0\.10/);
+  assert.match(testedNote("stocks", "15m"), /غير ثابت/);
+  assert.match(testedNote("gold", "15m"), /لم تُختبر/);
+  assert.match(testedNote("stocks", "1m"), /لم تُختبر/);
+  assert.match(testedNote("stocks", "30m"), /قليلة/);
+});

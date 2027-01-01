@@ -22,6 +22,16 @@ export function pickFrame(readings) {
   return { best, rows: [...rows, ...slow] };
 }
 
+// من tools/backtest.mjs (يناير 2027): وقف 1.5 ATR وهدف ضعفه، بعد سبريد مفترض 0.06% للكريبتو و0.04% للأسهم
+const lost = (r) => `خسرت في المتوسط ${r} من مبلغ المخاطرة في كل صفقة`;
+const TESTED = {
+  crypto: { "5m": lost("0.10"), "15m": "كانت قريبة من الصفر (خسارة 0.02 من مبلغ المخاطرة)", "30m": lost("0.27"), "1h": lost("0.09") },
+  stocks: { "5m": lost("0.08"), "15m": "ربحت 0.08 لكن الربح غير ثابت: رابحة في نصف الفترة وخاسرة في النصف الآخر", "30m": "صفقاتها قليلة جداً ولا يُحكم عليها", "1h": lost("0.20") },
+};
+export const testedNote = (group, tf) => TESTED[group]?.[tf]
+  ? `اختبار على بيانات سابقة: هذه القاعدة على هذا الفريم ${TESTED[group][tf]}. لم يثبت أي فريم أنه يربح.`
+  : "هذه القاعدة لم تُختبر على بيانات سابقة لهذا الأصل أو الفريم، فلا تعتمد عليها.";
+
 const WHY = { ok: "✓ يوافق الفريم الأكبر", against: "✗ لا يوافق الفريم الأكبر", slow: "للاتجاه فقط، بطيء للصفقة السريعة", neutral: "✗ بلا اتجاه واضح", nodata: "— غير متاح الآن (السوق مغلق أو المصدر لا يوفره)" };
 
 if (typeof document !== "undefined") {
@@ -48,11 +58,11 @@ if (typeof document !== "undefined") {
     if (location.hash.slice(1) !== id) return;
     const { best, rows } = pickFrame(readings);
     const head = best
-      ? el("p", `ادخل على فريم ${NAME[best.tf]} — ${best.direction === "long" ? "شراء" : "بيع"}`, best.direction === "long" ? "pass" : "block")
+      ? el("p", `أنسب فريم للمتابعة: ${NAME[best.tf]} — الاتجاه ${TREND[best.direction]}`, best.direction === "long" ? "pass" : "block")
       : el("p", "لا يوجد فريم مناسب الآن. الأفضل أن تنتظر.", "block");
     const list = el("ul", "", "note");
     list.append(...rows.map((x) => el("li", `${NAME[x.tf]}: ${x.direction ? `${TREND[x.direction]} — ` : ""}${WHY[x.why]}`)));
-    out.replaceChildren(head, list, el("p", "اختيار آلي من اتجاه الشموع، وقد يخطئ. الصفقات السريعة يأكل السبريد جزءاً أكبر من ربحها، فضع وقف خسارة دائماً.", "note"));
+    out.replaceChildren(head, ...(best ? [el("p", testedNote(asset.group, best.tf), "block")] : []), list, el("p", "اختيار آلي من اتجاه الشموع، وقد يخطئ. الصفقات السريعة يأكل السبريد جزءاً أكبر من ربحها، فضع وقف خسارة دائماً.", "note"));
     if (best) document.querySelector(`.chips button[value="${best.tf}"]`)?.click();
   };
 }
