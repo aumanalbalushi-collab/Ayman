@@ -161,8 +161,8 @@
       return m && /[A-Za-z0-9]/.test(m) ? pre + "\u2066" + m + "\u2069" + post : pre + m + post;
     });
   }
-  function rich(el, t) { var h = bidi(t); if (!/\^\(|\u27E8/.test(h)) { el.textContent = h; return; }
-    h = h.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\^\(([^)]*)\)/g, "<sup>$1</sup>").replace(/\u27E8([^\u27E9]*)\u27E9/g, "<sup>$1</sup>");
+  function rich(el, t) { var h = bidi(t); if (!/\^\(|\u27E8|\u27EA/.test(h)) { el.textContent = h; return; }
+    h = h.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\^\(([^)]*)\)/g, "<sup>$1</sup>").replace(/\u27E8([^\u27E9]*)\u27E9/g, "<sup>$1</sup>").replace(/\u27EA([^|\u27EB]*)\|([^\u27EB]*)\u27EB/g, '<span style="display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;font-size:.9em;margin:0 2px"><span style="border-bottom:1.5px solid currentColor;padding:0 3px">$1</span><span>$2</span></span>');
     el.innerHTML = h.replace(/\u2066([^\u2069]*)\u2069/g, '<bdi dir="ltr" style="white-space:nowrap">$1</bdi>'); }
   function shell(title, ref) {
     var ov = document.createElement("div"); ov.className = "f3-ov lb"; ov.setAttribute("role", "dialog");
@@ -179,7 +179,7 @@
       g: g, W: function () { return W; }, H: function () { return H; },
       say: function (t, k) { rich(msg, t); msg.className = "f3-msg " + (k || ""); },
       btns: function (list) {           /* [{t, f, cls}] */
-        ctl.innerHTML = ""; list.forEach(function (b) { var e = document.createElement("button"); e.type = "button"; if (/[\^\u27E8]/.test(b.t)) rich(e, b.t); else e.textContent = b.t; if (b.cls) e.className = b.cls; e.onclick = function () { b.f(e); }; ctl.appendChild(e); });
+        ctl.innerHTML = ""; list.forEach(function (b) { var e = document.createElement("button"); e.type = "button"; if (/[\^\u27E8\u27EA]/.test(b.t)) rich(e, b.t); else e.textContent = b.t; if (b.cls) e.className = b.cls; e.onclick = function () { b.f(e); }; ctl.appendChild(e); });
       },
       quiz: function (q) {
         var cap = ov.querySelector(".f3-cap"); ctl.innerHTML = "";
@@ -208,7 +208,10 @@
   }
   function meter(g, x, y, val, unit) {
     g.fillStyle = "#11203F"; g.strokeStyle = "#D7A649"; g.lineWidth = 2; g.beginPath(); g.roundRect ? g.roundRect(x, y, 96, 44, 8) : g.rect(x, y, 96, 44); g.fill(); g.stroke();
-    txt(g, val, x + 48, y + 20, 20, "#7CFFB2"); txt(g, unit, x + 48, y + 37, 10, "#AFC2E8");
+    var fm = /^\u27EA([^|]*)\|(.*)\u27EB$/.exec(String(val));
+    if (fm) { g.direction = "rtl"; txt(g, fm[1], x + 48, y + 10, 13, "#7CFFB2"); txt(g, fm[2], x + 48, y + 27, 13, "#7CFFB2"); g.direction = "ltr";
+      g.strokeStyle = "#7CFFB2"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + 34, y + 18.5); g.lineTo(x + 62, y + 18.5); g.stroke(); txt(g, unit, x + 48, y + 38, 9, "#AFC2E8"); return; }
+    if (/π/.test(val)) rtxt(g, val, x + 48, y + 20, 20, "#7CFFB2"); else txt(g, val, x + 48, y + 20, 20, "#7CFFB2"); txt(g, unit, x + 48, y + 37, 10, "#AFC2E8");
   }
   var CA = ["#E9E2FF", "#8B6CF0", "#3E2A9C"], CB = ["#E2FFE9", "#4CC27A", "#1C6B3E"], CO = ["#FFD9D9", "#E5484D", "#7A1418"], CH = ["#FFFFFF", "#D9E2EC", "#8A97A6"], CN = ["#DCE8FF", "#4C7BE5", "#1B3A8A"], CC = ["#E6F7E6", "#6CC46C", "#2F7A2F"];
 
@@ -1551,7 +1554,7 @@
   /* رياضيات متقدمة ١٢) ص ٢٠–٢١: الراديان */
   function labRadian() {
     var L = shell("جرّب بنفسك: ما هو الراديان؟", "الراديان · الرياضيات المتقدمة ١٢ ف١ · ص ٢٠–٢١");
-    var k = 0, mode = 0, ti = -1, T = [[0, "٠"], [30, "π/٦"], [45, "π/٤"], [60, "π/٣"], [90, "π/٢"], [180, "π"], [270, "٣π/٢"], [360, "٢π"]];
+    var k = 0, mode = 0, ti = -1, T = [[0, "٠"], [30, "⟪π|٦⟫"], [45, "⟪π|٤⟫"], [60, "⟪π|٣⟫"], [90, "⟪π|٢⟫"], [180, "π"], [270, "⟪٣π|٢⟫"], [360, "٢π"]];
     L.run(function () {
       var g = L.g, W = L.W(), H = L.H(), cx = W / 2, cy = H * .45, R = Math.min(W, H) * .3, i;
       g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, R, 0, 6.2832); g.stroke();
@@ -1562,8 +1565,8 @@
         for (i = 0; i < k; i++) { g.strokeStyle = cols[i]; g.lineWidth = 6; g.beginPath(); g.arc(cx, cy, R, -(i + 1), -i); g.stroke();
           g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 1; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + R * Math.cos(i + 1), cy - R * Math.sin(i + 1)); g.stroke();
           txt(g, ar(i + 1), cx + (R + 16) * Math.cos(i + .5), cy - (R + 16) * Math.sin(i + .5), 13, cols[i]); }
-        meter(g, W * .04, H * .82, ar(k), "عدد الأقواس (كل قوس = نق)");
-        meter(g, W * .96 - 96, H * .82, ar(Math.round(k * 57.3 * 10) / 10) + "°", "قياس الزاوية تقريبًا");
+        meter(g, W * .04, H * .82, ar(k), "عدد الأقواس");
+        meter(g, W * .96 - 96, H * .82, ar(Math.round(k * 57.3 * 10) / 10) + "°", "الزاوية");
       } else if (ti >= 0) {
         var a = T[ti][0] * Math.PI / 180;
         g.fillStyle = "rgba(255,212,90,.25)"; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R, -a, 0); g.closePath(); g.fill();
@@ -1579,8 +1582,8 @@
           L.btns([{ t: "حوّل زوايا الجدول", cls: "pri", f: function () { mode = 1; next(); } }]); return; }
         step(); } }]); }
     function next() { ti++; if (ti >= T.length) { ti = T.length - 1;
-        L.say("للتحويل من الدرجات إلى الراديان نضرب في π/١٨٠، وللتحويل من الراديان إلى الدرجات نضرب في ١٨٠/π.", "ok");
-        L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ h: "سؤال من الكتاب", q: "حوّل ٦٠° إلى الراديان، واكتب الناتج بدلالة π:", o: ["π/٣", "π/٦", "٣π"], a: 0, ok: "صحيح. ٦٠ × π/١٨٠ = π/٣." }); } }]); return; }
+        L.say("للتحويل من الدرجات إلى الراديان نضرب في ⟪π|١٨٠⟫، وللتحويل من الراديان إلى الدرجات نضرب في ⟪١٨٠|π⟫.", "ok");
+        L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ h: "سؤال من الكتاب", q: "حوّل ٦٠° إلى الراديان، واكتب الناتج بدلالة π:", o: ["⟪π|٣⟫", "⟪π|٦⟫", "٣π"], a: 0, ok: "صحيح. ٦٠ × ⟪π|١٨٠⟫ = ⟪π|٣⟫." }); } }]); return; }
       L.say(ar(T[ti][0]) + "° = " + T[ti][1] + " راديان.", "ok");
       L.btns([{ t: "الزاوية التالية ▶", f: next }]); }
     L.say("في دائرة نصف قطرها نق، أضف على المحيط أقواسًا طول كل منها يساوي نق، وراقب الزاوية المركزية التي يقابلها كل قوس.");
@@ -1590,7 +1593,7 @@
   function labArc() {
     var L = shell("جرّب بنفسك: طول القوس", "طول القوس والمثالان ٣ و٤ · الرياضيات المتقدمة ١٢ ف١ · ص ٢٤–٢٥");
     var r = 15, th = 0, thl = "", part = 1, seen = {};
-    var A = [[Math.PI / 6, "π/٦"], [Math.PI / 3, "π/٣"], [Math.PI / 2, "π/٢"]];
+    var A = [[Math.PI / 6, "⟪π|٦⟫"], [Math.PI / 3, "⟪π|٣⟫"], [Math.PI / 2, "⟪π|٢⟫"]];
     L.run(function () {
       var g = L.g, W = L.W(), H = L.H(), cx = W / 2, cy = H * .62, R = Math.min(W * .4, H * .42) * r / 15;
       if (!th) { txt(g, "اختر", cx, cy - 40, 14, "#AFC2E8"); return; }
@@ -1599,18 +1602,18 @@
       g.strokeStyle = "#FF8A7A"; g.lineWidth = 5; g.beginPath(); g.arc(cx, cy, R, -Math.PI / 2 - th / 2, -Math.PI / 2 + th / 2); g.stroke();
       ball(g, cx, cy, 5, CO);
       meter(g, W * .04, H * .04, ar(r) + " سم", "نق");
-      meter(g, W * .96 - 96, H * .04, thl, "هـ (راديان)");
+      meter(g, W * .96 - 96, H * .04, thl, "هـ بالراديان");
       meter(g, W * .5 - 48, H * .04, part === 1 ? ar(Math.round(r * th * 100) / 100) : ar(r * th) + " سم", "طول القوس");
     });
     function p1() { L.btns(A.map(function (x) { return { t: "هـ = " + x[1], f: function () { th = x[0]; thl = x[1]; seen[x[1]] = 1;
-        var c = { "π/٦": "٥π/٢", "π/٣": "٥π", "π/٢": "١٥π/٢" }[x[1]];
+        var c = { "⟪π|٦⟫": "⟪٥π|٢⟫", "⟪π|٣⟫": "٥π", "⟪π|٢⟫": "⟪١٥π|٢⟫" }[x[1]];
         L.say("طول القوس = نق × هـ = ١٥ × " + x[1] + " = " + c + " سم ≈ " + ar(Math.round(15 * x[0] * 100) / 100) + " سم.", "ok");
-        if (Object.keys(seen).length === 3) L.btns([{ t: "هـ = π/٦", f: function () { th = A[0][0]; thl = A[0][1]; } }, { t: "المثال ٤", cls: "pri", f: p2 }]); } }; })); }
+        if (Object.keys(seen).length === 3) L.btns([{ t: "إلى المثال ٤", cls: "pri", f: p2 }]); } }; })); }
     function p2() { part = 2; th = 1.5; thl = "١٫٥"; r = 6;
       L.say("المثال ٤: قطاع دائري زاويته ١٫٥ راديان يحصر قوسًا طوله ١٢ سم. جرّب أنصاف أقطار مختلفة حتى يصبح طول القوس ١٢ سم.");
       L.btns([6, 8, 10].map(function (v) { return { t: "نق = " + ar(v) + " سم", f: function () { r = v;
         if (v === 8) { L.say("صحيح: ١٢ = نق × ١٫٥، إذن نق = ١٢ ÷ ١٫٥ = ٨ سم.", "ok");
-          L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ h: "سؤال من الكتاب", q: "أوجد طول القوس في قطاع دائري نصف قطره ٨ سم، وقياس زاويته π/٤، بدلالة π:", o: ["٢π سم", "٣٢π سم", "π/٢ سم"], a: 0, ok: "صحيح. طول القوس = نق × هـ = ٨ × π/٤ = ٢π سم." }); } }]); }
+          L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ h: "سؤال من الكتاب", q: "أوجد طول القوس في قطاع دائري نصف قطره ٨ سم، وقياس زاويته ⟪π|٤⟫، بدلالة π:", o: ["٢π سم", "٣٢π سم", "⟪π|٢⟫ سم"], a: 0, ok: "صحيح. طول القوس = نق × هـ = ٨ × ⟪π|٤⟫ = ٢π سم." }); } }]); }
         else L.say("طول القوس = " + ar(v) + " × ١٫٥ = " + ar(v * 1.5) + " سم، وليس ١٢ سم. جرّب قيمة أخرى.", "bad"); } }; })); }
     L.say("قطاع دائري نصف قطره ١٥ سم. طول القوس = نق × هـ، حيث هـ قياس الزاوية المركزية بالراديان. اختر الزاوية وراقب طول القوس.");
     p1();
