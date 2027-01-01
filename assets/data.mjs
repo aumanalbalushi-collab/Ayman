@@ -39,7 +39,10 @@ function sources({ source, symbol }) {
       [okx, `${pair}-USDT`], [server, `${pair}-USD`],
     ];
   }
-  return source === "okx" ? [[okx, symbol]] : [[server, symbol]];
+  if (source !== "okx") return [[server, symbol]];
+  // بديل الذهب رمز رقمي مغطى بالذهب، فسعره يختلف قليلاً ويُعلن ذلك
+  const note = "مصدر بديل: رمز الذهب PAXG، وسعره يختلف قليلاً عن الذهب";
+  return [[okx, symbol], [binance("data-api.binance.vision"), "PAXGUSDT", note]];
 }
 
 const cache = new Map();
@@ -52,12 +55,13 @@ export async function candles(asset, tf) {
   const key = asset.symbol + tf, old = cache.get(key);
   if (old && Date.now() - old.at < 60000) return old.data;
   let failure = null;
-  for (const [load, symbol] of sources(asset)) {
+  for (const [load, symbol, note] of sources(asset)) {
     try {
       const data = closedOnly((await load(symbol, tf)).filter((k) => [k.o, k.h, k.l, k.c].every((v) => v > 0)), MS[tf]);
       if (data.length < 50) throw new Error(`لا توجد بيانات كافية لـ ${asset.name}.`);
+      if (note) data.note = note;
       cache.set(key, { at: Date.now(), data });
-      disk.set(key, { at: Date.now(), data: data.slice(-300) });
+      disk.set(key, { at: Date.now(), data: data.slice(-300), note });
       return data;
     } catch (e) {
       failure = e;
@@ -65,7 +69,7 @@ export async function candles(asset, tf) {
   }
   const saved = disk.get(key);
   // stale = وقت آخر جلب ناجح، وعلى الواجهة أن تعرضه
-  if (saved?.data?.length >= 50) return Object.assign(saved.data, { stale: saved.at });
+  if (saved?.data?.length >= 50) return Object.assign(saved.data, { stale: saved.at, note: saved.note });
   // رسائل المتصفح الإنجليزية لا تُعرض
   throw new Error(/[\u0600-\u06FF]/.test(failure?.message) ? failure.message : "تعذر الوصول إلى مصادر الأسعار؛ تأكد من الإنترنت وحاول بعد قليل.");
 }

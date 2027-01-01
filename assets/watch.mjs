@@ -1,6 +1,6 @@
 import { ASSETS, candles } from "./data.mjs";
 import { analyzeTimeframe, formatPrice } from "./analyst.mjs?v=gt-v33";
-import { filterAssets, toggleFav, sortByFav, changePct, linePath, tvUrl, aiPrompt } from "./watch-core.mjs";
+import { filterAssets, toggleFav, sortByFav, changePct, linePath, tvUrl, aiPrompt, tradeLinks } from "./watch-core.mjs";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text ?? "", className: cls ?? "" });
@@ -10,6 +10,8 @@ const store = {
 };
 const saved = store.get("watch:favs", []);
 let prompt = "";
+const trade = el("div", "", "actions links"), tradeNote = el("p", "", "note");
+$("linknote").before(trade, tradeNote);
 let favs = Array.isArray(saved) ? saved : [], group = "all", open = null;
 const quotes = new Map(); // id → {price, change} أو {error}
 
@@ -57,11 +59,14 @@ async function show() {
   $("tv").href = tvUrl(a);
   $("gpt").hidden = $("claude").hidden = $("share").hidden = true;
   $("linknote").textContent = "";
+  const links = tradeLinks(a);
+  trade.replaceChildren(...links.map((l) => Object.assign(el("a", `💱 تداول في ${l.name}`), { href: l.url, target: "_blank", rel: "noopener" })));
+  tradeNote.textContent = links.length ? "يفتح الأصل في المنصة وتنفذ أنت هناك. انتبه: العقود والرافعة قد تخسرك أكثر وأسرع." : "";
   try {
     const c = await candles(a, tf);
     if (a !== open || tf !== $("tf").value) return; // اختار المستخدم غيره أثناء التحميل
     const when = new Date(c.at(-1).t).toLocaleDateString("ar-OM", { dateStyle: "medium" });
-    $("price").replaceChildren(el("strong", formatPrice(c.at(-1).c)), " ", el("bdi", signed(changePct(c)), tone(changePct(c))), ` · إغلاق ${when}`, c.stale ? el("span", ` · 🕓 محفوظ منذ ${new Date(c.stale).toLocaleString("ar-OM")} لتعذر المصدر`, "block") : "");
+    $("price").replaceChildren(el("strong", formatPrice(c.at(-1).c)), " ", el("bdi", signed(changePct(c)), tone(changePct(c))), ` · إغلاق ${when}`, c.stale ? el("span", ` · 🕓 محفوظ منذ ${new Date(c.stale).toLocaleString("ar-OM")} لتعذر المصدر`, "block") : "", c.note ? el("span", ` · ${c.note}`, "block") : "");
     $("chart").querySelector("path").setAttribute("d", linePath(c.slice(-120).map((k) => k.c), 600, 220));
     const r = analyzeTimeframe(c);
     if (!r) return void $("analysis").append(el("p", "الشموع المتاحة أقل من 60، فلا تحليل."));

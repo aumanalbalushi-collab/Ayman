@@ -25,3 +25,14 @@ export function aiPrompt(a, tfName, d) {
     "ناقش الرأي الذي ضد هذه القراءة، وما الذي يبطلها، والمخاطر. لا تفترض أسعاراً أحدث مما ذكرت.",
   ].join("\n");
 }
+
+export function tradeLinks({ source, symbol }) {
+  if (source === "binance") {
+    const pair = symbol.replace("USDT", "");
+    return [
+      { name: "Binance", url: `https://www.binance.com/ar/trade/${pair}_USDT` },
+      { name: "OKX", url: `https://www.okx.com/trade-spot/${pair.toLowerCase()}-usdt` },
+    ];
+  }
+  return source === "okx" ? [{ name: "OKX", url: `https://www.okx.com/trade-swap/${symbol.toLowerCase()}` }] : [];
+}

@@ -9,7 +9,8 @@ const round = (v) => Number(v.toPrecision(7));
 const say = (t) => { $("status").textContent = t; };
 const pct = (v) => `${(v * 100).toFixed(1)}%`;
 const when = (c) => new Date(c.at(-1).t).toLocaleString("ar-OM", { dateStyle: "medium", timeStyle: "short" })
-  + (c.stale ? " (تنبيه: بيانات محفوظة قديمة لأن المصدر متعذر)" : "");
+  + (c.stale ? " (تنبيه: بيانات محفوظة قديمة لأن المصدر متعذر)" : "")
+  + (c.note ? ` (${c.note})` : "");
 
 async function suggest() {
   say("جارٍ جلب البيانات…");

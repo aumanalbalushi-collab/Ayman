@@ -40,3 +40,10 @@ test("nothing saved: an Arabic error, not the browser's", async () => {
   up = () => false;
   await assert.rejects(candles(asset("ETH"), "1h"), /تعذر الوصول/);
 });
+test("gold falls back to the PAXG token and says so", async () => {
+  mem.clear();
+  up = (u) => u.includes("binance");
+  const c = await candles(asset("XAU"), "4h");
+  assert.match(c.note, /PAXG/);
+  assert.ok(calls.some((u) => u.includes("symbol=PAXGUSDT")));
+});
