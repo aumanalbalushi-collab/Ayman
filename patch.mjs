@@ -17,6 +17,7 @@ const before = (re, add) => {
 before(/<button class="tab" data-view="tools">/, '<a class="lab-link" href="watch.html">★ أسواقي</a>\n  <a class="lab-link" href="lab.html"><span aria-hidden="true">⏳</span> المختبر</a>\n      ');
 before(/<button class="btn btn-gold" data-goto="analyst">/, '<a class="btn btn-gold" href="lab.html">⏳ مختبر الصفقة وآلة الزمن</a>\n          ');
 before(/<button class="tab sheet-tab" data-view="tools"/, '<a class="lab-link sheet-tab" href="watch.html">★ أسواقي</a>\n      <a class="lab-link sheet-tab" href="lab.html">⏳ مختبر الصفقة</a>\n      ');
+before(/<\/head>/, '<script src="assets/start.js"></script>\n');
 before(/<\/body>/, '<script src="assets/watchdog.js"></script>\n');
 writeFileSync("index.html", s);
 writeFileSync("assets/app.css", readFileSync("assets/app.css", "utf8") + CSS);

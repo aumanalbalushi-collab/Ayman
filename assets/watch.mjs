@@ -1,6 +1,6 @@
 import { ASSETS, candles, quote } from "./data.mjs";
 import { analyzeTimeframe, formatPrice } from "./analyst.mjs?v=gt-v33";
-import { filterAssets, toggleFav, sortByFav, changePct, linePath, tvUrl, aiPrompt, tradeLinks } from "./watch-core.mjs";
+import { filterAssets, toggleFav, sortByFav, changePct, linePath, tvUrl, aiPrompt, tradeLinks, newsWarning } from "./watch-core.mjs";
 import { chips } from "./chips.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -13,8 +13,21 @@ const saved = store.get("watch:favs", []);
 let prompt = "";
 const trade = el("div", "", "actions links trade"), tradeNote = el("p", "", "note"), tradeTitle = el("h3", "تداول في");
 $("linknote").before(tradeTitle, trade, tradeNote);
-const live = el("p", "", "live");
-$("price").before(live);
+const live = el("p", "", "live"), news = el("p", "", "block");
+$("price").before(news, live);
+let events = [];
+function paintNews() {
+  const w = newsWarning(events);
+  news.hidden = !w;
+  if (w) news.textContent = w.near
+    ? `⚠️ خبر قوي الآن أو خلال دقائق: ${w.title}. الأفضل ألا تدخل صفقة.`
+    : `⚠️ خبر قوي خلال ${w.hours} ساعة تقريباً: ${w.title} (${new Date(w.at).toLocaleString("ar-OM", { dateStyle: "short", timeStyle: "short" })})`;
+}
+const loadNews = () => fetch("/api/market?kind=calendar").then((r) => r.json()).then((j) => { events = j.events; }).catch(() => {}).then(paintNews);
+paintNews();
+loadNews();
+setInterval(loadNews, 30 * 60000);
+setInterval(paintNews, 60000);
 chips($("tf"));
 let shown = ""; // الأصل والفريم المعروضان، للتحديث دون وميض
 let favs = Array.isArray(saved) ? saved : [], group = "all", open = null;

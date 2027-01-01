@@ -57,3 +57,15 @@ test("gold lots round down and admit when the smallest lot is too big", () => {
   assert.deepEqual(goldLots(1.999, 10), { lots: 0.01, loss: 10, tooBig: false });
   assert.deepEqual(goldLots(0.4, 10), { lots: 0.01, loss: 10, tooBig: true });
 });
+test("news warning: near event blocks entry, same-day event is announced, otherwise silent", async () => {
+  const { newsWarning } = await import("../assets/watch-core.mjs");
+  const now = 1e12, ev = (min, impact = "high") => [{ title: "CPI", startsAt: now + min * 60000, impact }];
+  assert.equal(newsWarning(ev(20), now).near, true);
+  assert.equal(newsWarning(ev(-20), now).near, true);
+  assert.equal(newsWarning(ev(300), now).near, false);
+  assert.equal(newsWarning(ev(300), now).hours, 5);
+  assert.equal(newsWarning(ev(-40), now), null);
+  assert.equal(newsWarning(ev(2000), now), null);
+  assert.equal(newsWarning(ev(20, "low"), now), null);
+  assert.equal(newsWarning(undefined, now), null);
+});

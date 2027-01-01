@@ -59,3 +59,13 @@ export function goldLots(ounces, stopDistance) {
   const whole = Math.floor(ounces + 1e-9), lots = Math.max(whole, 1) / 100;
   return { lots, loss: Math.round(lots * 100 * stopDistance * 100) / 100, tooBig: whole < 1 };
 }
+
+// أقرب خبر قوي: near = خلال 30 دقيقة قبله أو بعده؛ وإلا يُعلن إن كان خلال 24 ساعة
+export function newsWarning(events, now = Date.now()) {
+  const next = (Array.isArray(events) ? events : [])
+    .filter((e) => e.impact === "high" && e.startsAt >= now - 30 * 60000 && e.startsAt <= now + 24 * 36e5)
+    .sort((a, b) => a.startsAt - b.startsAt)[0];
+  if (!next) return null;
+  const ms = next.startsAt - now;
+  return { title: next.title, at: next.startsAt, near: ms <= 30 * 60000, hours: Math.round(ms / 36e5) };
+}
