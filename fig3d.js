@@ -1636,7 +1636,7 @@
       } else {
         var cy2 = H * .5, R2 = Math.min(W * .36, H * .3), t = 1.2, b0 = -Math.PI / 2 - t / 2, b1 = -Math.PI / 2 + t / 2;
         var P0 = [cx + R2 * Math.cos(b0), cy2 + R2 * Math.sin(b0)], P1 = [cx + R2 * Math.cos(b1), cy2 + R2 * Math.sin(b1)];
-        if (st === 4) { g.fillStyle = "rgba(255,138,122,.35)"; g.beginPath(); g.moveTo(P0[0], P0[1]); g.arc(cx, cy2, R2, b0, b0 + 6.2832 - t, true); g.closePath(); g.fill(); }
+        if (st === 4) { g.fillStyle = "rgba(255,138,122,.35)"; g.beginPath(); g.moveTo(P1[0], P1[1]); g.arc(cx, cy2, R2, b1, b0 + 6.2832, false); g.closePath(); g.fill(); }
         if (st === 1) { g.fillStyle = "rgba(127,178,255,.35)"; g.beginPath(); g.moveTo(cx, cy2); g.arc(cx, cy2, R2, b0, b1); g.closePath(); g.fill(); }
         if (st === 2) { g.fillStyle = "rgba(255,212,90,.35)"; g.beginPath(); g.moveTo(cx, cy2); g.lineTo(P0[0], P0[1]); g.lineTo(P1[0], P1[1]); g.closePath(); g.fill(); }
         if (st === 3) { g.fillStyle = "rgba(124,255,178,.4)"; g.beginPath(); g.moveTo(P0[0], P0[1]); g.arc(cx, cy2, R2, b0, b1); g.closePath(); g.fill(); }
@@ -1681,7 +1681,6 @@
       rtxt(g, "ص = " + N[fn] + " س", gx + gw - 30, gy - gh - 8, 12, fn ? "#7FB2FF" : "#FF8A7A");
       meter(g, W * .04, H * .04, ar(d) + "°", "س"); meter(g, W * .96 - 96, H * .04, ar(Math.round(val(d, fn) * 100) / 100 || 0), N[fn] + " س");
     });
-    var K = { 90: ["أكبر قيمة: ١", "ص = صفر عند المحور الأفقي"], 180: ["", ""], 270: ["أصغر قيمة: −١", ""] };
     function msg() { var v = Math.round(val(d, fn) * 100) / 100 || 0, t = N[fn] + " " + ar(d) + "° = " + ar(v) + ". ";
       if (!fn) t += d === 90 ? "هذه أكبر قيمة للجيب." : d === 270 ? "هذه أصغر قيمة للجيب." : d === 180 || d === 360 ? "النقطة ل على المحور الأفقي." : "";
       else t += d === 0 || d === 360 ? "هذه أكبر قيمة لجيب التمام." : d === 180 ? "هذه أصغر قيمة لجيب التمام." : d === 90 || d === 270 ? "النقطة ل على المحور الرأسي." : "";
