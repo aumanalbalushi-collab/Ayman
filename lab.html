@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر الصفقة — غرفة التداول</title>
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lab.css">
+</head>
+<body>
+<header><h1>مختبر الصفقة</h1><a href="./">← غرفة التداول</a></header>
+<main>
+<section>
+  <h2>١ · الأصل وخطة الصفقة</h2>
+  <div class="grid">
+    <label>الأصل<select id="symbol"></select></label>
+    <label>الفريم<select id="tf"><option value="1h">ساعة</option><option value="4h">4 ساعات</option><option value="1d">يومي</option></select></label>
+    <label>الاتجاه<select id="side"><option value="long">شراء</option><option value="short">بيع</option></select></label>
+    <label>الدخول<input id="entry" type="number" step="any" inputmode="decimal"></label>
+    <label>وقف الخسارة<input id="stop" type="number" step="any" inputmode="decimal"></label>
+    <label>جني الربح<input id="target" type="number" step="any" inputmode="decimal"></label>
+    <label>رأس المال ($)<input id="capital" type="number" value="1000" min="0" inputmode="decimal"></label>
+    <label>المخاطرة %<input id="risk" type="number" value="1" step="0.25" min="0" inputmode="decimal"></label>
+    <label>خسارة اليوم %<input id="lost" type="number" value="0" step="0.5" min="0" inputmode="decimal"></label>
+  </div>
+  <div class="actions">
+    <button id="load" type="button">اقترح خطة من السعر الحالي</button>
+    <button id="run" type="button" class="primary">شغّل آلة الزمن</button>
+  </div>
+  <p id="status" role="status"></p>
+</section>
+<section id="result" hidden>
+  <h2>٢ · فحص المخاطرة وحجم الصفقة</h2>
+  <p id="verdict"></p>
+  <p id="size"></p>
+  <h2>٣ · آلة الزمن</h2>
+  <div id="odds"></div>
+  <p id="history"></p>
+  <p class="note">محاكاة من حركة السعر السابقة، وليست توقعاً ولا توصية. الأخبار والفجوات قد تفعل ما لم يحدث في البيانات، ولا تشمل العمولة والانزلاق.</p>
+  <h2>٤ · تذكرة للمراجعة</h2>
+  <pre id="ticket"></pre>
+  <button id="copy" type="button">انسخ التذكرة</button>
+</section>
+<section>
+  <h2>ماسح الأنماط</h2>
+  <p class="note">يفحص آخر شمعة مغلقة على الفريم المختار. ظهور النمط ليس إشارة دخول.</p>
+  <button id="scan" type="button">افحص كل الأصول</button>
+  <ul id="hits"></ul>
+</section>
+</main>
+<script type="module" src="assets/lab.mjs"></script>
+</body>
+</html>
