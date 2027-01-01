@@ -1753,7 +1753,7 @@
     var X0 = [1, 1.5, 2, 2.5], x0 = 0, seen = {};
     function r2(v) { return ar(Math.round(v * 100) / 100); }
     L.run(function () {
-      var g = L.g, W = L.W(), H = L.H(), gx = W * .08, gw = W * .84, gy = H * .1, gh = H * .58, cxp = gx + gw / 2, cyp = gy + gh / 2;
+      var g = L.g, W = L.W(), H = L.H(), gx = W * .08, gw = W * .84, gy = H * .06, gh = H * .52, cxp = gx + gw / 2, cyp = gy + gh / 2;
       if (!x0) { rtxt(g, "اختر قيمة س", cxp, cyp, 14, "#AFC2E8"); return; }
       var y0 = f(x0), m = d(x0), u = Math.min(gw / 3.2, gh / 4.4), x;
       function X(v) { return cxp + (v - x0) * u; } function Y(v) { return cyp - (v - y0) * u; }
@@ -1764,8 +1764,8 @@
       if (Math.abs(m) > 1e-9) { g.strokeStyle = "#FFD45A"; g.beginPath(); g.moveTo(X(x0 - 3), Y(y0 + 3 / m)); g.lineTo(X(x0 + 3), Y(y0 - 3 / m)); g.stroke(); }
       g.restore();
       ball(g, X(x0), Y(y0), 6, CO);
-      rtxt(g, "المماس", gx + 40, gy + gh + 16, 12, "#4CC27A"); rtxt(g, "العمودي", gx + 110, gy + gh + 16, 12, "#FFD45A"); rtxt(g, "ص = ٢س² + ٨س⁻² − ٩", gx + gw - 70, gy + gh + 16, 12, "#B07CF0");
-      meter(g, W * .04, H * .76, r2(m), "ميل المماس (م)"); meter(g, W * .96 - 96, H * .76, r2(-1 / m), "ميل العمودي");
+      var ly = gy + gh + 14; rtxt(g, "المماس", gx + 40, ly, 12, "#4CC27A"); rtxt(g, "العمودي", gx + 110, ly, 12, "#FFD45A"); rtxt(g, "ص = ٢س² + ٨س⁻² − ٩", gx + gw - 70, ly, 12, "#B07CF0");
+      meter(g, W * .04, ly + 14, r2(m), "ميل المماس (م)"); meter(g, W * .96 - 96, ly + 14, r2(-1 / m), "ميل العمودي");
     });
     function btns() { L.btns(X0.map(function (v) { return { t: "س = " + ar(v), f: function () { x0 = v; seen[v] = 1; var m = d(v), y = f(v);
         var t = "عند س = " + ar(v) + ": ص = " + r2(y) + "، وميل المماس م = ٤س − ١٦س⁻³ = " + r2(m) + "، وميل العمودي = −١ ÷ م = " + r2(-1 / m) + ". حاصل ضرب الميلين = −١.";
