@@ -1,41 +1,7 @@
-import { suggestPlan, validatePlan, positionSize, riskCheck, simulate, scanSetup, replaySetup, ticketText, closedOnly, SETUPS } from "./lab-core.mjs";
+import { suggestPlan, validatePlan, positionSize, riskCheck, simulate, scanSetup, replaySetup, ticketText, SETUPS } from "./lab-core.mjs";
+import { ASSETS, candles } from "./data.mjs";
 
 const $ = (id) => document.getElementById(id);
-const MS = { "1h": 36e5, "4h": 144e5, "1d": 864e5 };
-const ASSETS = [
-  ["BTC", "binance", "BTCUSDT"], ["ETH", "binance", "ETHUSDT"], ["الذهب", "okx", "XAU-USDT-SWAP"],
-  ...["AAPL", "MSFT", "NVDA", "TSLA", "AMZN", "GOOGL", "META", "SPY", "QQQ"].map((s) => [s, "yahoo", s]),
-];
-
-async function getJSON(url) {
-  const r = await fetch(url, { signal: AbortSignal.timeout(12000) });
-  if (!r.ok) throw new Error(`المصدر رد بالخطأ ${r.status}`);
-  return r.json();
-}
-
-const cache = new Map();
-async function candles([name, source, symbol], tf) {
-  const key = symbol + tf, old = cache.get(key);
-  if (old && Date.now() - old.at < 60000) return old.data;
-  let data;
-  if (source === "binance") {
-    const rows = await getJSON(`https://data-api.binance.vision/api/v3/klines?symbol=${symbol}&interval=${tf}&limit=1000`);
-    data = rows.map((r) => ({ t: +r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4] }));
-  } else if (source === "okx") {
-    const bar = { "1h": "1H", "4h": "4H", "1d": "1Dutc" }[tf];
-    const j = await getJSON(`https://www.okx.com/api/v5/market/candles?instId=${symbol}&bar=${bar}&limit=300`);
-    data = j.data.map((r) => ({ t: +r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4] })).reverse();
-  } else {
-    if (tf === "4h") throw new Error("فريم 4 ساعات غير متاح للأسهم؛ اختر ساعة أو يومي.");
-    const [range, interval] = tf === "1h" ? ["1mo", "60m"] : ["1y", "1d"];
-    const j = await getJSON(`/api/market?kind=chart&symbol=${symbol}&range=${range}&interval=${interval}`);
-    data = j.candles;
-  }
-  data = closedOnly(data.filter((k) => [k.o, k.h, k.l, k.c].every((v) => v > 0)), MS[tf]);
-  if (data.length < 50) throw new Error(`لا توجد بيانات كافية لـ ${name}.`);
-  cache.set(key, { at: Date.now(), data });
-  return data;
-}
 
 const asset = () => ASSETS[$("symbol").value];
 const plan = () => ({ side: $("side").value, entry: +$("entry").value, stop: +$("stop").value, target: +$("target").value });
@@ -88,7 +54,7 @@ async function run() {
       : `نمط «${SETUPS[id].label}» حاضر، ولم يسبق له مثيل مكتمل في هذه البيانات.`;
   }
   $("history").textContent = history;
-  $("ticket").textContent = check.pass ? ticketText({ symbol: asset()[0], plan: p, size }) : "لا تذكرة لصفقة مرفوضة.";
+  $("ticket").textContent = check.pass ? ticketText({ symbol: asset().id, plan: p, size }) : "لا تذكرة لصفقة مرفوضة.";
   $("copy").hidden = !check.pass;
   $("result").hidden = false;
   say(`${r.paths.toLocaleString("en")} مسار، كل مسار ${r.horizon} شمعة، من ${c.length} شمعة حتى ${when(c)}.`);
@@ -106,7 +72,7 @@ async function scan() {
     if (!id) return;
     const li = document.createElement("li"), btn = document.createElement("button");
     btn.type = "button";
-    btn.textContent = `${ASSETS[i][0]} — ${SETUPS[id].label}`;
+    btn.textContent = `${ASSETS[i].name} — ${SETUPS[id].label}`;
     btn.onclick = () => { $("symbol").value = i; $("side").value = SETUPS[id].side; guard(suggest); scrollTo({ top: 0, behavior: "smooth" }); };
     li.append(btn);
     list.append(li);
@@ -118,7 +84,11 @@ async function scan() {
 
 const guard = (fn) => fn().catch((e) => say(`تعذر التنفيذ: ${e.message}`));
 
-ASSETS.forEach(([name], i) => $("symbol").add(new Option(name, i)));
+ASSETS.forEach((a, i) => $("symbol").add(new Option(a.name, i)));
+// القادم من صفحة «أسواقي»: ?symbol=BTC&tf=1d
+const q = new URLSearchParams(location.search), from = ASSETS.findIndex((a) => a.id === q.get("symbol"));
+if (["1h", "4h", "1d"].includes(q.get("tf"))) $("tf").value = q.get("tf");
+if (from >= 0) { $("symbol").value = from; guard(suggest); }
 $("load").onclick = () => guard(suggest);
 $("run").onclick = () => guard(run);
 $("scan").onclick = () => guard(scan);

@@ -38,7 +38,7 @@ self.addEventListener("fetch", (e) => {
       fetch(e.request)
         .then((r) => {
           // الصفحة الرئيسية وحدها تُحفظ كهيكل؛ صفحة المختبر لا تحل محلها
-          if (r.ok && !/\/lab(\.html)?$/.test(url.pathname)) { // خطأ 404/500 لا يُحفظ كهيكل أوفلاين
+          if (r.ok && !/\/(lab|watch)(\.html)?$/.test(url.pathname)) { // خطأ 404/500 لا يُحفظ كهيكل أوفلاين
             const copy = r.clone();
             caches.open(VERSION).then((c) => c.put("index.html", copy));
           }

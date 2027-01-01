@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أسواقي — غرفة التداول</title>
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/lab.css">
+</head>
+<body>
+<header><h1>أسواقي</h1><nav><a href="lab.html">المختبر</a> · <a href="./">الرئيسية</a> <button id="theme" type="button" aria-label="الوضع الليلي">🌓</button></nav></header>
+<main>
+<section id="detail" hidden aria-live="polite">
+  <div class="actions"><button id="back" type="button">← القائمة</button>
+    <select id="tf" aria-label="الفريم"><option value="1h">ساعة</option><option value="4h">4 ساعات</option><option value="1d" selected>يومي</option></select></div>
+  <h2 id="title"></h2>
+  <p id="price"></p>
+  <svg id="chart" viewBox="0 0 600 220" preserveAspectRatio="none" role="img" aria-label="رسم سعر الإغلاق"><path fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+  <div id="analysis"></div>
+  <p class="note">تحليل فني آلي من الشموع المغلقة، تعليمي وليس توصية.</p>
+  <a id="tolab" class="cta">⏳ جرّب صفقة في آلة الزمن</a>
+</section>
+<section id="listing">
+  <input id="search" type="search" placeholder="ابحث بالاسم أو الرمز" aria-label="بحث">
+  <div class="actions" id="groups">
+    <button type="button" data-g="all" aria-pressed="true">الكل</button>
+    <button type="button" data-g="crypto">كريبتو</button>
+    <button type="button" data-g="gold">ذهب</button>
+    <button type="button" data-g="stocks">أسهم</button>
+  </div>
+  <ul id="list"></ul>
+  <p class="note">التغير مقارنة بإغلاق اليوم السابق. اضغط ☆ لتثبيت الأصل في الأعلى؛ المفضلة تُحفظ على جهازك فقط.</p>
+</section>
+</main>
+<script type="module" src="assets/watch.mjs"></script>
+</body>
+</html>
