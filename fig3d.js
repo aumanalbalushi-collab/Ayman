@@ -1464,8 +1464,8 @@
       D.forEach(function (d, i) { if (done[i]) ball(g, gx + gw * d[2] / .25, gy - gh * d[0], 4, CO); });
       if (n === 5) { g.strokeStyle = "#7CFFB2"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx + gw * .22 / .25, gy - gh * 4.2 * .22); g.stroke(); }
     });
-    function shown() { var d = D[cur]; L.say("الارتفاع " + d[0] + " m، والزمن المتوسط " + d[1] + " s، ومربعه " + d[2] + " s².", "ok"); if (!done[cur]) { done[cur] = 1; n++; } menu(); }
-    function menu() { var b = D.map(function (d, i) { return { t: "أسقط من " + d[0] + " m", f: function () { cur = i; t0 = -1; fall = 0; L.btns([]); } }; });
+    function shown() { var d = D[cur]; L.say("الارتفاع " + d[0].toFixed(2) + " m، والزمن المتوسط " + d[1].toFixed(2) + " s، ومربعه " + d[2].toFixed(3) + " s².", "ok"); if (!done[cur]) { done[cur] = 1; n++; } menu(); }
+    function menu() { var b = D.map(function (d, i) { return { t: "أسقط من " + d[0].toFixed(2) + " m", f: function () { cur = i; t0 = -1; fall = 0; L.btns([]); } }; });
       if (n === 5) b = [{ t: "احسب g من الميل", cls: "pri", f: function () {
         L.say("ميل الخط المستقيم يساوي " + nb("0.84 ÷ 0.20 = 4.2") + "، والميل يساوي g ÷ 2، إذن " + nb("g = 2 × 4.2 = 8.4 m/s²") + ". القيمة أقل من 9.81 لأن المغناطيس قد يحتفظ ببعض مغناطيسيته فيتأخر سقوط الكرة ويكون الزمن المسجّل أطول.", "ok");
         L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "في تجربة المؤقت الإلكتروني، ميل منحنى h بدلالة t² يساوي 4.2، فيكون g:", o: ["8.4 m/s²", "2.1 m/s²", "4.2 m/s²"], a: 0, ok: "صحيح. من " + nb("h = ½gt²") + " يكون الميل " + nb("g ÷ 2") + "، إذن " + nb("g = 2 × 4.2 = 8.4 m/s²") + "." }); } }]); } }];
