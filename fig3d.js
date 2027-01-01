@@ -183,7 +183,7 @@
       },
       quiz: function (q) {
         var cap = ov.querySelector(".f3-cap"); ctl.innerHTML = "";
-        cap.innerHTML = '<h4>سؤال من الكتاب</h4><p></p><div class="f3-opts"></div>'; rich(cap.querySelector("p"), q.q);
+        cap.innerHTML = '<h4>' + (q.h || "سؤال من الكتاب") + '</h4><p></p><div class="f3-opts"></div>'; rich(cap.querySelector("p"), q.q);
         q.o.forEach(function (o, i) {
           var b = document.createElement("button"); b.type = "button"; rich(b, o);
           b.onclick = function () { if (i === q.a) { b.className = "ok"; if (q.ok) rich(cap.querySelector("p"), q.ok); [].forEach.call(cap.querySelectorAll(".f3-opts button"), function (x) { x.disabled = true; }); } else { b.className = "no"; b.disabled = true; } };
@@ -1543,7 +1543,7 @@
       var b = [{ t: "◀ س أصغر", f: function () { if (a > -3) { a--; show(); } } }, { t: "س أكبر ▶", f: function () { if (a < 3) { a++; show(); } } }];
       if (n === 7) { b.push({ t: "ما القاعدة؟", cls: "pri", f: function () {
         L.say("قارن الجدول: الميل يساوي الإحداثي السيني مضروبًا في ٢، أي أن ميل منحنى ص = س² عند أي نقطة يساوي ٢س.", "ok");
-        L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "ما ميل منحنى ص = س² عند النقطة التي إحداثيها السيني س = ٥؟", o: ["١٠", "٢٥", "٥"], a: 0, ok: "صحيح. الميل يساوي ٢س، أي ٢ × ٥ = ١٠." }); } }]); } }); }
+        L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ h: "سؤال على الدرس", q: "ما ميل منحنى ص = س² عند النقطة التي إحداثيها السيني س = ٥؟", o: ["١٠", "٢٥", "٥"], a: 0, ok: "صحيح. الميل يساوي ٢س، أي ٢ × ٥ = ١٠." }); } }]); } }); }
       L.btns(b); }
     L.say("حرّك النقطة على منحنى ص = س² من س = −٣ إلى س = ٣، وشاهد المماس وميله عند كل نقطة.");
     show();
@@ -1590,7 +1590,7 @@
       count: function (c, a, n) { cnt.innerHTML = '<span class="p">+ : ' + AR(c) + '/' + AR(n) + '</span><span class="m">− : ' + AR(a) + '/' + AR(n) + '</span>'; },
       finish: function () {
         var q = F.quiz, cap = ov.querySelector(".f3-cap");
-        cap.innerHTML = '<h4>سؤال من الكتاب</h4><p></p><div class="f3-opts"></div>'; rich(cap.querySelector("p"), q.q);
+        cap.innerHTML = '<h4>' + (q.h || "سؤال من الكتاب") + '</h4><p></p><div class="f3-opts"></div>'; rich(cap.querySelector("p"), q.q);
         ov.querySelector(".f3-tool").style.display = "none";
         q.o.forEach(function (o, i) {
           var b = document.createElement("button"); b.type = "button"; rich(b, o);
