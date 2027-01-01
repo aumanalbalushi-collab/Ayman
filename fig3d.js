@@ -1618,6 +1618,82 @@
     L.say("قطاع دائري نصف قطره ١٥ سم. طول القوس = نق × هـ، حيث هـ قياس الزاوية المركزية بالراديان. اختر الزاوية وراقب طول القوس.");
     p1();
   }
+  /* رياضيات متقدمة ١٢) ص ٢٨–٢٩: مساحة القطاع الدائري */
+  function labSector() {
+    var L = shell("جرّب بنفسك: مساحة القطاع الدائري", "مساحة القطاع والمثالان ٦ و٧ · الرياضيات المتقدمة ١٢ ف١ · ص ٢٨–٢٩");
+    var part = 1, th = 0, thl = "", st = 0, seen = {};
+    var A = [[Math.PI / 6, "⟪π|٦⟫", "⟪٢٧π|٤⟫"], [Math.PI / 3, "⟪π|٣⟫", "⟪٢٧π|٢⟫"], [Math.PI / 2, "⟪π|٢⟫", "⟪٨١π|٤⟫"]];
+    L.run(function () {
+      var g = L.g, W = L.W(), H = L.H(), cx = W / 2, i;
+      if (part === 1) {
+        var cy = H * .66, R = Math.min(W * .4, H * .45);
+        if (!th) { txt(g, "اختر الزاوية", cx, cy - 60, 14, "#AFC2E8"); return; }
+        var a0 = -Math.PI / 2 - th / 2, a1 = -Math.PI / 2 + th / 2;
+        g.fillStyle = "rgba(127,178,255,.3)"; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R, a0, a1); g.closePath(); g.fill();
+        g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 2; g.stroke(); ball(g, cx, cy, 5, CO);
+        meter(g, W * .04, H * .04, "٩ سم", "نق"); meter(g, W * .96 - 96, H * .04, thl, "هـ بالراديان");
+        meter(g, W * .5 - 48, H * .04, ar(Math.round(40.5 * th * 100) / 100), "المساحة (سم²)");
+      } else {
+        var cy2 = H * .5, R2 = Math.min(W * .36, H * .3), t = 1.2, b0 = -Math.PI / 2 - t / 2, b1 = -Math.PI / 2 + t / 2;
+        var P0 = [cx + R2 * Math.cos(b0), cy2 + R2 * Math.sin(b0)], P1 = [cx + R2 * Math.cos(b1), cy2 + R2 * Math.sin(b1)];
+        if (st === 4) { g.fillStyle = "rgba(255,138,122,.35)"; g.beginPath(); g.moveTo(P0[0], P0[1]); g.arc(cx, cy2, R2, b0, b0 + 6.2832 - t, true); g.closePath(); g.fill(); }
+        if (st === 1) { g.fillStyle = "rgba(127,178,255,.35)"; g.beginPath(); g.moveTo(cx, cy2); g.arc(cx, cy2, R2, b0, b1); g.closePath(); g.fill(); }
+        if (st === 2) { g.fillStyle = "rgba(255,212,90,.35)"; g.beginPath(); g.moveTo(cx, cy2); g.lineTo(P0[0], P0[1]); g.lineTo(P1[0], P1[1]); g.closePath(); g.fill(); }
+        if (st === 3) { g.fillStyle = "rgba(124,255,178,.4)"; g.beginPath(); g.moveTo(P0[0], P0[1]); g.arc(cx, cy2, R2, b0, b1); g.closePath(); g.fill(); }
+        g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy2, R2, 0, 6.2832); g.stroke();
+        g.beginPath(); g.moveTo(P0[0], P0[1]); g.lineTo(cx, cy2); g.lineTo(P1[0], P1[1]); g.lineTo(P0[0], P0[1]); g.stroke();
+        ball(g, cx, cy2, 5, CO); rtxt(g, "أ", P0[0] - 12, P0[1] - 10, 14, "#fff"); rtxt(g, "ب", P1[0] + 12, P1[1] - 10, 14, "#fff"); rtxt(g, "م", cx, cy2 + 18, 14, "#fff");
+        rtxt(g, "٦ سم", (cx + P1[0]) / 2 + 20, (cy2 + P1[1]) / 2 + 6, 12, "#7FB2FF"); txt(g, "١٫٢", cx, cy2 - 26, 12, "#FFD45A");
+        if (st) meter(g, W * .5 - 48, H * .84, ["", "٢١٫٦", "١٦٫٨", "٤٫٨", "١٠٨٫٣"][st], "سم²");
+      }
+    });
+    function p1() { L.btns(A.map(function (x) { return { t: "هـ = " + x[1], f: function () { th = x[0]; thl = x[1]; seen[x[1]] = 1;
+        L.say("مساحة القطاع = ½ نق² هـ = ½ × ٩² × " + x[1] + " = " + x[2] + " سم² ≈ " + ar(Math.round(40.5 * x[0] * 100) / 100) + " سم².", "ok");
+        if (Object.keys(seen).length === 3) L.btns([{ t: "إلى المثال ٧", cls: "pri", f: p2 }]); } }; })); }
+    var S = [["مساحة القطاع أ م ب", "مساحة القطاع = ½ × ٦² × ١٫٢ = ٢١٫٦ سم²."], ["مساحة المثلث أ م ب", "مساحة المثلث = ½ × ٦ × ٦ × جا ١٫٢ ≈ ١٦٫٨ سم²."], ["القطعة الصغرى", "مساحة القطعة الدائرية الصغرى = مساحة القطاع − مساحة المثلث = ٢١٫٦ − ١٦٫٨ = ٤٫٨ سم²."], ["القطعة الكبرى", "مساحة القطعة الدائرية الكبرى = مساحة الدائرة − القطعة الصغرى = π × ٦² − ٤٫٨ ≈ ١٠٨٫٣ سم²."]];
+    function p2() { part = 2; st = 0; L.say("المثال ٧: دائرة مركزها م ونصف قطرها ٦ سم، و أب وتر فيها، وقياس الزاوية أ م ب = ١٫٢ راديان. احسب المساحات بالترتيب.");
+      nx(); }
+    function nx() { if (st >= 4) { L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ h: "سؤال من الكتاب", q: "أوجد بدلالة π مساحة قطاع دائري نصف قطره ١٢ سم، وقياس زاويته ⟪π|٦⟫:", o: ["١٢π سم²", "٢٤π سم²", "٢π سم²"], a: 0, ok: "صحيح. المساحة = ½ × ١٢² × ⟪π|٦⟫ = ١٢π سم²." }); } }]); return; }
+      L.btns([{ t: S[st][0], f: function () { L.say(S[st][1], "ok"); st++; nx(); } }]); }
+    L.say("قطاع دائري نصف قطره ٩ سم. مساحة القطاع الدائري = ½ نق² هـ، حيث هـ قياس الزاوية بالراديان. اختر الزاوية وراقب المساحة.");
+    p1();
+  }
+  /* رياضيات متقدمة ١٢) ص ٥٤–٥٥: التمثيلان البيانيان لـ ص = جا س، ص = جتا س */
+  function labSinCos() {
+    var L = shell("جرّب بنفسك: من دائرة الوحدة إلى منحنى الجيب وجيب التمام", "التمثيلان البيانيان لـ جا س وجتا س · الرياضيات المتقدمة ١٢ ف١ · ص ٥٤–٥٥");
+    var d = 0, fn = 0, pts = [[0]], N = ["جا", "جتا"];
+    function val(x, f) { var r = x * Math.PI / 180; return f ? Math.cos(r) : Math.sin(r); }
+    L.run(function () {
+      var g = L.g, W = L.W(), H = L.H(), cx = W * .5, cy = H * .25, R = Math.min(W * .22, H * .16), i;
+      g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 1; g.beginPath(); g.moveTo(cx - R - 14, cy); g.lineTo(cx + R + 14, cy); g.moveTo(cx, cy - R - 14); g.lineTo(cx, cy + R + 14); g.stroke();
+      g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, R, 0, 6.2832); g.stroke();
+      var a = d * Math.PI / 180, lx = cx + R * Math.cos(a), ly = cy - R * Math.sin(a);
+      g.strokeStyle = "#FFD45A"; g.beginPath(); g.moveTo(cx, cy); g.lineTo(lx, ly); g.stroke();
+      g.strokeStyle = fn ? "#7FB2FF" : "#FF8A7A"; g.lineWidth = 3; g.beginPath(); if (fn) { g.moveTo(cx, ly); g.lineTo(lx, ly); } else { g.moveTo(lx, cy); g.lineTo(lx, ly); } g.stroke();
+      ball(g, lx, ly, 6, CO); rtxt(g, "ل", lx + 12, ly - 10, 13, "#fff");
+      var gx = W * .1, gw = W * .8, gy = H * .68, gh = H * .14;
+      g.strokeStyle = "rgba(255,255,255,.6)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx + gw, gy); g.moveTo(gx, gy - gh - 10); g.lineTo(gx, gy + gh + 10); g.stroke();
+      for (i = 1; i <= 4; i++) { var tx = gx + gw * i / 4; g.beginPath(); g.moveTo(tx, gy - 4); g.lineTo(tx, gy + 4); g.stroke(); txt(g, ar(90 * i) + "°", tx, gy + 16, 10, "#AFC2E8"); }
+      txt(g, "١", gx - 12, gy - gh, 10, "#AFC2E8"); txt(g, "−١", gx - 14, gy + gh, 10, "#AFC2E8");
+      g.strokeStyle = fn ? "#7FB2FF" : "#FF8A7A"; g.lineWidth = 2.5; g.beginPath();
+      for (var x = 0; x <= d; x += 2) { var px = gx + gw * x / 360, py = gy - gh * val(x, fn); x ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke();
+      ball(g, gx + gw * d / 360, gy - gh * val(d, fn), 5, CO);
+      rtxt(g, "ص = " + N[fn] + " س", gx + gw - 30, gy - gh - 8, 12, fn ? "#7FB2FF" : "#FF8A7A");
+      meter(g, W * .04, H * .04, ar(d) + "°", "س"); meter(g, W * .96 - 96, H * .04, ar(Math.round(val(d, fn) * 100) / 100 || 0), N[fn] + " س");
+    });
+    var K = { 90: ["أكبر قيمة: ١", "ص = صفر عند المحور الأفقي"], 180: ["", ""], 270: ["أصغر قيمة: −١", ""] };
+    function msg() { var v = Math.round(val(d, fn) * 100) / 100 || 0, t = N[fn] + " " + ar(d) + "° = " + ar(v) + ". ";
+      if (!fn) t += d === 90 ? "هذه أكبر قيمة للجيب." : d === 270 ? "هذه أصغر قيمة للجيب." : d === 180 || d === 360 ? "النقطة ل على المحور الأفقي." : "";
+      else t += d === 0 || d === 360 ? "هذه أكبر قيمة لجيب التمام." : d === 180 ? "هذه أصغر قيمة لجيب التمام." : d === 90 || d === 270 ? "النقطة ل على المحور الرأسي." : "";
+      return t; }
+    function ctl() { if (d >= 360) { if (!fn) { L.say("اكتملت دورة كاملة. الجيب: يزداد من ٠ إلى ١، ثم يتناقص إلى −١، ثم يزداد إلى ٠. ارتفاع ل عن المحور الأفقي يساوي جا س.", "ok");
+          L.btns([{ t: "ارسم ص = جتا س", cls: "pri", f: function () { fn = 1; d = 0; L.say("الآن إزاحة ل عن المحور الرأسي تساوي جتا س. أدر النقطة ل."); ctl(); } }]); }
+        else { L.say("دالتا الجيب وجيب التمام دوريتان: تتكرران كل ٣٦٠° (أو ٢π)، وسعة كل منهما ١، ومداهما −١ ≤ ص ≤ ١.", "ok");
+          L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "سعة الدالة ص = جا س تساوي:", o: ["١", "٢", "٣٦٠°"], a: 0, ok: "صحيح. السعة نصف الفرق بين القيمة العظمى ١ والقيمة الصغرى −١، أي ١." }); } }]); } return; }
+      L.btns([{ t: "أدر ل بمقدار ٣٠° ▶", f: function () { d += 30; L.say(msg(), "ok"); ctl(); } }]); }
+    L.say("النقطة ل تتحرك على دائرة الوحدة، وإحداثياتها (جتا س، جا س). أدرها وراقب كيف يرتسم منحنى ص = جا س.");
+    ctl();
+  }
   /* رياضيات تطبيقية ١٢) ص ٢٢ و٢٥: الدالة الأسية الطبيعية */
   function labExpE() {
     var L = shell("جرّب بنفسك: الدالة الأسية للأساس الطبيعي هـ", "الدالة الأسية الطبيعية · الرياضيات التطبيقية ١٢ ف١ · ص ٢٢ و٢٥");
@@ -1641,7 +1717,7 @@
     L.say("الدالة الأسية الطبيعية د(س) = هـ⟨س⟩، حيث هـ عدد أويلر. حرّك النقطة وشاهد قيمة الدالة.");
     show();
   }
-  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul, res: labRes, kir: labKir, emf: labEmf, div: labDiv, capq: labCapQ, capw: labCapW, capc: labCapC, capd: labCapD, magf: labMagF, motor: labMotor, flux: labFlux, fara: labFaraday, cross: labCross, pcr: labPCR, gel: labGel, glu: labGlu, wpot: labWaterPot, kup: labKUptake, chrom: labChrom, engel: labEngel, mag: labMag, sav: labSAV, photom: labPhotoM, aciddep: labAcidDep, pair: labPair, trans: labTrans, axon: labAxon, brake: labBrake, gtimer: labGTimer, throwup: labThrow, fma: labFma, tangent: labTangent, expe: labExpE, radian: labRadian, arc: labArc };
+  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul, res: labRes, kir: labKir, emf: labEmf, div: labDiv, capq: labCapQ, capw: labCapW, capc: labCapC, capd: labCapD, magf: labMagF, motor: labMotor, flux: labFlux, fara: labFaraday, cross: labCross, pcr: labPCR, gel: labGel, glu: labGlu, wpot: labWaterPot, kup: labKUptake, chrom: labChrom, engel: labEngel, mag: labMag, sav: labSAV, photom: labPhotoM, aciddep: labAcidDep, pair: labPair, trans: labTrans, axon: labAxon, brake: labBrake, gtimer: labGTimer, throwup: labThrow, fma: labFma, tangent: labTangent, expe: labExpE, radian: labRadian, arc: labArc, sector: labSector, sincos: labSinCos };
 
   /* ===== الواجهة: الطالب يسحب الماء ويختار الطرف، ثم سؤال، ثم العودة ===== */
   function open(id) {
