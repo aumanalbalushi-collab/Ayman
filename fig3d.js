@@ -1826,9 +1826,9 @@
       g.strokeStyle = a < 0 ? "#7FB2FF" : "#FFD45A"; g.lineWidth = 2; g.beginPath();
       var steps = 60; for (i = 0; i <= steps; i++) { var th = cur * i / steps, rr = R * .35 + Math.abs(th) * 4; i ? g.lineTo(cx + rr * Math.cos(th), cy - rr * Math.sin(th)) : g.moveTo(cx + rr, cy); } g.stroke();
       var ex = cx + R * Math.cos(cur), ey = cy - R * Math.sin(cur);
-      if (e >= 1) { var ed = Math.atan2(Math.sin(cur), Math.cos(cur)), ax = Math.abs(Math.cos(ed)) , ref = Math.atan2(Math.abs(Math.sin(ed)), ax), side = Math.cos(ed) >= 0 ? 0 : Math.PI, up = Math.sin(ed) >= 0 ? 1 : -1;
-        var a0 = side === 0 ? 0 : Math.PI, a1 = side === 0 ? ed : ed; g.fillStyle = "rgba(229,72,77,.75)"; g.beginPath(); g.moveTo(cx, cy);
-        g.arc(cx, cy, R * .22, -a0, -ed, (side === 0) === (up > 0)); g.closePath(); g.fill(); }
+      if (e >= 1) { var ed = Math.atan2(Math.sin(cur), Math.cos(cur)), axs = Math.cos(ed) >= 0 ? 0 : Math.PI, scr = -ed, del = scr - axs;
+        while (del > Math.PI) del -= 2 * Math.PI; while (del < -Math.PI) del += 2 * Math.PI;
+        g.fillStyle = "rgba(229,72,77,.75)"; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R * .22, axs, axs + del, del < 0); g.closePath(); g.fill(); }
       g.strokeStyle = "#fff"; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, cy); g.lineTo(ex, ey); g.stroke(); ball(g, ex, ey, 6, CN); rtxt(g, "ل", ex + 12, ey - 10, 13, "#fff"); rtxt(g, "و", cx - 10, cy + 14, 12, "#fff");
       meter(g, W * .04, H * .72, A[k][1], "الزاوية"); if (e >= 1) meter(g, W * .96 - 96, H * .72, A[k][2], "الزاوية الحادة");
     });
