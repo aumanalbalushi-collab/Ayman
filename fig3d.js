@@ -1764,7 +1764,7 @@
       if (Math.abs(m) > 1e-9) { g.strokeStyle = "#FFD45A"; g.beginPath(); g.moveTo(X(x0 - 3), Y(y0 + 3 / m)); g.lineTo(X(x0 + 3), Y(y0 - 3 / m)); g.stroke(); }
       g.restore();
       ball(g, X(x0), Y(y0), 6, CO);
-      rtxt(g, "المماس", gx + 40, gy + gh + 16, 12, "#4CC27A"); rtxt(g, "العمودي", gx + 110, gy + gh + 16, 12, "#FFD45A"); rtxt(g, "ص = ٢س² + ⁸⁄س² − ٩", gx + gw - 70, gy + gh + 16, 12, "#B07CF0");
+      rtxt(g, "المماس", gx + 40, gy + gh + 16, 12, "#4CC27A"); rtxt(g, "العمودي", gx + 110, gy + gh + 16, 12, "#FFD45A"); rtxt(g, "ص = ٢س² + ٨س⁻² − ٩", gx + gw - 70, gy + gh + 16, 12, "#B07CF0");
       meter(g, W * .04, H * .76, r2(m), "ميل المماس (م)"); meter(g, W * .96 - 96, H * .76, r2(-1 / m), "ميل العمودي");
     });
     function btns() { L.btns(X0.map(function (v) { return { t: "س = " + ar(v), f: function () { x0 = v; seen[v] = 1; var m = d(v), y = f(v);
