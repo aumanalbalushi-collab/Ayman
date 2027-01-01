@@ -29,7 +29,7 @@ export default async function handler(req, res) {
     const prev = daily?.candles.at(-2)?.c;
     if (!data) throw new Error("empty");
     if (prev) data.meta.regularMarketChangePercent = (data.meta.regularMarketPrice / prev - 1) * 100;
-    res.setHeader("cache-control", "s-maxage=30, stale-while-revalidate=60");
+    res.setHeader("cache-control", "s-maxage=10, stale-while-revalidate=30");
     return res.status(200).json(data);
   } catch {
     return res.status(502).json({ error: "upstream" });

@@ -70,7 +70,7 @@ function loadQuotes(list = ASSETS) {
       .then(() => { busy.delete(a.id); paint(a.id); });
   }
 }
-// الكريبتو والذهب كل 5 ثوانٍ، والأسهم كل دقيقة (خادم التطبيق)
+// الكريبتو والذهب كل 5 ثوانٍ، والأسهم كل دقيقة، والسهم المفتوح كل 10 ثوانٍ
 const due = (stocks) => (open ? [open] : ASSETS).filter((a) => (a.group === "stocks") === stocks);
 
 async function show() {
@@ -157,6 +157,7 @@ addEventListener("hashchange", show);
 // يعيد المحاولة من نفسه: كل دقيقة، وعند رجوع الإنترنت أو العودة للصفحة
 const refresh = () => { if (document.hidden) return; loadQuotes(); show(); };
 setInterval(() => { if (!document.hidden) loadQuotes(due(false)); }, 5000);
+setInterval(() => { if (!document.hidden && open?.group === "stocks") loadQuotes([open]); }, 10000); // السهم المفتوح أسرع
 setInterval(() => { if (!document.hidden) { loadQuotes(due(true)); show(); } }, 60000); // والشموع الجديدة
 addEventListener("online", refresh);
 document.addEventListener("visibilitychange", refresh);
