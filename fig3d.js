@@ -1440,7 +1440,7 @@
       g.strokeStyle = "#FFD45A"; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(x0, y + 46); g.lineTo(xw, y + 46); g.stroke(); g.setLineDash([]); txt(g, "18 m", (x0 + xw) / 2, y + 58, 11, "#FFD45A");
       meter(g, W / 2 - 48, H * .1, v.toFixed(1), "m/s");
     });
-    function fin() { L.say(nb("السرعة الابتدائية 15 m/s، والنهائية صفر، والمسافة 18 m. من المعادلة v² = u² + 2as: a = (0 − 15²) ÷ (2 × 18) = −6.25 m/s²")+"، أي نحو " + nb("−6.3 m/s²") + ". الإشارة السالبة تعني أن الدراجة تتباطأ.", "ok");
+    function fin() { L.say("السرعة الابتدائية 15 m/s، والنهائية صفر، والمسافة 18 m. من المعادلة " + nb("v² = u² + 2as") + " يكون " + nb("a = (0 − 15²) ÷ (2 × 18)") + "، أي " + nb("−6.25 m/s²") + "، ونحو " + nb("−6.3 m/s²") + ". الإشارة السالبة تعني أن الدراجة تتباطأ.", "ok");
       L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "دراجة سرعتها 15 m/s توقفت تمامًا بعد أن قطعت 18 m. تسارعها:", o: ["−6.3 m/s²", "+6.3 m/s²", "−0.83 m/s²"], a: 0, ok: "صحيح. " + nb("a = −225 ÷ 36 = −6.25 m/s²") + "، أي نحو " + nb("−6.3 m/s²") + "." }); } }]); }
     L.say("سائق دراجة يتحرك بسرعة 15 m/s، ويضغط على المكابح ليتوقف قبل الجدار الذي يبعد عنه 18 m. اضغط المكابح وراقب السرعة.");
     L.btns([{ t: "اضغط المكابح", f: function () { st = 1; t0 = -1; L.btns([]); } }]);
@@ -1480,12 +1480,12 @@
     var st = 0, t0 = -1, t = 0;
     L.run(function (tt) {
       var g = L.g, W = L.W(), H = L.H(), base = H * .75, sc = H * .6 / 22, x = W * .5, y;
-      if (st === 1) { if (t0 < 0) t0 = tt; t = Math.min(4.08, (tt - t0) * 1.2); if (t >= 4.08) { st = 2; fin(); } }
-      var s = 20 * t - 4.905 * t * t, v = 20 - 9.81 * t;
+      if (st === 1) { if (t0 < 0) t0 = tt; t = Math.min(40 / 9.81, (tt - t0) * 1.2); if (t >= 40 / 9.81) { st = 2; fin(); } }
+      var s = Math.max(0, 20 * t - 4.905 * t * t), v = 20 - 9.81 * t;
       g.fillStyle = "#6B5A45"; g.fillRect(x + 20, base, W * .4, H * .2); rtxt(g, "قمة الجرف", x + 20 + W * .2, base + 16, 11, "#F3EFE2");
-      g.strokeStyle = "rgba(255,212,90,.5)"; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(x - 60, base - 20.4 * sc); g.lineTo(x + 60, base - 20.4 * sc); g.stroke(); g.setLineDash([]);
-      if (st >= 1 && t > 2.03) txt(g, "20.4 m", x + 80, base - 20.4 * sc, 11, "#FFD45A");
-      ball(g, x, base - s * sc - 6, 7, CO);
+      g.strokeStyle = "rgba(255,212,90,.5)"; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(x - 20, base - 20.4 * sc); g.lineTo(x + 90, base - 20.4 * sc); g.stroke(); g.setLineDash([]);
+      if (st >= 1 && t > 2.03) txt(g, "20.4 m", x + 116, base - 20.4 * sc, 11, "#FFD45A");
+      ball(g, x + 34, base - s * sc - 7, 7, CO);
       meter(g, W * .06, H * .1, s.toFixed(1), "s (m)"); meter(g, W * .06, H * .1 + 56, (v < -0.05 ? "\u2212" : "") + Math.abs(v).toFixed(1), "v (m/s)"); meter(g, W * .06, H * .1 + 112, t.toFixed(1), "t (s)");
     });
     function fin() { L.say("في أعلى نقطة صارت السرعة صفرًا. من " + nb("v² = u² + 2as") + ": نقسم " + nb("400 ÷ 19.62") + " فيكون الارتفاع " + nb("20.4 m") + "، أي نحو " + nb("20 m") + ". وعاد الحجر إلى نقطة الانطلاق بعد " + nb("4.1 s") + ".", "ok");
