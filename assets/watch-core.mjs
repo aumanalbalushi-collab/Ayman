@@ -69,3 +69,11 @@ export function newsWarning(events, now = Date.now()) {
   const ms = next.startsAt - now;
   return { title: next.title, at: next.startsAt, near: ms <= 30 * 60000, hours: Math.round(ms / 36e5) };
 }
+
+// خلاصة مجمّعة: تتفق فقط إذا وافق الفني 4 مدارس على الأقل، دون شمعة معاكسة ولا خبر قريب
+export function verdict({ direction, bulls, bears, patterns, news }) {
+  const side = direction === "long" && bulls >= 4 ? "long" : direction === "short" && bears >= 4 ? "short" : null;
+  const against = side && patterns.some((p) => p.bias !== "neutral" && p.bias !== side);
+  const why = news?.near ? "خبر قوي قريب" : !side ? "الفني والمدارس غير متفقين" : against ? "الشمعة الأخيرة تعاكس" : null;
+  return { side: why ? null : side, why };
+}

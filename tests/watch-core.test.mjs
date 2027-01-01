@@ -69,3 +69,13 @@ test("news warning: near event blocks entry, same-day event is announced, otherw
   assert.equal(newsWarning(ev(20, "low"), now), null);
   assert.equal(newsWarning(undefined, now), null);
 });
+
+test("verdict agrees only when technical, schools and candle do not conflict and no news is near", async () => {
+  const { verdict } = await import("../assets/watch-core.mjs");
+  const base = { direction: "long", bulls: 4, bears: 0, patterns: [], news: null };
+  assert.equal(verdict(base).side, "long");
+  assert.equal(verdict({ ...base, bears: 4, bulls: 1, direction: "short" }).side, "short");
+  assert.equal(verdict({ ...base, bulls: 2 }).side, null);
+  assert.equal(verdict({ ...base, patterns: [{ bias: "short" }] }).side, null);
+  assert.equal(verdict({ ...base, news: { near: true } }).side, null);
+});

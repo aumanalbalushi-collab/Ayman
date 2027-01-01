@@ -1,0 +1,34 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+const { resolve, closeAt, summary } = await import("../assets/paper.mjs");
+
+const t = { at: 100, side: "long", entry: 100, stop: 98, target: 104, cost: 0 };
+const k = (at, o, h, l) => ({ t: at, o, h, l, c: o });
+test("candles before the entry are ignored; target wins, stop loses, both = loss", () => {
+  assert.equal(resolve(t, [k(50, 100, 200, 1), k(160, 100, 101, 99)]), null);
+  assert.equal(resolve(t, [k(160, 100, 104, 99)]).r, 2);
+  assert.equal(resolve(t, [k(160, 100, 101, 98)]).r, -1);
+  assert.equal(resolve(t, [k(160, 100, 105, 97)]).r, -1);
+  assert.equal(resolve({ ...t, side: "short", stop: 102, target: 96 }, [k(160, 100, 101, 95)]).r, 2);
+});
+test("gap beyond the stop costs more than 1R; spread is subtracted", () => {
+  assert.equal(resolve(t, [k(160, 96, 97, 95)]).r, -2);
+  assert.equal(resolve({ ...t, cost: 0.001 }, [k(160, 100, 104, 99)]).r, 1.95);
+});
+test("manual close uses the current price", () => {
+  assert.equal(closeAt(t, 101).r, 0.5);
+});
+test("summary counts closed trades and names the worst group only with 5 or more", () => {
+  const done = (id, r) => ({ id, tf: "5m", at: new Date(2027, 0, 1, 9).getTime(), r });
+  const s = summary([...Array(5).fill(done("XAU", -1)), done("BTC", 2), { id: "ETH", tf: "5m", at: 0 }]);
+  assert.equal(s.count, 6);
+  assert.equal(s.wins, 1);
+  assert.equal(s.per100, -300);
+  assert.equal(s.worst.asset.key, "XAU");
+  assert.equal(summary([done("BTC", -1)]).worst.asset, null);
+});
+test("today's result adds only trades closed today", async () => {
+  const { todayR } = await import("../assets/paper.mjs");
+  const now = new Date(2027, 0, 5, 15).getTime(), yesterday = now - 864e5;
+  assert.equal(todayR([{ r: -1, closed: now - 6e4 }, { r: -2, closed: now - 36e5 }, { r: -1, closed: yesterday }, { at: now }], now), -3);
+});

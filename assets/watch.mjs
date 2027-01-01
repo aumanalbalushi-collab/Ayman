@@ -1,6 +1,6 @@
 import { ASSETS, candles, quote } from "./data.mjs";
 import { analyzeTimeframe, formatPrice } from "./analyst.mjs?v=gt-v33";
-import { filterAssets, toggleFav, sortByFav, changePct, linePath, tvUrl, aiPrompt, tradeLinks, newsWarning } from "./watch-core.mjs";
+import { filterAssets, toggleFav, sortByFav, changePct, linePath, tvUrl, aiPrompt, tradeLinks, newsWarning, verdict } from "./watch-core.mjs";
 import { chips } from "./chips.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -114,7 +114,7 @@ async function show() {
     const c = await candles(a, tf);
     if (a !== open || tf !== $("tf").value) return; // اختار المستخدم غيره أثناء التحميل
     const when = new Date(c.at(-1).t).toLocaleString("ar-OM", tf === "1d" ? { dateStyle: "medium" } : { dateStyle: "short", timeStyle: "short" });
-    const expanded = $("analysis").querySelector("details")?.open;
+    const expanded = [...$("analysis").querySelectorAll("details")].map((d) => d.open);
     $("analysis").replaceChildren();
     $("price").replaceChildren("آخر شمعة مغلقة ", el("strong", formatPrice(c.at(-1).c)), ` · ${when}`, c.stale ? el("span", ` · 🕓 محفوظ منذ ${new Date(c.stale).toLocaleString("ar-OM")} لتعذر المصدر`, "block") : "", c.note ? el("span", ` · ${c.note}`, "block") : "");
     const line = linePath(c.slice(-120).map((k) => k.c), 600, 220);
@@ -124,15 +124,32 @@ async function show() {
     if (!r) return void $("analysis").append(el("p", "الشموع المتاحة أقل من 60، فلا تحليل."));
     const dir = { long: "يميل للصعود", short: "يميل للهبوط", neutral: "محايد" }[r.direction];
     const levels = (list) => list.slice(0, 2).map((v) => formatPrice(v.level)).join(" · ") || "—";
-    const reasons = el("ul");
-    reasons.append(...r.parts.map((p) => el("li", p.reason)));
-    const more = el("details");
-    more.append(el("summary", "لماذا؟"), reasons);
-    more.open = !!expanded;
+    const fold = (title, ...nodes) => { const d = el("details"); d.append(el("summary", title), ...nodes); return d; };
+    const list = (items) => { const u = el("ul"); u.append(...items.map((t) => el("li", t))); return u; };
+    // كل معلومة تظهر مرة واحدة: الخلاصة ظاهرة، وما عداها داخل «التفاصيل»
+    const v = verdict({ direction: r.direction, ...r.strategies, patterns: r.patterns, news: newsWarning(events) });
+    const word = { long: "صعود", short: "هبوط" };
+    const more = fold("التفاصيل: لماذا؟ والمدارس", list([...r.parts.map((p) => p.reason), ...r.strategies.strategies.map((x) => `${x.name}: ${x.verdict} — ${x.note}`)]));
+    const rules = fold("قواعد قبل أي صفقة", list([
+      "ضع وقف الخسارة مع الدخول ولا تبعده.",
+      "خاطر بـ 1% من رصيدك، وتوقف بعد خسارة 3% في اليوم.",
+      "اجعل الهدف ضعف الوقف على الأقل.",
+      "لا تدخل عكس اتجاه فريم الساعة.",
+      "انتظر إغلاق الشمعة قبل الحكم على نمطها.",
+      "لا تدخل قبيل خبر قوي (الفائدة، الوظائف، التضخم).",
+      "لا تضاعف الحجم لتعويض خسارة.",
+    ]));
+    [more, rules].forEach((d, i) => { d.open = !!expanded[i]; });
     $("analysis").append(
-      el("h2", `${dir} — ${r.strength} (${r.score})`, tone(r.score)),
-      el("p", `الدعم: ${levels(r.supports)}`), el("p", `المقاومة: ${levels(r.resistances)}`), more,
+      el("h2", v.side ? `الخلاصة: الأدلة متفقة على ال${word[v.side]}` : `الخلاصة: انتظر — ${v.why}`, v.side === "long" ? "pass" : v.side === "short" ? "block" : ""),
+      el("p", `الاتجاه: ${dir} — ${r.strength} (${r.score}) · المدارس: ${r.strategies.bulls} صعود و${r.strategies.bears} هبوط من ${r.strategies.total}`, tone(r.score)),
+      el("p", `الشمعة: ${r.patterns.map((x) => x.name).join("، ") || "لا نمط واضح"}`),
+      el("p", `الدعم: ${levels(r.supports)} · المقاومة: ${levels(r.resistances)}`),
+      more, rules,
     );
+    const about = a.group === "stocks" ? ["أرباح الشركة وتقييمها (Yahoo)", `https://finance.yahoo.com/quote/${encodeURIComponent(a.symbol)}/key-statistics/`]
+      : a.group === "crypto" ? ["معلومات المشروع (CoinGecko)", `https://www.coingecko.com/en/search?query=${encodeURIComponent(a.id)}`] : null;
+    if (about) $("analysis").append(Object.assign(el("a", `التحليل الأساسي: ${about[0]}`), { href: about[1], target: "_blank", rel: "noopener" }));
     prompt = aiPrompt(a, $("tf").selectedOptions[0].text, {
       date: when, price: formatPrice(c.at(-1).c), change: signed(changePct(c)), verdict: `${dir} — ${r.strength}`,
       supports: levels(r.supports), resistances: levels(r.resistances), reasons: r.parts.map((p) => p.reason),
