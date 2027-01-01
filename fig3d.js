@@ -183,7 +183,7 @@
       },
       quiz: function (q) {
         var cap = ov.querySelector(".f3-cap"); ctl.innerHTML = "";
-        cap.innerHTML = '<h4>' + (q.h || "سؤال من الكتاب") + '</h4><p></p><div class="f3-opts"></div>'; rich(cap.querySelector("p"), q.q);
+        cap.innerHTML = '<h4>' + (q.h || "سؤال على الدرس") + '</h4><p></p><div class="f3-opts"></div>'; rich(cap.querySelector("p"), q.q);
         q.o.forEach(function (o, i) {
           var b = document.createElement("button"); b.type = "button"; rich(b, o);
           b.onclick = function () { if (i === q.a) { b.className = "ok"; if (q.ok) rich(cap.querySelector("p"), q.ok); [].forEach.call(cap.querySelectorAll(".f3-opts button"), function (x) { x.disabled = true; }); } else { b.className = "no"; b.disabled = true; } };
@@ -595,7 +595,7 @@
     function bad() { L.say("أعد الجمع مع الانتباه للإشارات.", "bad"); }
     function lat() {
       L.say("ΔH₁ = +432 kJ/mol. ΔH⦵f لفلوريد الليثيوم = −617 kJ/mol. وفق قانون هس: ΔH⦵latt = ΔH⦵f − ΔH₁ = ؟", "ok");
-      L.btns([{ t: "−1049 kJ/mol", f: function () { fin = 2; L.say("صحيح: ΔH⦵latt = (−617) − (+432) = −1049 kJ/mol.", "ok"); L.btns([{ t: "إلى السؤال", f: function () { L.quiz({ q: "احسب طاقة الشبكة البلورية لكلوريد الصوديوم: ΔH⦵f = −411، ΔH⦵at[Na] = +107، ΔH⦵at[½Cl₂] = +122، IE₁[Na] = +496، EA₁[Cl] = −348 (kJ/mol)", o: ["−788 kJ/mol", "−34 kJ/mol", "+788 kJ/mol"], a: 0, ok: "صحيح: ΔH₁ = 107 + 496 + 122 − 348 = +377 kJ/mol، ومنها ΔH⦵latt = −411 − 377 = −788 kJ/mol." }); } }]); } },
+      L.btns([{ t: "−1049 kJ/mol", f: function () { fin = 2; L.say("صحيح: ΔH⦵latt = (−617) − (+432) = −1049 kJ/mol.", "ok"); L.btns([{ t: "إلى السؤال", f: function () { L.quiz({ h: "سؤال من الكتاب", q: "احسب طاقة الشبكة البلورية لكلوريد الصوديوم: ΔH⦵f = −411، ΔH⦵at[Na] = +107، ΔH⦵at[½Cl₂] = +122، IE₁[Na] = +496، EA₁[Cl] = −348 (kJ/mol)", o: ["−788 kJ/mol", "−34 kJ/mol", "+788 kJ/mol"], a: 0, ok: "صحيح: ΔH₁ = 107 + 496 + 122 − 348 = +377 kJ/mol، ومنها ΔH⦵latt = −411 − 377 = −788 kJ/mol." }); } }]); } },
                 { t: "−185 kJ/mol", f: bad }, { t: "+1049 kJ/mol", f: bad }]);
     }
     L.run(function () {
@@ -917,7 +917,7 @@
     var R1 = 200, R2 = 200, seen = {};
     function vo() { return R2 / (R1 + R2) * 6.0; }
     function ctl() { L.btns([100, 200, 400, 600].map(function (x) { return { t: "R₂ = " + x + " Ω", f: function () { R2 = x; seen[x] = 1; L.say("V_out = (R₂ / (R₁ + R₂)) × V_in = (" + x + " / " + (200 + x) + ") × 6.0 = " + vo().toFixed(1) + " V.", "ok");
-      if (Object.keys(seen).length >= 3) L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "في الدائرة (أ) من الشكل ٣-٢٦: V_in = 6.0 V، وR₁ = R₂ = 200 Ω. ما قيمة V_out؟", o: ["3.0 V", "6.0 V", "1.5 V"], a: 0, ok: "صحيح. المقاومتان متساويتان، فيتوزّع فرق الجهد بينهما بالتساوي: V_out = 3.0 V، وهو نصف الجهد الكلي." }); } }, { t: "قيمة أخرى", f: ctl }]); else ctl(); } }; })); }
+      if (Object.keys(seen).length >= 3) L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ h: "سؤال من الكتاب", q: "في الدائرة (أ) من الشكل ٣-٢٦: V_in = 6.0 V، وR₁ = R₂ = 200 Ω. ما قيمة V_out؟", o: ["3.0 V", "6.0 V", "1.5 V"], a: 0, ok: "صحيح. المقاومتان متساويتان، فيتوزّع فرق الجهد بينهما بالتساوي: V_out = 3.0 V، وهو نصف الجهد الكلي." }); } }, { t: "قيمة أخرى", f: ctl }]); else ctl(); } }; })); }
     L.run(function () {
       var g = L.g, W = L.W(), H = L.H(), xl = W * .1, x = W * .32, y0 = H * .14, y1 = H * .8, ym = (y0 + y1) / 2;
       g.strokeStyle = "#D7A649"; g.lineWidth = 3; g.beginPath(); g.moveTo(xl, y0); g.lineTo(x, y0); g.lineTo(x, y1); g.lineTo(xl, y1); g.lineTo(xl, y0); g.stroke();
@@ -936,7 +936,7 @@
     var L = shell("جرّب بنفسك: اشحن المكثف", "السعة الكهربائية والمثال ١ · فيزياء ١٢ ف١ · ص ١٢٠");
     var C = 5.0, V = 0, seen = {};
     function ctl() { L.btns([3.0, 6.0, 9.0].map(function (v) { return { t: "V = " + v.toFixed(1) + " V", f: function () { V = v; seen[v] = 1; L.say("الشحنة Q = CV = 5.0 mF × " + v.toFixed(1) + " V = " + (C * v).toFixed(0) + " mC. إذا ضاعفت فرق الجهد تضاعفت الشحنة.", "ok");
-      if (Object.keys(seen).length >= 3) L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "مكثف سعته 5.0 mF يخزّن شحنة مقدارها 45 mC. احسب فرق الجهد الكهربائي بين لوحيه:", o: ["9.0 V", "225 V", "0.11 V"], a: 0, ok: "صحيح. V = Q / C = (45 × 10⁻³) ÷ (5.0 × 10⁻³) = 9.0 V." }); } }]); else ctl(); } }; })); }
+      if (Object.keys(seen).length >= 3) L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ h: "سؤال من الكتاب", q: "مكثف سعته 5.0 mF يخزّن شحنة مقدارها 45 mC. احسب فرق الجهد الكهربائي بين لوحيه:", o: ["9.0 V", "225 V", "0.11 V"], a: 0, ok: "صحيح. V = Q / C = (45 × 10⁻³) ÷ (5.0 × 10⁻³) = 9.0 V." }); } }]); else ctl(); } }; })); }
     L.run(function () {
       var g = L.g, W = L.W(), H = L.H(), cx = W / 2, y0 = H * .14, h = H * .5, n = Math.round(V * 2), i;
       g.fillStyle = "#9AA7B8"; g.fillRect(cx - 50, y0, 10, h); g.fillRect(cx + 40, y0, 10, h);
@@ -971,7 +971,7 @@
     var mode = 0, seen = {};
     function pick(m) { mode = m; seen[m] = 1; if (m === 1) L.say("على التوازي: C = C₁ + C₂ = 300 + 600 = 900 μF. السعة المكافئة أكبر من أكبر سعة.", "ok"); else L.say("على التوالي: 1/C = 1/C₁ + 1/C₂ = 1/300 + 1/600 = 0.005 μF⁻¹، إذن C = 200 μF. السعة المكافئة أقل من أي من السعتين.", "ok"); ctl(); }
     function ctl() { var b = [{ t: "على التوازي", f: function () { pick(1); } }, { t: "على التوالي", f: function () { pick(2); } }];
-      if (seen[1] && seen[2]) b.push({ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "مكثفان سعتاهما 300 μF و 600 μF موصلان على التوالي. السعة المكافئة لهما:", o: ["200 μF", "900 μF", "450 μF"], a: 0, ok: "صحيح. 1/C = 1/300 + 1/600 = 0.005 μF⁻¹، فتكون C = 200 μF." }); } }); L.btns(b); }
+      if (seen[1] && seen[2]) b.push({ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ h: "سؤال من الكتاب", q: "مكثفان سعتاهما 300 μF و 600 μF موصلان على التوالي. السعة المكافئة لهما:", o: ["200 μF", "900 μF", "450 μF"], a: 0, ok: "صحيح. 1/C = 1/300 + 1/600 = 0.005 μF⁻¹، فتكون C = 200 μF." }); } }); L.btns(b); }
     L.run(function () {
       var g = L.g, W = L.W(), H = L.H(), cx = W / 2, cy = H * .38;
       function cap(x, y, lb) { g.fillStyle = "#0C1B3A"; g.fillRect(x - 14, y - 22, 28, 44); g.fillStyle = "#fff"; g.fillRect(x - 7, y - 20, 4, 40); g.fillRect(x + 3, y - 20, 4, 40); txt(g, lb, x, y - 34, 12, "#FFD45A"); }
@@ -1016,7 +1016,7 @@
     function F() { return par ? 0 : .06 * I * 2.5; }
     function ctl() { var b = [0.10, 0.20, 0.40].map(function (x) { return { t: "I = " + x.toFixed(2) + " A", f: function () { I = x; par = false; seen[x] = 1; L.say("السلك بزاوية قائمة مع المجال: F = BIL = 0.060 T × " + x.toFixed(2) + " A × 2.50 m = " + F().toFixed(3) + " N. إذا ضاعفت التيار تضاعفت القوة.", "ok"); ctl(); } }; });
       b.push({ t: "ضع السلك موازيًا للمجال", f: function () { par = true; seen.p = 1; L.say("السلك موازٍ للمجال المغناطيسي: لا توجد قوة تؤثر عليه (الشكل ٥-١٧). المعادلة F = BIL تُستخدم فقط عندما يكون المجال بزاوية قائمة مع التيار.", "ok"); ctl(); } });
-      if (seen.p && Object.keys(seen).length >= 3) b.push({ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "يتدفق تيار كهربائي شدته 0.20 A في سلك طوله 2.50 m موضوع بزاوية قائمة مع مجال مغناطيسي كثافة فيضه 0.060 T. القوة المؤثرة على السلك:", o: ["0.030 N", "0.30 N", "0.0030 N"], a: 0, ok: "صحيح. F = BIL = 0.060 × 0.20 × 2.50 = 0.030 N." }); } });
+      if (seen.p && Object.keys(seen).length >= 3) b.push({ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ h: "سؤال من الكتاب", q: "يتدفق تيار كهربائي شدته 0.20 A في سلك طوله 2.50 m موضوع بزاوية قائمة مع مجال مغناطيسي كثافة فيضه 0.060 T. القوة المؤثرة على السلك:", o: ["0.030 N", "0.30 N", "0.0030 N"], a: 0, ok: "صحيح. F = BIL = 0.060 × 0.20 × 2.50 = 0.030 N." }); } });
       L.btns(b); }
     L.run(function (t) {
       var g = L.g, W = L.W(), H = L.H(), y, x;
@@ -1057,7 +1057,7 @@
     var L = shell("جرّب بنفسك: الفيض المغناطيسي", "المثال ٣ والشكل ٥-٣٢ · فيزياء ١٢ ف١ · ص ١٦٠");
     var th = 0, seen = {}, val = { 0: "2.0 × 10⁻⁴", 60: "1.0 × 10⁻⁴", 90: "0" };
     function ctl() { var b = [0, 60, 90].map(function (d) { return { t: "θ = " + d + "°", f: function () { th = d; seen[d] = 1; L.say("الفيض Φ = BA cos θ = 2.0 × 10⁻³ T × 0.10 m² × cos " + d + "° = " + val[d] + " Wb.", "ok"); ctl(); } }; });
-      if (Object.keys(seen).length >= 3) b.push({ t: "احسب الفيض الكلي", cls: "pri", f: function () { th = 0; L.say("عند θ = 0°: الفيض المغناطيسي الكلي NΦ = 2.0 × 10⁻⁴ Wb × 250 = 5.0 × 10⁻² Wb.", "ok"); L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "ملف حلزوني مساحة مقطعه 0.10 m²، وعدد لفاته 250، يخترقه عموديًا مجال كثافة فيضه 2.0 × 10⁻³ T. الفيض المغناطيسي الكلي:", o: ["5.0 × 10⁻² Wb", "2.0 × 10⁻⁴ Wb", "5.0 × 10⁻⁵ Wb"], a: 0, ok: "صحيح. Φ = BA = 2.0 × 10⁻⁴ Wb، والفيض الكلي NΦ = 2.0 × 10⁻⁴ × 250 = 5.0 × 10⁻² Wb." }); } }]); } });
+      if (Object.keys(seen).length >= 3) b.push({ t: "احسب الفيض الكلي", cls: "pri", f: function () { th = 0; L.say("عند θ = 0°: الفيض المغناطيسي الكلي NΦ = 2.0 × 10⁻⁴ Wb × 250 = 5.0 × 10⁻² Wb.", "ok"); L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ h: "سؤال من الكتاب", q: "ملف حلزوني مساحة مقطعه 0.10 m²، وعدد لفاته 250، يخترقه عموديًا مجال كثافة فيضه 2.0 × 10⁻³ T. الفيض المغناطيسي الكلي:", o: ["5.0 × 10⁻² Wb", "2.0 × 10⁻⁴ Wb", "5.0 × 10⁻⁵ Wb"], a: 0, ok: "صحيح. Φ = BA = 2.0 × 10⁻⁴ Wb، والفيض الكلي NΦ = 2.0 × 10⁻⁴ × 250 = 5.0 × 10⁻² Wb." }); } }]); } });
       L.btns(b); }
     L.run(function () {
       var g = L.g, W = L.W(), H = L.H(), cx = W / 2, cy = H * .4, y, r = Math.cos(th * Math.PI / 180);
@@ -1076,7 +1076,7 @@
     var v = 0, seen = {};
     function e() { return .1 * .2 * v; }
     function ctl() { var b = [1.5, 3.0, 6.0].map(function (x) { return { t: "v = " + x.toFixed(1) + " m s⁻¹", f: function () { v = x; seen[x] = 1; L.say("في ثانية واحدة يمسح السلك مساحة " + (x * .2).toFixed(2) + " m²، فيتغيّر الفيض بمعدّل " + e().toFixed(3) + " Wb s⁻¹. القوة الدافعة المستحثة ε = Δ(NΦ)/Δt = " + e().toFixed(3) + " V.", "ok"); ctl(); } }; });
-      if (Object.keys(seen).length >= 3) b.push({ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "ملف بحث عدد لفاته 2500 ومساحة مقطعه 1.2 cm²، سُحب من بين قطبي مغناطيس في 0.10 s، فكان متوسط القوة الدافعة المستحثة 1.5 V. كثافة الفيض المغناطيسي بين القطبين:", o: ["0.50 T", "0.15 T", "5.0 T"], a: 0, ok: "صحيح. Δ(NΦ) = εΔt = 1.5 × 0.10 = 0.15 Wb، و B = 0.15 ÷ (1.2 × 10⁻⁴ × 2500) = 0.50 T." }); } });
+      if (Object.keys(seen).length >= 3) b.push({ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ h: "سؤال من الكتاب", q: "ملف بحث عدد لفاته 2500 ومساحة مقطعه 1.2 cm²، سُحب من بين قطبي مغناطيس في 0.10 s، فكان متوسط القوة الدافعة المستحثة 1.5 V. كثافة الفيض المغناطيسي بين القطبين:", o: ["0.50 T", "0.15 T", "5.0 T"], a: 0, ok: "صحيح. Δ(NΦ) = εΔt = 1.5 × 0.10 = 0.15 Wb، و B = 0.15 ÷ (1.2 × 10⁻⁴ × 2500) = 0.50 T." }); } });
       L.btns(b); }
     L.run(function (t) {
       var g = L.g, W = L.W(), H = L.H(), x0 = W * .12, x1 = W * .88, y0 = H * .14, y1 = H * .56, sp = v ? ((t * v * 20) % (x1 - x0)) : 0, x = x0 + sp, i, j;
@@ -1122,7 +1122,7 @@
     function bad() { L.say("ليست درجة الحرارة المطلوبة لمرحلة " + name[stage] + ". حاول مرة أخرى.", "bad"); }
     function why(s) { return ["عند 95°C تقريبًا تنكسر الروابط الهيدروجينية بين أزواج القواعد، فينفصل شريطا DNA.", "عند 60°C تقريبًا ترتبط البادئات بتتابع القواعد على كلا الشريطين.", "عند 72°C تقريبًا يستخدم إنزيم Taq بوليميريز النيوكليوتيدات الحرة dNTPs لبناء أشرطة جديدة."][s]; }
     function ctl() { L.btns([95, 72, 60].map(function (t) { return { t: t + "°C", f: function () { if (t !== need[stage]) return bad(); T = t; L.say(why(stage), "ok"); stage++; if (stage === 3) { stage = 0; cyc++; L.say("انتهت الدورة " + cyc + ": عدد جزيئات DNA المزدوجة الآن " + Math.pow(2, cyc) + ". كل دورة تضاعف العدد.", "ok"); } if (cyc >= 3) return fin(); ctl(); } }; })); }
-    function fin() { L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "كم عدد جزيئات DNA التي يمكن تكوينها من جزيء DNA مزدوج واحد بعد 8 دورات من PCR؟", o: ["256", "16", "64"], a: 0, ok: "صحيح. كل دورة تضاعف العدد: 2⁸ = 256 جزيئًا." }); } }]); }
+    function fin() { L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ h: "سؤال من الكتاب", q: "كم عدد جزيئات DNA التي يمكن تكوينها من جزيء DNA مزدوج واحد بعد 8 دورات من PCR؟", o: ["256", "16", "64"], a: 0, ok: "صحيح. كل دورة تضاعف العدد: 2⁸ = 256 جزيئًا." }); } }]); }
     L.run(function (t) {
       var g = L.g, W = L.W(), H = L.H(), n = Math.pow(2, cyc), i, y;
       txt(g, "درجة حرارة الجهاز", W / 2 + 40, H * .07, 13, "#DDE6FF"); txt(g, T + "°C", W / 2 - 60, H * .07, 15, T >= 90 ? "#FF8A7A" : T >= 70 ? "#FFD45A" : "#7FB2FF");
@@ -1277,7 +1277,7 @@
       L.say("طول الشريط في الصورة 20 mm، أي 20000 μm، وطوله الحقيقي 25 μm. نقسم 20000 ÷ 25 فيكون مقدار التكبير ×800.", "ok");
       L.btns([{ t: "قِس الدياتوم", f: function () { step = 2;
         L.say("طول صورة الدياتوم 100 mm. الطول الحقيقي يساوي طول الصورة ÷ مقدار التكبير: نقسم 100 ÷ 800 فيكون 0.125 mm، أي 125 μm.", "ok");
-        L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "شريط قياس طوله في الصورة 20 mm وطوله الحقيقي 25 μm. مقدار التكبير:", o: ["×800", "×500", "×80"], a: 0, ok: "صحيح. نقسم 20000 ÷ 25 فيكون مقدار التكبير ×800." }); } }]); } }]); } }]);
+        L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ h: "سؤال من الكتاب", q: "شريط قياس طوله في الصورة 20 mm وطوله الحقيقي 25 μm. مقدار التكبير:", o: ["×800", "×500", "×80"], a: 0, ok: "صحيح. نقسم 20000 ÷ 25 فيكون مقدار التكبير ×800." }); } }]); } }]); } }]);
   }
 
   /* ب٦) الشكل ١-٢٢ ص ٤١: نسبة مساحة السطح إلى الحجم */
@@ -1444,7 +1444,7 @@
       meter(g, W / 2 - 48, H * .1, v.toFixed(1), "m/s");
     });
     function fin() { L.say("السرعة الابتدائية 15 m/s، والنهائية صفر، والمسافة 18 m. من المعادلة " + nb("v² = u² + 2as") + " يكون " + nb("a = (0 − 15²) ÷ (2 × 18)") + "، أي " + nb("−6.25 m/s²") + "، ونحو " + nb("−6.3 m/s²") + ". الإشارة السالبة تعني أن الدراجة تتباطأ.", "ok");
-      L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "دراجة سرعتها 15 m/s توقفت تمامًا بعد أن قطعت 18 m. تسارعها:", o: ["−6.3 m/s²", "+6.3 m/s²", "−0.83 m/s²"], a: 0, ok: "صحيح. " + nb("a = −225 ÷ 36 = −6.25 m/s²") + "، أي نحو " + nb("−6.3 m/s²") + "." }); } }]); }
+      L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ h: "سؤال من الكتاب", q: "دراجة سرعتها 15 m/s توقفت تمامًا بعد أن قطعت 18 m. تسارعها:", o: ["−6.3 m/s²", "+6.3 m/s²", "−0.83 m/s²"], a: 0, ok: "صحيح. " + nb("a = −225 ÷ 36 = −6.25 m/s²") + "، أي نحو " + nb("−6.3 m/s²") + "." }); } }]); }
     L.say("سائق دراجة يتحرك بسرعة 15 m/s، ويضغط على المكابح ليتوقف قبل الجدار الذي يبعد عنه 18 m. اضغط المكابح وراقب السرعة.");
     L.btns([{ t: "اضغط المكابح", f: function () { st = 1; t0 = -1; L.btns([]); } }]);
   }
@@ -1512,7 +1512,7 @@
       g.fillStyle = "#555"; g.fillRect(x0 - 10, y + 19, W * .85, 3);
     });
     function menu() { var b = C.map(function (c, i) { return { t: c.t, f: function () { cur = i; t0 = -1; L.say(c.msg, "ok"); if (!done[i]) { done[i] = 1; n++; } menu(); } }; });
-      if (n === 2) b.push({ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "صاروخ كتلته 5000 kg، والقوة المحصلة المؤثرة عليه 200000 N. تسارعه:", o: ["40 m/s²", "0.025 m/s²", "25 m/s²"], a: 0, ok: "صحيح. " + nb("a = F ÷ m = 200000 ÷ 5000 = 40 m/s²") + "." }); } });
+      if (n === 2) b.push({ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ h: "سؤال من الكتاب", q: "صاروخ كتلته 5000 kg، والقوة المحصلة المؤثرة عليه 200000 N. تسارعه:", o: ["40 m/s²", "0.025 m/s²", "25 m/s²"], a: 0, ok: "صحيح. " + nb("a = F ÷ m = 200000 ÷ 5000 = 40 m/s²") + "." }); } });
       L.btns(b); }
     L.say("القوة المحصلة تساوي الكتلة مضروبة في التسارع. جرّب مثالي الكتاب: دراجة تنطلق، وسيارة تتوقف عند الإشارة.");
     menu();
@@ -1543,7 +1543,7 @@
       var b = [{ t: "◀ س أصغر", f: function () { if (a > -3) { a--; show(); } } }, { t: "س أكبر ▶", f: function () { if (a < 3) { a++; show(); } } }];
       if (n === 7) { b.push({ t: "ما القاعدة؟", cls: "pri", f: function () {
         L.say("قارن الجدول: الميل يساوي الإحداثي السيني مضروبًا في ٢، أي أن ميل منحنى ص = س² عند أي نقطة يساوي ٢س.", "ok");
-        L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ h: "سؤال على الدرس", q: "ما ميل منحنى ص = س² عند النقطة التي إحداثيها السيني س = ٥؟", o: ["١٠", "٢٥", "٥"], a: 0, ok: "صحيح. الميل يساوي ٢س، أي ٢ × ٥ = ١٠." }); } }]); } }); }
+        L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "ما ميل منحنى ص = س² عند النقطة التي إحداثيها السيني س = ٥؟", o: ["١٠", "٢٥", "٥"], a: 0, ok: "صحيح. الميل يساوي ٢س، أي ٢ × ٥ = ١٠." }); } }]); } }); }
       L.btns(b); }
     L.say("حرّك النقطة على منحنى ص = س² من س = −٣ إلى س = ٣، وشاهد المماس وميله عند كل نقطة.");
     show();
@@ -1590,7 +1590,7 @@
       count: function (c, a, n) { cnt.innerHTML = '<span class="p">+ : ' + AR(c) + '/' + AR(n) + '</span><span class="m">− : ' + AR(a) + '/' + AR(n) + '</span>'; },
       finish: function () {
         var q = F.quiz, cap = ov.querySelector(".f3-cap");
-        cap.innerHTML = '<h4>' + (q.h || "سؤال من الكتاب") + '</h4><p></p><div class="f3-opts"></div>'; rich(cap.querySelector("p"), q.q);
+        cap.innerHTML = '<h4>' + (q.h || "سؤال على الدرس") + '</h4><p></p><div class="f3-opts"></div>'; rich(cap.querySelector("p"), q.q);
         ov.querySelector(".f3-tool").style.display = "none";
         q.o.forEach(function (o, i) {
           var b = document.createElement("button"); b.type = "button"; rich(b, o);
