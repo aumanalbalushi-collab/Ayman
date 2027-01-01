@@ -161,8 +161,9 @@
       return m && /[A-Za-z0-9]/.test(m) ? pre + "\u2066" + m + "\u2069" + post : pre + m + post;
     });
   }
-  function rich(el, t) { var h = bidi(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    el.innerHTML = h.replace(/\^\(([^)]*)\)/g, "<sup>$1</sup>").replace(/\u27E8([^\u27E9]*)\u27E9/g, "<sup>$1</sup>"); }
+  function rich(el, t) { var h = bidi(t); if (!/\^\(|\u27E8/.test(h)) { el.textContent = h; return; }
+    h = h.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\^\(([^)]*)\)/g, "<sup>$1</sup>").replace(/\u27E8([^\u27E9]*)\u27E9/g, "<sup>$1</sup>");
+    el.innerHTML = h.replace(/\u2066([^\u2069]*)\u2069/g, '<bdi dir="ltr" style="white-space:nowrap">$1</bdi>'); }
   function shell(title, ref) {
     var ov = document.createElement("div"); ov.className = "f3-ov lb"; ov.setAttribute("role", "dialog");
     ov.innerHTML = '<div class="f3-top"><button type="button" class="f3-back">العودة إلى الكتاب</button><div class="f3-tt"><b></b><small></small></div></div>' +
