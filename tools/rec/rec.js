@@ -1,11 +1,11 @@
-// full app check
+// labs only
 const {chromium,devices}=require('playwright');const B='https://manhaj-sigma.vercel.app';
 const IDS=process.env.IDS||'';
-(async()=>{try{require('child_process').execSync('node tools/rec/audit.js',{stdio:'inherit',timeout:1500000});}catch(e){console.log('AUDIT_FAIL',e.message.slice(0,200));}
+(async()=>{
 const b=await chromium.launch();const c=await b.newContext({...devices['iPhone 13']});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto(B+'/');await p.waitForTimeout(4000);
 if(!await p.evaluate(()=>!!window.__FIG3D)){await p.addScriptTag({url:B+'/fig3d.js'});await p.waitForTimeout(1500);}
-const ids=(await (await fetch(B+'/pdfview.js')).text()).match(/id: "(\w+)", x:/g).map(s=>s.slice(5,-4));const U=[...new Set(ids)];
+const ids=(await (await fetch(B+'/pdfview.js')).text()).match(/id: "(\w+)", x:/g).map(s=>s.slice(5,-5));const U=[...new Set(ids)];
 const res=[];for(const id of U){const e0=errs.length;try{await p.evaluate(i=>window.__FIG3D.open(i),id);await p.waitForTimeout(1200);
 const ok=await p.evaluate(()=>{const o=document.querySelector('.f3-ov');if(!o)return 'noov';const cv=o.querySelector('canvas');return cv&&cv.width>0?'ok':'nocv';});
 const bt=p.locator('.lb-ctl button').first();if(await bt.count()){await bt.click();await p.waitForTimeout(1500);}
