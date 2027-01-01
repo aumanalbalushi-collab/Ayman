@@ -1808,6 +1808,61 @@
     L.say("منحنى الدالة ص = س³ − ١٢س + ٥ من المثال ١٩. حرّك النقطة على المنحنى وراقب إشارة الميل = ٣س² − ١٢، ثم حدّد نوع كل نقطة حرجة.");
     walk();
   }
+  /* رياضيات متقدمة ١٢) ص ٤٣–٤٥: زاوية الأساس (الزاوية المرجعية) */
+  function labRef() {
+    var L = shell("جرّب بنفسك: زاوية الأساس (الزاوية المرجعية)", "زاوية الأساس والمثال ٣ · الرياضيات المتقدمة ١٢ ف١ · ص ٤٣–٤٥");
+    var A = [[120, "١٢٠°", "٦٠°", "دارت القطعة المستقيمة و ل بعكس اتجاه عقارب الساعة أقل من نصف دورة بمقدار ١٢٠°، فالزاوية الحادة = ١٨٠° − ١٢٠° = ٦٠°."],
+      [430, "٤٣٠°", "٧٠°", "دارت دورة كاملة إضافة إلى ٤٣٠° − ٣٦٠° = ٧٠°، فالزاوية الحادة = ٧٠°."],
+      [135, "⟪٣π|٤⟫", "⟪π|٤⟫", "دارت بعكس اتجاه عقارب الساعة أقل من نصف دورة بمقدار ⟪٣π|٤⟫، فالزاوية الحادة = π − ⟪٣π|٤⟫ = ⟪π|٤⟫."],
+      [-120, "−⟪٢π|٣⟫", "⟪π|٣⟫", "زاوية سالبة: دارت باتجاه عقارب الساعة بمقدار ⟪٢π|٣⟫، فالزاوية الحادة = π − ⟪٢π|٣⟫ = ⟪π|٣⟫."],
+      [-216, "−١٫٢π", "٠٫٢π", "زاوية سالبة: دارت باتجاه عقارب الساعة أكثر من نصف دورة بمقدار ١٫٢π، فالزاوية الحادة = ١٫٢π − π = ٠٫٢π."],
+      [333, "٣٣٣°", "٢٧°", "دارت بعكس اتجاه عقارب الساعة أقل من دورة كاملة بمقدار ٣٣٣°، فالزاوية الحادة = ٣٦٠° − ٣٣٣° = ٢٧°."]], k = -1, t0 = 0, now = 0, seen = {};
+    L.run(function (t) { now = t;
+      var g = L.g, W = L.W(), H = L.H(), cx = W / 2, cy = H * .36, R = Math.min(W * .34, H * .26), i;
+      g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx - R - 20, cy); g.lineTo(cx + R + 20, cy); g.moveTo(cx, cy - R - 20); g.lineTo(cx, cy + R + 20); g.stroke();
+      rtxt(g, "الربع الأول", cx + R * .6, cy - R * .75, 11, "#AFC2E8"); rtxt(g, "الربع الثاني", cx - R * .6, cy - R * .75, 11, "#AFC2E8"); rtxt(g, "الربع الثالث", cx - R * .6, cy + R * .8, 11, "#AFC2E8"); rtxt(g, "الربع الرابع", cx + R * .6, cy + R * .8, 11, "#AFC2E8");
+      if (k < 0) return;
+      var a = A[k][0], e = Math.min(1, (t - t0) / 1.6), cur = a * e * Math.PI / 180, s = a < 0 ? -1 : 1;
+      g.strokeStyle = a < 0 ? "#7FB2FF" : "#FFD45A"; g.lineWidth = 2; g.beginPath();
+      var steps = 60; for (i = 0; i <= steps; i++) { var th = cur * i / steps, rr = R * .35 + Math.abs(th) * 4; i ? g.lineTo(cx + rr * Math.cos(th), cy - rr * Math.sin(th)) : g.moveTo(cx + rr, cy); } g.stroke();
+      var ex = cx + R * Math.cos(cur), ey = cy - R * Math.sin(cur);
+      if (e >= 1) { var ed = Math.atan2(Math.sin(cur), Math.cos(cur)), axs = Math.cos(ed) >= 0 ? 0 : Math.PI, scr = -ed, del = scr - axs;
+        while (del > Math.PI) del -= 2 * Math.PI; while (del < -Math.PI) del += 2 * Math.PI;
+        g.fillStyle = "rgba(229,72,77,.75)"; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R * .22, axs, axs + del, del < 0); g.closePath(); g.fill(); }
+      g.strokeStyle = "#fff"; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, cy); g.lineTo(ex, ey); g.stroke(); ball(g, ex, ey, 6, CN); rtxt(g, "ل", ex + 12, ey - 10, 13, "#fff"); rtxt(g, "و", cx - 10, cy + 14, 12, "#fff");
+      meter(g, W * .04, H * .72, A[k][1], "الزاوية"); if (e >= 1) meter(g, W * .96 - 96, H * .72, A[k][2], "الزاوية الحادة");
+    });
+    function btns() { L.btns(A.map(function (x, i) { return { t: x[1], f: function () { k = i; t0 = now; seen[i] = 1; L.say(x[3], "ok");
+        if (Object.keys(seen).length === 6) setTimeout(function () { L.btns([{ t: "إلى السؤال", cls: "pri", f: q }]); }, 1800); } }; })); }
+    function q() { L.quiz({ q: "قياس الزاوية الحادة التي تحصرها القطعة المستقيمة و ل مع محور السينات للزاوية ٢١٠°:", o: ["٣٠°", "٦٠°", "١٥٠°"], a: 0, ok: "صحيح. دارت أكثر من نصف دورة بمقدار ٢١٠° − ١٨٠° = ٣٠°." }); }
+    L.say("اختر زاوية من المثال ٣، وراقب دوران القطعة المستقيمة و ل حول و، ثم الزاوية الحادة التي تحصرها مع محور السينات (زاوية الأساس).");
+    btns();
+  }
+  /* رياضيات متقدمة ١٢) ص ١٦٤–١٦٥: الدوال المتزايدة والمتناقصة */
+  function labIncDec() {
+    var L = shell("جرّب بنفسك: الدوال المتزايدة والمتناقصة", "الدوال المتزايدة والمتناقصة والمثال ١٦ · الرياضيات المتقدمة ١٢ ف١ · ص ١٦٤–١٦٥");
+    function f(x) { return 8 - 3 * x - x * x; } function d(x) { return -3 - 2 * x; }
+    var XS = [-4, -3, -2, -1.5, -1, 0, 1], ix = -1, x0 = null, done = false;
+    L.run(function () {
+      var g = L.g, W = L.W(), H = L.H(), gx = W * .08, gw = W * .84, gy = H * .06, gh = H * .5, x;
+      function X(v) { return gx + gw * (v + 4.5) / 6; } function Y(v) { return gy + gh * (11 - v) / 15; }
+      g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(gx, Y(0)); g.lineTo(gx + gw, Y(0)); g.moveTo(X(0), gy); g.lineTo(X(0), gy + gh); g.stroke();
+      [-4, -3, -2, -1, 1].forEach(function (v) { txt(g, ar(v), X(v), Y(0) + 12, 10, "#AFC2E8"); });
+      for (x = -4.5; x < 1.5; x += .02) { g.strokeStyle = done ? (x < -1.5 ? "#4CC27A" : "#E5484D") : "#B07CF0"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(X(x), Y(f(x))); g.lineTo(X(x + .02), Y(f(x + .02))); g.stroke(); }
+      rtxt(g, "ص = ٨ − ٣س − س²", X(0.6), Y(10.3), 12, "#B07CF0");
+      if (x0 !== null) { var m = d(x0), y0 = f(x0), sc = (gh / 15) / (gw / 6), dx = .5 / Math.sqrt(1 + m * m * sc * sc);
+        g.strokeStyle = m > 0 ? "#4CC27A" : m < 0 ? "#E5484D" : "#FFD45A"; g.lineWidth = 2; g.beginPath(); g.moveTo(X(x0 - dx), Y(y0 - m * dx)); g.lineTo(X(x0 + dx), Y(y0 + m * dx)); g.stroke();
+        ball(g, X(x0), Y(y0), 6, CO);
+        var ly = gy + gh + 14; meter(g, W * .04, ly, ar(x0), "س"); meter(g, W * .96 - 96, ly, ar(m), "الميل"); }
+    });
+    function walk() { L.btns([{ t: "حرّك النقطة ▶", f: function () { ix++; x0 = XS[ix]; var m = d(x0);
+        L.say("عند س = " + ar(x0) + ": الميل = −٣ − ٢س = " + ar(m) + (m > 0 ? "، موجب: الدالة متزايدة." : m < 0 ? "، سالب: الدالة متناقصة." : "، صفر: الدالة غير متزايدة وغير متناقصة عند هذه النقطة."), "ok");
+        if (ix === XS.length - 1) L.btns([{ t: "حلّ المثال ١٦", cls: "pri", f: sol }]); else walk(); } }]); }
+    function sol() { done = true; L.say("تكون الدالة متناقصة عندما الميل < ٠: −٣ − ٢س < ٠، أي ٢س > −٣، إذن س > −⟪٣|٢⟫. وتكون متزايدة عندما س < −⟪٣|٢⟫.", "ok");
+      L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "تكون الدالة ص = د(س) متزايدة عندما تكون ⟪ءص|ءس⟫:".replace(/ء/g, "د"), o: ["أكبر من الصفر", "أصغر من الصفر", "تساوي الصفر"], a: 0, ok: "صحيح. إذا كان ميل المماس موجبًا تكون الدالة متزايدة، وإذا كان سالبًا تكون متناقصة." }); } }]); }
+    L.say("منحنى الدالة ص = ٨ − ٣س − س² من المثال ١٦. حرّك النقطة وراقب إشارة ميل المماس = −٣ − ٢س.");
+    walk();
+  }
   /* رياضيات تطبيقية ١٢) ص ٢٢ و٢٥: الدالة الأسية الطبيعية */
   function labExpE() {
     var L = shell("جرّب بنفسك: الدالة الأسية للأساس الطبيعي هـ", "الدالة الأسية الطبيعية · الرياضيات التطبيقية ١٢ ف١ · ص ٢٢ و٢٥");
@@ -1831,7 +1886,7 @@
     L.say("الدالة الأسية الطبيعية د(س) = هـ⟨س⟩، حيث هـ عدد أويلر. حرّك النقطة وشاهد قيمة الدالة.");
     show();
   }
-  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul, res: labRes, kir: labKir, emf: labEmf, div: labDiv, capq: labCapQ, capw: labCapW, capc: labCapC, capd: labCapD, magf: labMagF, motor: labMotor, flux: labFlux, fara: labFaraday, cross: labCross, pcr: labPCR, gel: labGel, glu: labGlu, wpot: labWaterPot, kup: labKUptake, chrom: labChrom, engel: labEngel, mag: labMag, sav: labSAV, photom: labPhotoM, aciddep: labAcidDep, pair: labPair, trans: labTrans, axon: labAxon, brake: labBrake, gtimer: labGTimer, throwup: labThrow, fma: labFma, tangent: labTangent, expe: labExpE, radian: labRadian, arc: labArc, sector: labSector, sincos: labSinCos, limit: labLimit, chord: labChord, tn: labTN, stat: labStat };
+  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul, res: labRes, kir: labKir, emf: labEmf, div: labDiv, capq: labCapQ, capw: labCapW, capc: labCapC, capd: labCapD, magf: labMagF, motor: labMotor, flux: labFlux, fara: labFaraday, cross: labCross, pcr: labPCR, gel: labGel, glu: labGlu, wpot: labWaterPot, kup: labKUptake, chrom: labChrom, engel: labEngel, mag: labMag, sav: labSAV, photom: labPhotoM, aciddep: labAcidDep, pair: labPair, trans: labTrans, axon: labAxon, brake: labBrake, gtimer: labGTimer, throwup: labThrow, fma: labFma, tangent: labTangent, expe: labExpE, radian: labRadian, arc: labArc, sector: labSector, sincos: labSinCos, limit: labLimit, chord: labChord, tn: labTN, stat: labStat, ref: labRef, incdec: labIncDec };
 
   /* ===== الواجهة: الطالب يسحب الماء ويختار الطرف، ثم سؤال، ثم العودة ===== */
   function open(id) {
