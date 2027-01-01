@@ -1,4 +1,4 @@
-// live v75
+// live v75 b
 const {chromium,devices}=require('playwright');const B='https://manhaj-sigma.vercel.app';
 (async()=>{const b=await chromium.launch();const c=await b.newContext({...devices['iPhone 13'],hasTouch:false,isMobile:false,recordVideo:{dir:'vid',size:{width:390,height:844}}});
 await c.route(/manhaj-books\.aumanalbalushi\.workers\.dev/,async r=>{const h={...r.request().headers(),origin:'https://manhaj-sigma.vercel.app',referer:'https://manhaj-sigma.vercel.app/'};const res=await r.fetch({headers:h});await r.fulfill({response:res,headers:{...res.headers(),'access-control-allow-origin':'*','access-control-expose-headers':'*'}});});
@@ -18,6 +18,6 @@ await p.evaluate(()=>document.querySelectorAll('.f3-ov').forEach(o=>o.remove()))
 const ids=(await (await fetch(B+'/pdfview.js')).text()).match(/id: "(\w+)", x:/g).map(x=>x.slice(5,-5));const U=[...new Set(ids)];let ok=0;
 for(const id of U){const e0=errs.length;try{await p.evaluate(i=>window.__openLab(i),id);await W(1000);const o=await p.evaluate(()=>!!document.querySelector('.f3-ov canvas'));const bt=p.locator('.lb-ctl button').first();if(await bt.count()){await bt.click();await W(900);}
 const c=await p.evaluate(()=>[...document.querySelectorAll('.f3-ov')].map(o=>o.textContent).join(' ').includes('^'));if(c)console.log('CARET_IN',id);
-await p.evaluate(()=>document.querySelectorAll('.f3-ov').forEach(o=>o.remove()));if(o&&errs.length===e0)ok++;else console.log('LAB_BAD',id);}catch(e){console.log('LAB_BAD',id,e.message.slice(0,80));}}
+await p.locator('.f3-ov button',{hasText:'العودة إلى الكتاب'}).first().click();await W(400);if(o&&errs.length===e0)ok++;else console.log('LAB_BAD',id);}catch(e){console.log('LAB_BAD',id,e.message.slice(0,80));}}
 console.log('LABS',U.length,'ok',ok);console.log('LIVE caches',await p.evaluate(async()=>JSON.stringify(await caches.keys())));
 console.log('errs',JSON.stringify(errs));await c.close();await b.close();})();
