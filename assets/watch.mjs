@@ -2,6 +2,7 @@ import { ASSETS, candles, quote } from "./data.mjs";
 import { analyzeTimeframe, formatPrice } from "./analyst.mjs?v=gt-v33";
 import { filterAssets, toggleFav, sortByFav, changePct, linePath, tvUrl, aiPrompt, tradeLinks, newsWarning, verdict } from "./watch-core.mjs";
 import { chips } from "./chips.mjs";
+import { fundamentals } from "./fund.mjs";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text ?? "", className: cls ?? "" });
@@ -147,9 +148,11 @@ async function show() {
       el("p", `الدعم: ${levels(r.supports)} · المقاومة: ${levels(r.resistances)}`),
       more, rules,
     );
-    const about = a.group === "stocks" ? ["أرباح الشركة وتقييمها (Yahoo)", `https://finance.yahoo.com/quote/${encodeURIComponent(a.symbol)}/key-statistics/`]
-      : a.group === "crypto" ? ["معلومات المشروع (CoinGecko)", `https://www.coingecko.com/en/search?query=${encodeURIComponent(a.id)}`] : null;
-    if (about) $("analysis").append(Object.assign(el("a", `التحليل الأساسي: ${about[0]}`), { href: about[1], target: "_blank", rel: "noopener" }));
+    const basics = fundamentals(a, c.at(-1).c);
+    if (basics) {
+      $("analysis").append(basics);
+      basics.open = !!expanded[2];
+    }
     prompt = aiPrompt(a, $("tf").selectedOptions[0].text, {
       date: when, price: formatPrice(c.at(-1).c), change: signed(changePct(c)), verdict: `${dir} — ${r.strength}`,
       supports: levels(r.supports), resistances: levels(r.resistances), reasons: r.parts.map((p) => p.reason),

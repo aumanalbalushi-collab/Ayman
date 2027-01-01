@@ -32,3 +32,4 @@
 - `vercel.json` المحلي يختلف عن المنشور (فيه rewrite للتطوير): لا ترفعه، أشر للمنشور بـ sha.
 - `assets/paper.mjs`: صفقات تجريبية (localStorage `watch:paper`)، حجم على 1%، وقفل بعد -3R في اليوم.
 - دمج المدارس (4 من 6 متفقة ولا معارض، وقف 1.5 ATR وهدف 2R، سبريد 0.06%): ربح على 15 دقيقة في شهر واحد، ثم خسر على سنة 12/2025–11/2026 (BTC ETH SOL BNB XRP) بين -0.07R و-0.22R. لا يُعرض كإشارة. بيانات السنة: Binance عبر s3-ap-northeast-1.amazonaws.com/data.binance.vision.
+- `api/fund.js` (SEC، أرقام CIK متحقق منها) و`assets/fund.mjs`: قسم التحليل الأساسي (CoinGecko للعملات).
