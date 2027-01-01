@@ -1,6 +1,6 @@
 import { ASSETS, candles } from "./data.mjs";
 import { analyzeTimeframe, formatPrice } from "./analyst.mjs?v=gt-v33";
-import { filterAssets, toggleFav, sortByFav, changePct, linePath } from "./watch-core.mjs";
+import { filterAssets, toggleFav, sortByFav, changePct, linePath, tvUrl, aiPrompt } from "./watch-core.mjs";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text ?? "", className: cls ?? "" });
@@ -9,6 +9,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* التخزين محجوب */ } },
 };
 const saved = store.get("watch:favs", []);
+let prompt = "";
 let favs = Array.isArray(saved) ? saved : [], group = "all", open = null;
 const quotes = new Map(); // id → {price, change} أو {error}
 
@@ -23,7 +24,7 @@ function render() {
     star.setAttribute("aria-pressed", favs.includes(a.id));
     star.onclick = () => { favs = toggleFav(favs, a.id); store.set("watch:favs", favs); render(); };
     const change = el("bdi", q?.error ? "" : signed(q?.change ?? null), tone(q?.change));
-    btn.append(el("span", a.name), el("bdi", q ? (q.error ? "تعذر" : formatPrice(q.price)) : "…"), change);
+    btn.append(el("span", a.name), el("bdi", q ? (q.error ? "تعذر" : formatPrice(q.price) + (q.stale ? " 🕓" : "")) : "…"), change);
     btn.onclick = () => { location.hash = a.id; };
     li.append(star, btn);
     return li;
@@ -35,7 +36,7 @@ function loadQuotes() {
   for (const a of ASSETS) {
     candles(a, "1d").then(
       // إغلاقات يومية مكتملة: السعر هو آخر إغلاق
-      (c) => quotes.set(a.id, { price: c.at(-1).c, change: changePct(c) }),
+      (c) => quotes.set(a.id, { price: c.at(-1).c, change: changePct(c), stale: c.stale }),
       () => quotes.set(a.id, { error: true }),
     ).then(render);
   }
@@ -53,11 +54,14 @@ async function show() {
   $("analysis").replaceChildren();
   $("chart").querySelector("path").setAttribute("d", "");
   $("tolab").href = `lab.html?symbol=${a.id}&tf=${tf}`;
+  $("tv").href = tvUrl(a);
+  $("gpt").hidden = $("claude").hidden = $("share").hidden = true;
+  $("linknote").textContent = "";
   try {
     const c = await candles(a, tf);
     if (a !== open || tf !== $("tf").value) return; // اختار المستخدم غيره أثناء التحميل
     const when = new Date(c.at(-1).t).toLocaleDateString("ar-OM", { dateStyle: "medium" });
-    $("price").replaceChildren(el("strong", formatPrice(c.at(-1).c)), " ", el("bdi", signed(changePct(c)), tone(changePct(c))), ` · إغلاق ${when}`);
+    $("price").replaceChildren(el("strong", formatPrice(c.at(-1).c)), " ", el("bdi", signed(changePct(c)), tone(changePct(c))), ` · إغلاق ${when}`, c.stale ? el("span", ` · 🕓 محفوظ منذ ${new Date(c.stale).toLocaleString("ar-OM")} لتعذر المصدر`, "block") : "");
     $("chart").querySelector("path").setAttribute("d", linePath(c.slice(-120).map((k) => k.c), 600, 220));
     const r = analyzeTimeframe(c);
     if (!r) return void $("analysis").append(el("p", "الشموع المتاحة أقل من 60، فلا تحليل."));
@@ -71,6 +75,13 @@ async function show() {
       el("h2", `${dir} — ${r.strength} (${r.score})`, tone(r.score)),
       el("p", `الدعم: ${levels(r.supports)}`), el("p", `المقاومة: ${levels(r.resistances)}`), more,
     );
+    prompt = aiPrompt(a, $("tf").selectedOptions[0].text, {
+      date: when, price: formatPrice(c.at(-1).c), change: signed(changePct(c)), verdict: `${dir} — ${r.strength}`,
+      supports: levels(r.supports), resistances: levels(r.resistances), reasons: r.parts.map((p) => p.reason),
+    });
+    $("gpt").href = `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`;
+    $("claude").href = `https://claude.ai/new?q=${encodeURIComponent(prompt)}`;
+    $("gpt").hidden = $("claude").hidden = $("share").hidden = false;
   } catch (e) {
     if (a === open) $("price").textContent = `تعذر التحميل: ${e.message}`;
   }
@@ -90,7 +101,19 @@ $("theme").onclick = () => {
   document.documentElement.dataset.theme = next;
   store.set("watch:theme", next);
 };
+// النص يُنسخ أيضاً: إن لم يظهر في المحادثة يلصقه المستخدم
+const copy = () => navigator.clipboard?.writeText(prompt).then(() => { $("linknote").textContent = "نُسخ النص؛ إن لم يظهر في المحادثة الصقه."; }, () => {});
+$("gpt").onclick = $("claude").onclick = copy;
+$("share").onclick = () => {
+  if (navigator.share) return navigator.share({ text: prompt }).catch(() => {});
+  copy();
+};
 addEventListener("hashchange", show);
+// يعيد المحاولة من نفسه: كل دقيقة، وعند رجوع الإنترنت أو العودة للصفحة
+const refresh = () => { if (document.hidden) return; loadQuotes(); show(); };
+setInterval(() => { if (!document.hidden) loadQuotes(); }, 60000);
+addEventListener("online", refresh);
+document.addEventListener("visibilitychange", refresh);
 render();
 loadQuotes();
 show();

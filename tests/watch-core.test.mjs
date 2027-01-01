@@ -23,3 +23,14 @@ test("linePath spans the box and survives a flat series", () => {
   assert.equal(linePath([1, 2], 100, 50), "M0.0 50.0L100.0 0.0");
   assert.equal(linePath([3, 3], 100, 50), "M0.0 25.0L100.0 25.0");
 });
+
+import { tvUrl, aiPrompt } from "../assets/watch-core.mjs";
+test("tvUrl maps exchange symbols, stocks stay as they are", () => {
+  assert.equal(tvUrl({ source: "binance", symbol: "BTCUSDT" }), "https://www.tradingview.com/chart/?symbol=BINANCE%3ABTCUSDT");
+  assert.equal(tvUrl({ source: "okx", symbol: "XAU-USDT-SWAP" }), "https://www.tradingview.com/chart/?symbol=OKX%3AXAUUSDT.P");
+  assert.equal(tvUrl({ source: "yahoo", symbol: "AAPL" }), "https://www.tradingview.com/chart/?symbol=AAPL");
+});
+test("aiPrompt carries the numbers and asks for the other side", () => {
+  const t = aiPrompt({ name: "آبل", id: "AAPL" }, "يومي", { price: "337.33", change: "-0.78%", date: "31 ديسمبر", verdict: "محايد", supports: "330", resistances: "345", reasons: ["RSI 50"] });
+  for (const part of ["آبل (AAPL)", "يومي", "337.33", "-0.78%", "31 ديسمبر", "330", "345", "RSI 50", "ضد"]) assert.ok(t.includes(part), part);
+});

@@ -36,3 +36,4 @@ pre{overflow-wrap:anywhere}
 [aria-pressed=true]{border-color:var(--emerald);color:var(--emerald)}
 #chart{width:100%;height:220px;color:var(--emerald)}
 .cta{display:block;text-align:center;font-weight:800;padding:10px;border:1px solid var(--emerald);border-radius:12px;text-decoration:none}
+.links>*{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:6px 10px;text-decoration:none;font-weight:700;white-space:nowrap}

@@ -10,3 +10,18 @@ export function linePath(values, w, h) {
     .map((v, i) => `${i ? "L" : "M"}${((i / (values.length - 1)) * w).toFixed(1)} ${(span ? h - ((v - min) / span) * h : h / 2).toFixed(1)}`)
     .join("");
 }
+
+export function tvUrl({ source, symbol }) {
+  const s = source === "binance" ? `BINANCE:${symbol}` : source === "okx" ? `OKX:${symbol.replace("-USDT-SWAP", "USDT.P")}` : symbol;
+  return `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s)}`;
+}
+
+export function aiPrompt(a, tfName, d) {
+  return [
+    `راجع معي ${a.name} (${a.id}) على فريم ${tfName}.`,
+    `إغلاق ${d.date}: ${d.price} (${d.change}).`,
+    `قراءة المحرك الفني: ${d.verdict}. الدعم: ${d.supports}. المقاومة: ${d.resistances}.`,
+    `الأسباب: ${d.reasons.join("؛ ")}.`,
+    "ناقش الرأي الذي ضد هذه القراءة، وما الذي يبطلها، والمخاطر. لا تفترض أسعاراً أحدث مما ذكرت.",
+  ].join("\n");
+}

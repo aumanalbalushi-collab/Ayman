@@ -18,25 +18,54 @@ async function getJSON(url) {
   return r.json();
 }
 
-const cache = new Map();
-export async function candles({ name, source, symbol }, tf) {
-  const key = symbol + tf, old = cache.get(key);
-  if (old && Date.now() - old.at < 60000) return old.data;
-  let data;
+const rows = (list) => list.map((r) => ({ t: +r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4], v: +r[5] }));
+const binance = (host) => async (symbol, tf) => rows(await getJSON(`https://${host}/api/v3/klines?symbol=${symbol}&interval=${tf}&limit=1000`));
+async function okx(symbol, tf) {
+  const bar = { "1h": "1H", "4h": "4H", "1d": "1Dutc" }[tf];
+  return rows((await getJSON(`https://www.okx.com/api/v5/market/candles?instId=${symbol}&bar=${bar}&limit=300`)).data).reverse();
+}
+async function server(symbol, tf) { // خادم التطبيق نفسه (ياهو)
+  if (tf === "4h") throw new Error("فريم 4 ساعات غير متاح من هذا المصدر؛ اختر ساعة أو يومي.");
+  const [range, interval] = tf === "1h" ? ["1mo", "60m"] : ["1y", "1d"];
+  return (await getJSON(`/api/market?kind=chart&symbol=${symbol}&range=${range}&interval=${interval}`)).candles;
+}
+
+// مصادر كل أصل بالترتيب: إن تعطل أحدها جُرّب التالي.
+function sources({ source, symbol }) {
   if (source === "binance") {
-    const rows = await getJSON(`https://data-api.binance.vision/api/v3/klines?symbol=${symbol}&interval=${tf}&limit=1000`);
-    data = rows.map((r) => ({ t: +r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4], v: +r[5] }));
-  } else if (source === "okx") {
-    const bar = { "1h": "1H", "4h": "4H", "1d": "1Dutc" }[tf];
-    const j = await getJSON(`https://www.okx.com/api/v5/market/candles?instId=${symbol}&bar=${bar}&limit=300`);
-    data = j.data.map((r) => ({ t: +r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4], v: +r[5] })).reverse();
-  } else {
-    if (tf === "4h") throw new Error("فريم 4 ساعات غير متاح للأسهم؛ اختر ساعة أو يومي.");
-    const [range, interval] = tf === "1h" ? ["1mo", "60m"] : ["1y", "1d"];
-    data = (await getJSON(`/api/market?kind=chart&symbol=${symbol}&range=${range}&interval=${interval}`)).candles;
+    const pair = symbol.replace("USDT", "");
+    return [
+      [binance("data-api.binance.vision"), symbol], [binance("api.binance.com"), symbol],
+      [okx, `${pair}-USDT`], [server, `${pair}-USD`],
+    ];
   }
-  data = closedOnly(data.filter((k) => [k.o, k.h, k.l, k.c].every((v) => v > 0)), MS[tf]);
-  if (data.length < 50) throw new Error(`لا توجد بيانات كافية لـ ${name}.`);
-  cache.set(key, { at: Date.now(), data });
-  return data;
+  return source === "okx" ? [[okx, symbol]] : [[server, symbol]];
+}
+
+const cache = new Map();
+const disk = { // آخر بيانات ناجحة على الجهاز
+  get(k) { try { return JSON.parse(localStorage.getItem(`candles:${k}`)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(`candles:${k}`, JSON.stringify(v)); } catch { /* ممتلئ أو محجوب */ } },
+};
+
+export async function candles(asset, tf) {
+  const key = asset.symbol + tf, old = cache.get(key);
+  if (old && Date.now() - old.at < 60000) return old.data;
+  let failure = null;
+  for (const [load, symbol] of sources(asset)) {
+    try {
+      const data = closedOnly((await load(symbol, tf)).filter((k) => [k.o, k.h, k.l, k.c].every((v) => v > 0)), MS[tf]);
+      if (data.length < 50) throw new Error(`لا توجد بيانات كافية لـ ${asset.name}.`);
+      cache.set(key, { at: Date.now(), data });
+      disk.set(key, { at: Date.now(), data: data.slice(-300) });
+      return data;
+    } catch (e) {
+      failure = e;
+    }
+  }
+  const saved = disk.get(key);
+  // stale = وقت آخر جلب ناجح، وعلى الواجهة أن تعرضه
+  if (saved?.data?.length >= 50) return Object.assign(saved.data, { stale: saved.at });
+  // رسائل المتصفح الإنجليزية لا تُعرض
+  throw new Error(/[\u0600-\u06FF]/.test(failure?.message) ? failure.message : "تعذر الوصول إلى مصادر الأسعار؛ تأكد من الإنترنت وحاول بعد قليل.");
 }
