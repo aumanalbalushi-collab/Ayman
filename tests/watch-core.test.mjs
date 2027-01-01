@@ -36,8 +36,16 @@ test("aiPrompt carries the numbers and asks for the other side", () => {
 });
 
 import { tradeLinks } from "../assets/watch-core.mjs";
-test("tradeLinks opens the same asset on the platform; none for stocks", () => {
-  assert.deepEqual(tradeLinks({ source: "binance", symbol: "BTCUSDT" }).map((l) => l.url), ["https://www.binance.com/ar/trade/BTC_USDT", "https://www.okx.com/trade-spot/btc-usdt"]);
-  assert.deepEqual(tradeLinks({ source: "okx", symbol: "XAU-USDT-SWAP" }).map((l) => l.url), ["https://www.okx.com/trade-swap/xau-usdt-swap"]);
+test("gold and crypto open XM and Exness first, then the exchanges; none for stocks", () => {
+  const names = (a) => tradeLinks(a).map((l) => l.name);
+  assert.deepEqual(names({ source: "binance", symbol: "BTCUSDT" }), ["XM · BTCUSD", "Exness · BTCUSD", "Binance", "OKX"]);
+  assert.deepEqual(names({ source: "okx", symbol: "XAU-USDT-SWAP" }), ["XM · XAUUSD", "Exness · XAUUSD", "OKX"]);
   assert.deepEqual(tradeLinks({ source: "yahoo", symbol: "AAPL" }), []);
+});
+
+import { goldLots } from "../assets/watch-core.mjs";
+test("gold lots round down and admit when the smallest lot is too big", () => {
+  assert.deepEqual(goldLots(25, 10), { lots: 0.25, loss: 250, tooBig: false });
+  assert.deepEqual(goldLots(1.999, 10), { lots: 0.01, loss: 10, tooBig: false });
+  assert.deepEqual(goldLots(0.4, 10), { lots: 0.01, loss: 10, tooBig: true });
 });

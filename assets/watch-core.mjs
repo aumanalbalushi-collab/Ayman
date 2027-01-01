@@ -26,13 +26,26 @@ export function aiPrompt(a, tfName, d) {
   ].join("\n");
 }
 
+// منصة الوسيط الرسمية؛ اسم الرمز قد يحمل لاحقة حسب نوع الحساب
+const brokers = (symbol) => [
+  { name: `XM · ${symbol}`, url: "https://mt5.xm.com/" },
+  { name: `Exness · ${symbol}`, url: "https://www.exness.com/exness-terminal/" },
+];
+
 export function tradeLinks({ source, symbol }) {
   if (source === "binance") {
     const pair = symbol.replace("USDT", "");
     return [
+      ...brokers(`${pair}USD`),
       { name: "Binance", url: `https://www.binance.com/ar/trade/${pair}_USDT` },
       { name: "OKX", url: `https://www.okx.com/trade-spot/${pair.toLowerCase()}-usdt` },
     ];
   }
-  return source === "okx" ? [{ name: "OKX", url: `https://www.okx.com/trade-swap/${symbol.toLowerCase()}` }] : [];
+  return source === "okx" ? [...brokers("XAUUSD"), { name: "OKX", url: `https://www.okx.com/trade-swap/${symbol.toLowerCase()}` }] : [];
+}
+
+// عقد الذهب القياسي عند XM و Exness = 100 أونصة، وأصغر لوت 0.01 (أونصة واحدة)
+export function goldLots(ounces, stopDistance) {
+  const whole = Math.floor(ounces + 1e-9), lots = Math.max(whole, 1) / 100;
+  return { lots, loss: Math.round(lots * 100 * stopDistance * 100) / 100, tooBig: whole < 1 };
 }

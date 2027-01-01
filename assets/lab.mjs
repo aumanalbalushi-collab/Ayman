@@ -1,5 +1,6 @@
 import { suggestPlan, validatePlan, positionSize, riskCheck, simulate, scanSetup, replaySetup, ticketText, SETUPS } from "./lab-core.mjs";
 import { ASSETS, candles, quote } from "./data.mjs";
+import { goldLots } from "./watch-core.mjs";
 
 const $ = (id) => document.getElementById(id);
 
@@ -48,6 +49,12 @@ async function run() {
   $("size").textContent = size
     ? `الكمية ${round(size.units)} بقيمة $${size.value.toFixed(2)}، وأقصى خسارة عند الوقف $${size.maxLoss.toFixed(2)}${size.capped ? " (حُدَّت برأس المال: بلا رافعة)" : ""}.`
     : "أدخل رأس المال والمخاطرة لحساب الكمية.";
+  if (size && asset().id === "XAU") {
+    const g = goldLots(size.units, Math.abs(p.entry - p.stop));
+    $("size").textContent += g.tooBig
+      ? ` تنبيه: أصغر صفقة في XM و Exness (0.01 لوت) خسارتها عند الوقف $${g.loss}، وهي أكبر من مخاطرتك المحددة.`
+      : ` في XM أو Exness (حساب عادي لا سنت): ${g.lots} لوت، خسارته عند الوقف $${g.loss} قبل السبريد والعمولة. سعر وسيطك قد يختلف قليلاً، فحافظ على نفس المسافات.`;
+  }
   const r = simulate(c, p);
   $("odds").replaceChildren(bar("target", "الهدف أولاً", r.target), bar("stop", "الوقف أولاً", r.stop), bar("open", "لم يصل لأي منهما", r.open));
   // أقرب نمط لاتجاه الصفقة ظهر على آخر شمعة
