@@ -11,24 +11,25 @@
 <link rel="stylesheet" href="assets/lab.css">
 </head>
 <body>
-<header><h1>أسواقي</h1><nav><a href="lab.html">المختبر</a> · <a href="./">الرئيسية</a> <button id="theme" type="button" aria-label="الوضع الليلي">🌓</button></nav></header>
+<header><h1>أسواقي</h1><button id="theme" type="button" aria-label="الوضع الليلي">🌓</button></header>
 <main>
 <section id="detail" hidden aria-live="polite">
   <div class="actions"><button id="back" type="button">← القائمة</button>
-    <select id="tf" aria-label="الفريم"><option value="1h">ساعة</option><option value="4h">4 ساعات</option><option value="1d" selected>يومي</option></select></div>
+  </div>
+  <div class="frames"><select id="tf" aria-label="الفريم"><option value="5m" data-short="5 د">5 دقائق</option><option value="15m" data-short="15 د" selected>15 دقيقة</option><option value="1h" data-short="ساعة">ساعة</option><option value="4h" data-short="4 س">4 ساعات</option><option value="1d" data-short="يوم">يومي</option></select></div>
   <h2 id="title"></h2>
   <p id="price"></p>
-  <svg id="chart" viewBox="0 0 600 220" preserveAspectRatio="none" role="img" aria-label="رسم سعر الإغلاق"><path fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+  <svg id="chart" viewBox="0 0 600 220" preserveAspectRatio="none" role="img" aria-label="رسم سعر الإغلاق"><path fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/><path fill="currentColor" opacity=".12"/></svg>
   <div id="analysis"></div>
   <p class="note">تحليل فني آلي من الشموع المغلقة، تعليمي وليس توصية.</p>
   <div class="actions links">
-    <a id="tv" target="_blank" rel="noopener">📈 TradingView</a>
-    <a id="gpt" target="_blank" rel="noopener" hidden>🤖 ChatGPT</a>
-    <a id="claude" target="_blank" rel="noopener" hidden>🤖 Claude</a>
-    <button id="share" type="button" hidden>📤 مشاركة</button>
+    <a id="tv" target="_blank" rel="noopener">TradingView</a>
+    <a id="gpt" target="_blank" rel="noopener" hidden>ChatGPT</a>
+    <a id="claude" target="_blank" rel="noopener" hidden>Claude</a>
+    <button id="share" type="button" hidden>مشاركة</button>
   </div>
   <p class="note" id="linknote" role="status"></p>
-  <a id="tolab" class="cta">⏳ جرّب صفقة في آلة الزمن</a>
+  <a id="tolab" class="cta">جرّب صفقة في آلة الزمن</a>
 </section>
 <section id="listing">
   <input id="search" type="search" placeholder="ابحث بالاسم أو الرمز" aria-label="بحث">
@@ -42,6 +43,7 @@
   <p class="note">السعر يتحدث تلقائياً: كل 5 ثوانٍ للكريبتو والذهب (التغير خلال 24 ساعة)، وكل دقيقة للأسهم (التغير عن إغلاق أمس، وقد يتأخر المصدر). 🕓 يعني سعراً محفوظاً لأن المصدر متعذر الآن. اضغط ☆ لتثبيت الأصل في الأعلى؛ المفضلة تُحفظ على جهازك فقط.</p>
 </section>
 </main>
+<nav class="bottom"><a href="./">الرئيسية</a><a href="watch.html" aria-current="page">أسواقي</a><a href="lab.html">المختبر</a></nav>
 <script type="module" src="assets/watch.mjs"></script>
 </body>
 </html>

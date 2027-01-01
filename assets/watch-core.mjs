@@ -11,9 +11,17 @@ export function linePath(values, w, h) {
     .join("");
 }
 
-export function tvUrl({ source, symbol }) {
+const TV_FRAME = { "5m": "5", "15m": "15", "1h": "60", "4h": "240", "1d": "D" };
+// الصفقات الموافقة لاتجاه الساعة أولاً، والمعاكسة له آخراً
+export function rankHits(hits) {
+  const fit = (h) => (h.trend === h.side ? "with" : h.trend === "long" || h.trend === "short" ? "against" : "none");
+  const order = { with: 0, none: 1, against: 2 };
+  return hits.map((h) => ({ ...h, fit: fit(h) })).sort((a, b) => order[a.fit] - order[b.fit]);
+}
+
+export function tvUrl({ source, symbol }, tf) {
   const s = source === "binance" ? `BINANCE:${symbol}` : source === "okx" ? `OKX:${symbol.replace("-USDT-SWAP", "USDT.P")}` : symbol;
-  return `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s)}`;
+  return `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(s)}${TV_FRAME[tf] ? `&interval=${TV_FRAME[tf]}` : ""}`;
 }
 
 export function aiPrompt(a, tfName, d) {

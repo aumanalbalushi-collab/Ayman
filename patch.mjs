@@ -1,6 +1,6 @@
 // يعمل وقت البناء: يضيف روابط «أسواقي» والمختبر ويطوي الشروح الطويلة في الصفحة الرئيسية.
 import { readFileSync, writeFileSync } from "node:fs";
-const CSS = "\n/* النصوص الطويلة مطوية ويبقى عنوان التحذير ظاهراً */\ndetails.more{margin:10px 0}\ndetails.more>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--muted)}\ndetails.more>p{margin-top:4px}\na.btn{text-decoration:none}\n.lab-link{flex:0 0 auto;display:flex;align-items:center;gap:6px;min-height:46px;padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);font-weight:700;text-decoration:none}\n.lab-link.sheet-tab{min-height:58px;border-radius:16px}\n";
+const CSS = "\n/* النصوص الطويلة مطوية ويبقى عنوان التحذير ظاهراً */\ndetails.more{margin:10px 0}\ndetails.more>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--muted)}\ndetails.more>p{margin-top:4px}\na.btn{text-decoration:none}\n.lab-link{flex:0 0 auto;display:flex;align-items:center;gap:6px;min-height:46px;padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);font-weight:700;text-decoration:none}\n.lab-link.sheet-tab{min-height:58px;border-radius:16px}\np.eyebrow:has(.design-badge){display:none}\n";
 let s = readFileSync("index.html", "utf8");
 if (s.includes("lab-link")) process.exit(0);
 s = s.replace(/<p\b([^>]*)>([\s\S]*?)<\/p>/g, (all, attrs, body) => {

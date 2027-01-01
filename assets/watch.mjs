@@ -1,6 +1,7 @@
 import { ASSETS, candles, quote } from "./data.mjs";
 import { analyzeTimeframe, formatPrice } from "./analyst.mjs?v=gt-v33";
 import { filterAssets, toggleFav, sortByFav, changePct, linePath, tvUrl, aiPrompt, tradeLinks } from "./watch-core.mjs";
+import { chips } from "./chips.mjs";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text ?? "", className: cls ?? "" });
@@ -10,10 +11,12 @@ const store = {
 };
 const saved = store.get("watch:favs", []);
 let prompt = "";
-const trade = el("div", "", "actions links"), tradeNote = el("p", "", "note");
-$("linknote").before(trade, tradeNote);
-const live = el("p");
+const trade = el("div", "", "actions links trade"), tradeNote = el("p", "", "note"), tradeTitle = el("h3", "تداول في");
+$("linknote").before(tradeTitle, trade, tradeNote);
+const live = el("p", "", "live");
 $("price").before(live);
+chips($("tf"));
+let shown = ""; // الأصل والفريم المعروضان، للتحديث دون وميض
 let favs = Array.isArray(saved) ? saved : [], group = "all", open = null;
 const quotes = new Map(); // id → {price, change, at} أو {error}
 const cells = new Map(); // id → خانتا السعر والتغير، تُحدَّثان دون إعادة بناء القائمة
@@ -31,7 +34,9 @@ function render() {
     const price = el("bdi"), change = el("bdi");
     cells.set(a.id, [price, change]);
     paint(a.id);
-    btn.append(el("span", a.name), price, change);
+    const name = el("span", a.name);
+    name.append(el("small", a.id));
+    btn.append(name, price, change);
     btn.onclick = () => { location.hash = a.id; };
     li.append(star, btn);
     return li;
@@ -51,7 +56,7 @@ function paint(id) {
   if (!q || q.error) return void (live.textContent = q ? "السعر اللحظي متعذر الآن." : "السعر اللحظي…");
   live.replaceChildren(
     "السعر الآن ", el("strong", formatPrice(q.price)), " ", el("bdi", signed(q.change), tone(q.change)),
-    el("span", ` · ${at(q.at)}${q.note ? ` · ${q.note}` : ""}${q.stale ? " · 🕓 سعر محفوظ لتعذر المصدر" : ""}`, q.stale ? "block" : "note"),
+    el("span", `${at(q.at)}${q.note ? ` · ${q.note}` : ""}${q.stale ? " · 🕓 سعر محفوظ لتعذر المصدر" : ""}`, q.stale ? "block" : "note"),
   );
 }
 
@@ -72,27 +77,35 @@ async function show() {
   open = ASSETS.find((a) => a.id === id) ?? null;
   $("detail").hidden = !open;
   $("listing").hidden = !!open;
-  if (!open) return;
+  if (!open) return void (shown = "");
   const a = open, tf = $("tf").value;
-  $("title").textContent = `${a.name} (${a.id})`;
-  paint(a.id);
-  loadQuotes([a]);
-  $("price").textContent = "جارٍ التحميل…";
-  $("analysis").replaceChildren();
-  $("chart").querySelector("path").setAttribute("d", "");
-  $("tolab").href = `lab.html?symbol=${a.id}&tf=${tf}`;
-  $("tv").href = tvUrl(a);
-  $("gpt").hidden = $("claude").hidden = $("share").hidden = true;
-  $("linknote").textContent = "";
-  const links = tradeLinks(a);
-  trade.replaceChildren(...links.map((l) => Object.assign(el("a", `💱 تداول في ${l.name}`), { href: l.url, target: "_blank", rel: "noopener" })));
-  tradeNote.textContent = links.length ? "يفتح الأصل في المنصة وتنفذ أنت هناك. انتبه: العقود والرافعة قد تخسرك أكثر وأسرع." : "";
+  if (shown !== a.id + tf) {
+    shown = a.id + tf;
+    $("title").textContent = `${a.name} (${a.id})`;
+    paint(a.id);
+    loadQuotes([a]);
+    $("price").textContent = "جارٍ التحميل…";
+    $("analysis").replaceChildren();
+    for (const p of $("chart").children) p.setAttribute("d", "");
+    $("tolab").href = `lab.html?symbol=${a.id}&tf=${tf}`;
+    $("tv").href = tvUrl(a, tf);
+    $("gpt").hidden = $("claude").hidden = $("share").hidden = true;
+    $("linknote").textContent = "";
+    const links = tradeLinks(a);
+    trade.replaceChildren(...links.map((l) => Object.assign(el("a", l.name), { href: l.url, target: "_blank", rel: "noopener" })));
+    tradeTitle.hidden = !links.length;
+    tradeNote.textContent = links.length ? "المنصة تفتح وأنت تنفذ هناك. الرافعة قد تخسرك رأس مالك بسرعة." : "";
+  }
   try {
     const c = await candles(a, tf);
     if (a !== open || tf !== $("tf").value) return; // اختار المستخدم غيره أثناء التحميل
-    const when = new Date(c.at(-1).t).toLocaleDateString("ar-OM", { dateStyle: "medium" });
+    const when = new Date(c.at(-1).t).toLocaleString("ar-OM", tf === "1d" ? { dateStyle: "medium" } : { dateStyle: "short", timeStyle: "short" });
+    const expanded = $("analysis").querySelector("details")?.open;
+    $("analysis").replaceChildren();
     $("price").replaceChildren("آخر شمعة مغلقة ", el("strong", formatPrice(c.at(-1).c)), ` · ${when}`, c.stale ? el("span", ` · 🕓 محفوظ منذ ${new Date(c.stale).toLocaleString("ar-OM")} لتعذر المصدر`, "block") : "", c.note ? el("span", ` · ${c.note}`, "block") : "");
-    $("chart").querySelector("path").setAttribute("d", linePath(c.slice(-120).map((k) => k.c), 600, 220));
+    const line = linePath(c.slice(-120).map((k) => k.c), 600, 220);
+    $("chart").children[0].setAttribute("d", line);
+    $("chart").children[1].setAttribute("d", `${line}L600 220L0 220Z`);
     const r = analyzeTimeframe(c);
     if (!r) return void $("analysis").append(el("p", "الشموع المتاحة أقل من 60، فلا تحليل."));
     const dir = { long: "يميل للصعود", short: "يميل للهبوط", neutral: "محايد" }[r.direction];
@@ -101,6 +114,7 @@ async function show() {
     reasons.append(...r.parts.map((p) => el("li", p.reason)));
     const more = el("details");
     more.append(el("summary", "لماذا؟"), reasons);
+    more.open = !!expanded;
     $("analysis").append(
       el("h2", `${dir} — ${r.strength} (${r.score})`, tone(r.score)),
       el("p", `الدعم: ${levels(r.supports)}`), el("p", `المقاومة: ${levels(r.resistances)}`), more,
@@ -142,7 +156,7 @@ addEventListener("hashchange", show);
 // يعيد المحاولة من نفسه: كل دقيقة، وعند رجوع الإنترنت أو العودة للصفحة
 const refresh = () => { if (document.hidden) return; loadQuotes(); show(); };
 setInterval(() => { if (!document.hidden) loadQuotes(due(false)); }, 5000);
-setInterval(() => { if (!document.hidden) loadQuotes(due(true)); }, 60000);
+setInterval(() => { if (!document.hidden) { loadQuotes(due(true)); show(); } }, 60000); // والشموع الجديدة
 addEventListener("online", refresh);
 document.addEventListener("visibilitychange", refresh);
 render();

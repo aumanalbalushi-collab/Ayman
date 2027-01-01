@@ -43,7 +43,15 @@ test("gold and crypto open XM and Exness first, then the exchanges; none for sto
   assert.deepEqual(tradeLinks({ source: "yahoo", symbol: "AAPL" }), []);
 });
 
-import { goldLots } from "../assets/watch-core.mjs";
+import { goldLots, rankHits } from "../assets/watch-core.mjs";
+test("tvUrl opens TradingView on the same timeframe", () => {
+  assert.match(tvUrl({ source: "yahoo", symbol: "AAPL" }, "5m"), /symbol=AAPL&interval=5$/);
+  assert.match(tvUrl({ source: "yahoo", symbol: "AAPL" }, "1d"), /interval=D$/);
+});
+test("hits that agree with the hourly trend come first, against it last", () => {
+  const hits = [{ id: "a", side: "long", trend: "short" }, { id: "b", side: "long", trend: "neutral" }, { id: "c", side: "short", trend: "short" }];
+  assert.deepEqual(rankHits(hits).map((h) => [h.id, h.fit]), [["c", "with"], ["b", "none"], ["a", "against"]]);
+});
 test("gold lots round down and admit when the smallest lot is too big", () => {
   assert.deepEqual(goldLots(25, 10), { lots: 0.25, loss: 250, tooBig: false });
   assert.deepEqual(goldLots(1.999, 10), { lots: 0.01, loss: 10, tooBig: false });

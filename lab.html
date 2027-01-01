@@ -10,13 +10,13 @@
 <link rel="stylesheet" href="assets/lab.css">
 </head>
 <body>
-<header><h1>مختبر الصفقة</h1><nav><a href="watch.html">أسواقي</a> · <a href="./">الرئيسية</a></nav></header>
+<header><h1>مختبر الصفقة</h1></header>
 <main>
 <section>
   <h2>١ · الأصل وخطة الصفقة</h2>
   <div class="grid">
     <label>الأصل<select id="symbol"></select></label>
-    <label>الفريم<select id="tf"><option value="1h">ساعة</option><option value="4h">4 ساعات</option><option value="1d">يومي</option></select></label>
+    <div class="frames">الفريم<select id="tf" aria-label="الفريم"><option value="5m" data-short="5 د">5 دقائق</option><option value="15m" data-short="15 د" selected>15 دقيقة</option><option value="1h" data-short="ساعة">ساعة</option><option value="4h" data-short="4 س">4 ساعات</option><option value="1d" data-short="يوم">يومي</option></select></div>
     <label>الاتجاه<select id="side"><option value="long">شراء</option><option value="short">بيع</option></select></label>
     <label>الدخول<input id="entry" type="number" step="any" inputmode="decimal"></label>
     <label>وقف الخسارة<input id="stop" type="number" step="any" inputmode="decimal"></label>
@@ -45,11 +45,12 @@
 </section>
 <section>
   <h2>ماسح الأنماط</h2>
-  <p class="note">يفحص آخر شمعة مغلقة على الفريم المختار. ظهور النمط ليس إشارة دخول.</p>
+  <p class="note">يفحص آخر شمعة مغلقة على الفريم المختار، ويقدّم ما يوافق اتجاه الساعة. ظهور النمط ليس إشارة دخول ولا ضمان ربح.</p>
   <button id="scan" type="button">افحص كل الأصول</button>
   <ul id="hits"></ul>
 </section>
 </main>
+<nav class="bottom"><a href="./">الرئيسية</a><a href="watch.html">أسواقي</a><a href="lab.html" aria-current="page">المختبر</a></nav>
 <script type="module" src="assets/lab.mjs"></script>
 </body>
 </html>

@@ -1,6 +1,8 @@
 import { suggestPlan, validatePlan, positionSize, riskCheck, simulate, scanSetup, replaySetup, ticketText, SETUPS } from "./lab-core.mjs";
 import { ASSETS, candles, quote } from "./data.mjs";
-import { goldLots } from "./watch-core.mjs";
+import { goldLots, rankHits } from "./watch-core.mjs";
+import { analyzeTimeframe } from "./analyst.mjs?v=gt-v33";
+import { chips } from "./chips.mjs";
 
 const $ = (id) => document.getElementById(id);
 
@@ -47,13 +49,13 @@ async function run() {
   $("verdict").className = check.pass ? "pass" : "block";
   $("verdict").textContent = check.pass ? "✓ ضمن حدودك" : `✗ مرفوضة: ${check.reasons.join(" ")}`;
   $("size").textContent = size
-    ? `الكمية ${round(size.units)} بقيمة $${size.value.toFixed(2)}، وأقصى خسارة عند الوقف $${size.maxLoss.toFixed(2)}${size.capped ? " (حُدَّت برأس المال: بلا رافعة)" : ""}.`
+    ? `الكمية: ${round(size.units)}\nالقيمة: $${size.value.toFixed(2)}${size.capped ? " (بلا رافعة)" : ""}\nأقصى خسارة عند الوقف: $${size.maxLoss.toFixed(2)}`
     : "أدخل رأس المال والمخاطرة لحساب الكمية.";
   if (size && asset().id === "XAU") {
     const g = goldLots(size.units, Math.abs(p.entry - p.stop));
     $("size").textContent += g.tooBig
-      ? ` تنبيه: أصغر صفقة في XM و Exness (0.01 لوت) خسارتها عند الوقف $${g.loss}، وهي أكبر من مخاطرتك المحددة.`
-      : ` في XM أو Exness (حساب عادي لا سنت): ${g.lots} لوت، خسارته عند الوقف $${g.loss} قبل السبريد والعمولة. سعر وسيطك قد يختلف قليلاً، فحافظ على نفس المسافات.`;
+      ? `\n\nتنبيه: أصغر صفقة في XM و Exness (0.01 لوت) خسارتها $${g.loss}، أكبر من مخاطرتك.`
+      : `\n\nفي MT5 (حساب عادي لا سنت): ${g.lots} لوت\nالخسارة عند الوقف: $${g.loss} قبل السبريد والعمولة\nانقل المسافات لا الأسعار.`;
   }
   const r = simulate(c, p);
   $("odds").replaceChildren(bar("target", "الهدف أولاً", r.target), bar("stop", "الوقف أولاً", r.stop), bar("open", "لم يصل لأي منهما", r.open));
@@ -79,13 +81,21 @@ async function scan() {
   $("scan").disabled = true;
   const results = await Promise.allSettled(ASSETS.map((a) => candles(a, tf)));
   let failed = 0;
+  const found = [];
   results.forEach((r, i) => {
     if (r.status === "rejected") return void failed++;
     const id = scanSetup(r.value);
-    if (!id) return;
+    if (id) found.push({ id, i, side: SETUPS[id].side });
+  });
+  // اتجاه الساعة لكل أصل ظهر فيه نمط (لا معنى له على الساعة وما فوق)
+  if (tf === "5m" || tf === "15m") {
+    await Promise.all(found.map((h) => candles(ASSETS[h.i], "1h").then((c) => { h.trend = analyzeTimeframe(c)?.direction; }, () => {})));
+  }
+  const FIT = { with: " · ✓ مع اتجاه الساعة", against: " · ✗ عكس اتجاه الساعة", none: "" };
+  rankHits(found).forEach(({ id, i, fit }) => {
     const li = document.createElement("li"), btn = document.createElement("button");
     btn.type = "button";
-    btn.textContent = `${ASSETS[i].name} — ${SETUPS[id].label}`;
+    btn.textContent = `${ASSETS[i].name} — ${SETUPS[id].label}${FIT[fit]}`;
     btn.onclick = () => { $("symbol").value = i; $("side").value = SETUPS[id].side; guard(suggest); scrollTo({ top: 0, behavior: "smooth" }); };
     li.append(btn);
     list.append(li);
@@ -100,7 +110,8 @@ const guard = (fn) => fn().catch((e) => say(`تعذر التنفيذ: ${e.messag
 ASSETS.forEach((a, i) => $("symbol").add(new Option(a.name, i)));
 // القادم من صفحة «أسواقي»: ?symbol=BTC&tf=1d
 const q = new URLSearchParams(location.search), from = ASSETS.findIndex((a) => a.id === q.get("symbol"));
-if (["1h", "4h", "1d"].includes(q.get("tf"))) $("tf").value = q.get("tf");
+if (["5m", "15m", "1h", "4h", "1d"].includes(q.get("tf"))) $("tf").value = q.get("tf");
+chips($("tf"));
 if (from >= 0) { $("symbol").value = from; guard(suggest); }
 $("load").onclick = () => guard(suggest);
 $("run").onclick = () => guard(run);

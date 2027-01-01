@@ -36,6 +36,15 @@ test("when everything is down the last saved candles come back, marked stale", a
     assert.ok(c.stale > 0);
   } finally { Date.now = real; }
 });
+test("5 and 15 minute frames reach each source in its own spelling", async () => {
+  mem.clear();
+  up = (u) => u.startsWith("/api/") || u.includes("okx");
+  calls.length = 0;
+  await candles(asset("AAPL"), "5m");
+  await candles(asset("XAU"), "15m");
+  assert.ok(calls.some((u) => u.includes("range=5d&interval=5m")));
+  assert.ok(calls.some((u) => u.includes("bar=15m")));
+});
 test("nothing saved: an Arabic error, not the browser's", async () => {
   up = () => false;
   await assert.rejects(candles(asset("ETH"), "1h"), /تعذر الوصول/);
