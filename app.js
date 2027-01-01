@@ -925,6 +925,7 @@ function vSubject(g,subject){
   }).catch(function(){});
   var isSocial=subject==="الدراسات الاجتماعية"&&g>=5;
   var out='<div class="sec">كتب المادة ('+AR(books.length)+')</div><div class="list">'+books.map(abRow).join("")+'</div>';
+  out+='<div id="sublabs"></div>';
   out+='<div class="sec">تقسيم الدرجات والتقويم</div><div class="card" id="subdist">';
   if(isSocial){
    var sp=D.spec[band(g)],tot=sp.dist.reduce(function(a,x){return a+x[1]},0);
@@ -945,6 +946,7 @@ function vSubject(g,subject){
   }
   out+='<div class="sec">مفضلتي من هذه المادة</div><div class="card">'+(favN?('لديك '+window.arN(favN,"كتاب")+' مفضل من '+esc(subject)+' في الصف '+GN[g]+'. <a href="#/moe/'+g+'" onclick="abFavLink()" style="font-weight:800">عرض المفضلة</a>'):'لا كتب مفضلة من هذه المادة بعد. اضغط نجمة أي كتاب لحفظه في قسمك.')+'</div>';
   w.innerHTML=out;
+  fillLabs(books,target);
   if(!isSocial)loadInteractive(g).then(function(){if(location.hash!==target)return;var t=$("#subtrain");if(t)t.innerHTML=ibookTile(g,subject)+tile("#/full/"+g+"/"+encodeURIComponent(subject),"quiz","اختبر نفسك — اختبار كامل","موضوعي ومقالي بمؤقّت، ثم ورقة تقرير تحمّلها")}).catch(function(){});
  }).catch(function(){
   if(location.hash!==target)return;
@@ -1202,6 +1204,14 @@ function abFiltered(){
 }
 /* مرحلة ١٠: حالة الكتاب من تدقيق 2026-12-20 (book-status.js) — غلاف مولّد وشارة حجم/حالة.
    القارئ الحيّ (نسخة التطبيق ثم الوزارة) يبقى طريق القراءة؛ «احفظ على جهازي» رابط PDF الرسمي. */
+function fillLabs(books,target){
+ loadScriptOnce("pdfview.js").then(function(){
+  if(location.hash!==target||!window.__F3LIST)return;var el=$("#sublabs");if(!el)return;var h="",n=0;
+  books.forEach(function(b){var st=bookStatus(b);if(!st||!st.pdf)return;var L=window.__F3LIST(st.pdf.split("/").pop().replace(/\.pdf$/,""));if(!L.length)return;n+=L.length;
+   h+='<div class="card" style="margin-bottom:10px"><b>'+esc(b.t)+'</b><div class="list" style="margin-top:8px">'+L.map(function(l){return '<div class="doc"><div class="tt"><b>'+esc(l.t)+'</b><small>صفحة '+AR(l.p)+' في الكتاب</small></div><button class="btn sm" onclick="window.__openLab(this.getAttribute(\'data-id\'))" data-id="'+esc(l.id)+'">جرّب</button></div>'}).join("")+'</div></div>';});
+  if(n)el.innerHTML='<div class="sec">جرّب بنفسك: التجارب التفاعلية ('+AR(n)+')</div>'+h;
+ }).catch(function(){});
+}
 function bookStatus(b){return (window.BOOK_STATUS||{})[b.u]||null}
 function fmtMB(sz){if(!sz)return"";var mb=sz/1048576;return AR(mb>=10?Math.round(mb):Math.round(mb*10)/10)+" MB"}
 function coverHue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}

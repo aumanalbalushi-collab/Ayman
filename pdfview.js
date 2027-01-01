@@ -271,6 +271,11 @@
     "142": [{ id: "iodo", x: 30, y: 60, t: "جرّب: اختبار اليودوفورم" }], "144": [{ id: "ald", x: 30, y: 58, t: "جرّب: ألدهيد أم كيتون؟" }], "145": [{ id: "ald", x: 30, y: 22, t: "جرّب: ألدهيد أم كيتون؟" }],
     "149": [{ id: "etoh", x: 30, y: 62, t: "جرّب: تفاعلات الإيثانول" }], "150": [{ id: "etoh", x: 30, y: 60, t: "جرّب: تفاعلات الإيثانول" }], "151": [{ id: "etoh", x: 30, y: 62, t: "جرّب: تفاعلات الإيثانول" }], "153": [{ id: "cr", x: 60, y: 22, t: "جرّب: صنّف الكحول بالأكسدة" }], "155": [{ id: "dist", x: 50, y: 30, t: "جرّب: تقطير أم تسخين مرتد؟" }],
     "124": [{ id: "hyd", x: 50, y: 82, t: "جرّب: أذب المركب الأيوني بنفسك" }] } }, F3P = null;
+  var FIG3OFF = { "ict-g12-cls12-phys-p1": -1, "ict-g12-cls12-chem-p1": -2, "ict-g12-cls12-bio-p1": 0, "ict-g12-cls12-scistd-p1": -2, "ict-g11-cls11-phys-p1": -2 };
+  window.__F3LIST = function (stem) { var m = FIG3[stem], seen = {}, out = []; if (!m) return out;
+    Object.keys(m).sort(function (a, b) { return a - b; }).forEach(function (pg) { m[pg].forEach(function (l) { if (seen[l.id]) return; seen[l.id] = 1; out.push({ id: l.id, t: l.t.replace(/^جرّب: /, ""), p: +pg + (FIG3OFF[stem] || 0) }); }); });
+    return out; };
+  window.__openLab = function (id) { return loadF3().then(function (F) { if (F) F.open(id); }); };
   function loadF3() {
     if (window.__FIG3D) return Promise.resolve(window.__FIG3D);
     if (!F3P) F3P = new Promise(function (ok) { var sc = document.createElement("script"); sc.src = "/fig3d.js?v=1"; sc.onload = function () { ok(window.__FIG3D || null); }; sc.onerror = function () { F3P = null; ok(null); }; document.head.appendChild(sc); });
