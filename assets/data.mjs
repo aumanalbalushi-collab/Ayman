@@ -1,14 +1,14 @@
 // مصادر الشموع المشتركة بين صفحة «أسواقي» والمختبر.
 import { closedOnly } from "./lab-core.mjs";
 
-const stock = (id, name) => ({ id, name, group: "stocks", source: "yahoo", symbol: id });
+const stock = (id, name, ar) => ({ id, name, ar, group: "stocks", source: "yahoo", symbol: id });
 export const ASSETS = [
-  { id: "BTC", name: "بيتكوين", group: "crypto", source: "binance", symbol: "BTCUSDT" },
-  { id: "ETH", name: "إيثيريوم", group: "crypto", source: "binance", symbol: "ETHUSDT" },
-  { id: "XAU", name: "الذهب", group: "gold", source: "okx", symbol: "XAU-USDT-SWAP" },
-  stock("AAPL", "آبل"), stock("MSFT", "مايكروسوفت"), stock("NVDA", "إنفيديا"), stock("TSLA", "تسلا"),
-  stock("AMZN", "أمازون"), stock("GOOGL", "قوقل"), stock("META", "ميتا"),
-  stock("SPY", "مؤشر S&P 500"), stock("QQQ", "مؤشر ناسداك 100"),
+  { id: "BTC", name: "Bitcoin", ar: "بيتكوين", group: "crypto", source: "binance", symbol: "BTCUSDT" },
+  { id: "ETH", name: "Ethereum", ar: "إيثيريوم", group: "crypto", source: "binance", symbol: "ETHUSDT" },
+  { id: "XAU", name: "Gold", ar: "الذهب", group: "gold", source: "okx", symbol: "XAU-USDT-SWAP" },
+  stock("AAPL", "Apple", "آبل"), stock("MSFT", "Microsoft", "مايكروسوفت"), stock("NVDA", "Nvidia", "إنفيديا"), stock("TSLA", "Tesla", "تسلا"),
+  stock("AMZN", "Amazon", "أمازون"), stock("GOOGL", "Google", "قوقل"), stock("META", "Meta", "ميتا"),
+  stock("SPY", "S&P 500", "مؤشر"), stock("QQQ", "Nasdaq 100", "مؤشر ناسداك"),
 ];
 export const MS = { "5m": 3e5, "15m": 9e5, "1h": 36e5, "4h": 144e5, "1d": 864e5 };
 
