@@ -1425,7 +1425,96 @@
       L.btns([{ t: "اغرز قطبًا داخل المحور", f: function () { st = 2; v = -70; L.say("صار فرق الجهد نحو −70 mV في الداخل مقارنة بالخارج، وهذا جهد الراحة. تُخرج المضخة ثلاثة أيونات صوديوم وتُدخل أيوني بوتاسيوم باستخدام جزيء واحد من ATP.", "ok");
         L.btns([{ t: "نبّه المحور بتيار صغير", f: function () { st = 3; t0 = -1; tr = []; L.btns([]); } }]); } }]); } }]);
   }
-  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul, res: labRes, kir: labKir, emf: labEmf, div: labDiv, capq: labCapQ, capw: labCapW, capc: labCapC, capd: labCapD, magf: labMagF, motor: labMotor, flux: labFlux, fara: labFaraday, cross: labCross, pcr: labPCR, gel: labGel, glu: labGlu, wpot: labWaterPot, kup: labKUptake, chrom: labChrom, engel: labEngel, mag: labMag, sav: labSAV, photom: labPhotoM, aciddep: labAcidDep, pair: labPair, trans: labTrans, axon: labAxon };
+  function nb(s) { return s.replace(/ /g, "\u00a0"); }
+  /* فيزياء ١١) الشكل ٣-١١ ص ٦٩: تباطؤ الدراجة */
+  function labBrake() {
+    var L = shell("جرّب بنفسك: دراجة تتوقف قبل الجدار", "الشكل ٣-١١ · فيزياء ١١ ف١ · ص ٦٩");
+    var st = 0, t0 = -1, s = 0, v = 15;
+    L.run(function (tt) {
+      var g = L.g, W = L.W(), H = L.H(), x0 = W * .08, xw = W * .86, y = H * .45, px;
+      if (st === 1) { if (t0 < 0) t0 = tt; var t = Math.min(2.4, (tt - t0) * .8); v = Math.max(0, 15 - 6.25 * t); s = 15 * t - 3.125 * t * t; if (t >= 2.4) { st = 2; v = 0; s = 18; fin(); } }
+      g.fillStyle = "#B5523B"; g.fillRect(xw, y - 60, 14, 90); g.fillStyle = "#555"; g.fillRect(x0, y + 30, xw - x0 + 14, 3);
+      px = x0 + (xw - x0 - 30) * s / 18;
+      g.strokeStyle = "#DDE6FF"; g.lineWidth = 3; g.beginPath(); g.arc(px, y + 18, 12, 0, 6.2832); g.arc(px + 30, y + 18, 12, 0, 6.2832); g.stroke();
+      g.beginPath(); g.moveTo(px, y + 18); g.lineTo(px + 14, y - 4); g.lineTo(px + 30, y + 18); g.stroke(); ball(g, px + 12, y - 14, 7, CB);
+      g.strokeStyle = "#FFD45A"; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(x0, y + 46); g.lineTo(xw, y + 46); g.stroke(); g.setLineDash([]); txt(g, "18 m", (x0 + xw) / 2, y + 58, 11, "#FFD45A");
+      meter(g, W / 2 - 48, H * .1, v.toFixed(1), "m/s");
+    });
+    function fin() { L.say(nb("السرعة الابتدائية 15 m/s، والنهائية صفر، والمسافة 18 m. من المعادلة v² = u² + 2as: a = (0 − 15²) ÷ (2 × 18) = −6.25 m/s²")+"، أي نحو " + nb("−6.3 m/s²") + ". الإشارة السالبة تعني أن الدراجة تتباطأ.", "ok");
+      L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "دراجة سرعتها 15 m/s توقفت تمامًا بعد أن قطعت 18 m. تسارعها:", o: ["−6.3 m/s²", "+6.3 m/s²", "−0.83 m/s²"], a: 0, ok: "صحيح. " + nb("a = −225 ÷ 36 = −6.25 m/s²") + "، أي نحو " + nb("−6.3 m/s²") + "." }); } }]); }
+    L.say("سائق دراجة يتحرك بسرعة 15 m/s، ويضغط على المكابح ليتوقف قبل الجدار الذي يبعد عنه 18 m. اضغط المكابح وراقب السرعة.");
+    L.btns([{ t: "اضغط المكابح", f: function () { st = 1; t0 = -1; L.btns([]); } }]);
+  }
+
+  /* فيزياء ١١) المهارة العملية ٣-٢ والجدول ٣-٤ ص ٧٦: قياس g بالمؤقت الإلكتروني */
+  function labGTimer() {
+    var L = shell("جرّب بنفسك: قياس تسارع السقوط الحر", "المهارة العملية ٣-٢ والجدول ٣-٤ · فيزياء ١١ ف١ · ص ٧٦");
+    var D = [[.27, .25, .063], [.39, .30, .090], [.56, .36, .130], [.70, .41, .168], [.90, .46, .212]], done = {}, n = 0, cur = -1, t0 = -1, fall = 0;
+    L.run(function (tt) {
+      var g = L.g, W = L.W(), H = L.H(), cx = W * .2, top = H * .08, dh = H * .34, gx = W * .45, gy = H * .5, gw = W * .48, gh = H * .4;
+      if (cur >= 0 && fall < 1) { if (t0 < 0) t0 = tt; fall = Math.min(1, (tt - t0) / (D[cur][1] * 3)); if (fall >= 1) shown(); }
+      g.fillStyle = "#8A97A6"; g.fillRect(cx - 18, top, 36, 12); rtxt(g, "مغناطيس كهربائي", cx, top - 6, 10, "#AFC2E8");
+      var h = cur >= 0 ? D[cur][0] : .9, yb = top + 20 + dh * (1 - h / .9), yd = top + 20 + dh;
+      ball(g, cx, cur >= 0 ? yb + (yd - yb) * fall * fall : yb, 7, CH);
+      g.fillStyle = "#D7A649"; g.fillRect(cx - 20, yd + 8, 40, 4); rtxt(g, "باب قلّاب", cx, yd + 22, 10, "#AFC2E8");
+      meter(g, cx - 48, yd + 34, cur >= 0 ? (D[cur][1] * fall).toFixed(2) : "0.00", "t (s)");
+      g.strokeStyle = "#AFC2E8"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(gx, gy - gh); g.lineTo(gx, gy); g.lineTo(gx + gw, gy); g.stroke();
+      txt(g, "h (m)", gx, gy - gh - 10, 10, "#AFC2E8"); txt(g, "t² (s²)", gx + gw - 10, gy + 24, 10, "#AFC2E8");
+      [0, .1, .2].forEach(function (v) { txt(g, String(v), gx + gw * v / .25, gy + 10, 9, "#AFC2E8"); }); [0, .5, 1].forEach(function (v) { txt(g, String(v), gx - 10, gy - gh * v, 9, "#AFC2E8"); });
+      D.forEach(function (d, i) { if (done[i]) ball(g, gx + gw * d[2] / .25, gy - gh * d[0], 4, CO); });
+      if (n === 5) { g.strokeStyle = "#7CFFB2"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx + gw * .22 / .25, gy - gh * 4.2 * .22); g.stroke(); }
+    });
+    function shown() { var d = D[cur]; L.say("الارتفاع " + d[0] + " m، والزمن المتوسط " + d[1] + " s، ومربعه " + d[2] + " s².", "ok"); if (!done[cur]) { done[cur] = 1; n++; } menu(); }
+    function menu() { var b = D.map(function (d, i) { return { t: "أسقط من " + d[0] + " m", f: function () { cur = i; t0 = -1; fall = 0; L.btns([]); } }; });
+      if (n === 5) b = [{ t: "احسب g من الميل", cls: "pri", f: function () {
+        L.say("ميل الخط المستقيم يساوي " + nb("0.84 ÷ 0.20 = 4.2") + "، والميل يساوي g ÷ 2، إذن " + nb("g = 2 × 4.2 = 8.4 m/s²") + ". القيمة أقل من 9.81 لأن المغناطيس قد يحتفظ ببعض مغناطيسيته فيتأخر سقوط الكرة ويكون الزمن المسجّل أطول.", "ok");
+        L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "في تجربة المؤقت الإلكتروني، ميل منحنى h بدلالة t² يساوي 4.2، فيكون g:", o: ["8.4 m/s²", "2.1 m/s²", "4.2 m/s²"], a: 0, ok: "صحيح. من " + nb("h = ½gt²") + " يكون الميل " + nb("g ÷ 2") + "، إذن " + nb("g = 2 × 4.2 = 8.4 m/s²") + "." }); } }]); } }];
+      L.btns(b); }
+    L.say("كرة فولاذية معلّقة بمغناطيس كهربائي. عند فصل التيار تسقط الكرة ويبدأ المؤقت، ويتوقف عندما تصطدم بالباب القلّاب. أسقط الكرة من الارتفاعات الخمسة في الجدول ٣-٤.");
+    menu();
+  }
+
+  /* فيزياء ١١) ص ٨١: حجر يُقذف إلى أعلى */
+  function labThrow() {
+    var L = shell("جرّب بنفسك: حجر يُقذف إلى أعلى", "الحركة الرأسية · فيزياء ١١ ف١ · ص ٨١");
+    var st = 0, t0 = -1, t = 0;
+    L.run(function (tt) {
+      var g = L.g, W = L.W(), H = L.H(), base = H * .75, sc = H * .6 / 22, x = W * .5, y;
+      if (st === 1) { if (t0 < 0) t0 = tt; t = Math.min(4.08, (tt - t0) * 1.2); if (t >= 4.08) { st = 2; fin(); } }
+      var s = 20 * t - 4.905 * t * t, v = 20 - 9.81 * t;
+      g.fillStyle = "#6B5A45"; g.fillRect(x + 20, base, W * .4, H * .2); rtxt(g, "قمة الجرف", x + 20 + W * .2, base + 16, 11, "#F3EFE2");
+      g.strokeStyle = "rgba(255,212,90,.5)"; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(x - 60, base - 20.4 * sc); g.lineTo(x + 60, base - 20.4 * sc); g.stroke(); g.setLineDash([]);
+      if (st >= 1 && t > 2.03) txt(g, "20.4 m", x + 80, base - 20.4 * sc, 11, "#FFD45A");
+      ball(g, x, base - s * sc - 6, 7, CO);
+      meter(g, W * .06, H * .1, s.toFixed(1), "s (m)"); meter(g, W * .06, H * .1 + 56, (v < -0.05 ? "\u2212" : "") + Math.abs(v).toFixed(1), "v (m/s)"); meter(g, W * .06, H * .1 + 112, t.toFixed(1), "t (s)");
+    });
+    function fin() { L.say("في أعلى نقطة صارت السرعة صفرًا. من " + nb("v² = u² + 2as") + ": نقسم " + nb("400 ÷ 19.62") + " فيكون الارتفاع " + nb("20.4 m") + "، أي نحو " + nb("20 m") + ". وعاد الحجر إلى نقطة الانطلاق بعد " + nb("4.1 s") + ".", "ok");
+      L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "ما السرعة المتجهة للحجر عند أعلى نقطة يصل إليها؟", o: ["صفر", "20 m/s", "9.81 m/s"], a: 0, ok: "صحيح. عند أعلى نقطة تصبح السرعة المتجهة صفرًا، ثم يبدأ الحجر بالسقوط مرة أخرى." }); } }]); }
+    L.say("شخص يقف على قمة جرف ويقذف حجرًا رأسيًا إلى أعلى بسرعة 20 m/s، والتسارع " + nb("−9.81 m/s²") + ". اقذف الحجر وراقب الإزاحة والسرعة.");
+    L.btns([{ t: "اقذف الحجر", f: function () { st = 1; t0 = -1; L.btns([]); } }]);
+  }
+
+  /* فيزياء ١١) مثالا ص ٩٥: القوة المحصلة والتسارع */
+  function labFma() {
+    var L = shell("جرّب بنفسك: القوة تساوي الكتلة × التسارع", "مثال ١ ومثال ٢ · فيزياء ١١ ف١ · ص ٩٥");
+    var cur = -1, t0 = -1, done = {}, n = 0;
+    var C = [{ t: "الدراجة", a: 2.5, msg: "كتلة الدراجة وسائقها " + nb("20 + 60 = 80 kg") + "، والقوة 200 N. من " + nb("F = ma") + " يكون " + nb("a = 200 ÷ 80 = 2.5 m/s²") + "." },
+             { t: "السيارة", a: -2, msg: "السيارة كتلتها 500 kg، وتتوقف من 20 m/s خلال 10 s، فتسارعها " + nb("−20 ÷ 10 = −2 m/s²") + ". قوة المكابح " + nb("F = 500 × (−2) = −1000 N") + "، والإشارة السالبة تعني أنها عكس الحركة." }];
+    L.run(function (tt) {
+      var g = L.g, W = L.W(), H = L.H(), y = H * .4, x0 = W * .1;
+      if (cur >= 0) { if (t0 < 0) t0 = tt; var t = Math.min(2.2, tt - t0), c = C[cur], x = cur === 0 ? x0 + W * .3 * c.a * t * t / 6 : x0 + W * .6 * Math.min(1, (2 * t - .5 * t * t) / 2);
+        g.fillStyle = cur === 0 ? "#4CC27A" : "#4C7BE5"; g.fillRect(x, y - 20, cur === 0 ? 40 : 70, 26); ball(g, x + 8, y + 10, 8, CH); ball(g, x + (cur === 0 ? 32 : 60), y + 10, 8, CH);
+        g.strokeStyle = "#FFD45A"; g.lineWidth = 3; g.beginPath(); var ax = cur === 0 ? x + 44 : x - 4, dir = cur === 0 ? 1 : -1; g.moveTo(ax, y - 7); g.lineTo(ax + dir * 40, y - 7); g.stroke();
+        txt(g, cur === 0 ? "200 N" : "1000 N", ax + dir * 20, y - 20, 11, "#FFD45A"); }
+      g.fillStyle = "#555"; g.fillRect(x0 - 10, y + 19, W * .85, 3);
+    });
+    function menu() { var b = C.map(function (c, i) { return { t: c.t, f: function () { cur = i; t0 = -1; L.say(c.msg, "ok"); if (!done[i]) { done[i] = 1; n++; } menu(); } }; });
+      if (n === 2) b.push({ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "صاروخ كتلته 5000 kg، والقوة المحصلة المؤثرة عليه 200000 N. تسارعه:", o: ["40 m/s²", "0.025 m/s²", "25 m/s²"], a: 0, ok: "صحيح. " + nb("a = F ÷ m = 200000 ÷ 5000 = 40 m/s²") + "." }); } });
+      L.btns(b); }
+    L.say("القوة المحصلة تساوي الكتلة مضروبة في التسارع. جرّب مثالي الكتاب: دراجة تنطلق، وسيارة تتوقف عند الإشارة.");
+    menu();
+  }
+  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul, res: labRes, kir: labKir, emf: labEmf, div: labDiv, capq: labCapQ, capw: labCapW, capc: labCapC, capd: labCapD, magf: labMagF, motor: labMotor, flux: labFlux, fara: labFaraday, cross: labCross, pcr: labPCR, gel: labGel, glu: labGlu, wpot: labWaterPot, kup: labKUptake, chrom: labChrom, engel: labEngel, mag: labMag, sav: labSAV, photom: labPhotoM, aciddep: labAcidDep, pair: labPair, trans: labTrans, axon: labAxon, brake: labBrake, gtimer: labGTimer, throwup: labThrow, fma: labFma };
 
   /* ===== الواجهة: الطالب يسحب الماء ويختار الطرف، ثم سؤال، ثم العودة ===== */
   function open(id) {
