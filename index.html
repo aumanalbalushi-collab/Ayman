@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>غرفة التداول — Ayman Al-Balushi | ذهب وأزواج دولار وبيتكوين وإيثيريوم وأسهم أمريكية</title>
+<meta name="description" content="غرفة تداول عربية: ذهب وأزواج دولار وبيتكوين وإيثيريوم وأسهم أمريكية، أسعار حية ومحلل محرك فني حتمي لا نموذج لغوي ومراقبة تجريبية مشددة وأخبار وأدوات مخاطرة — مفتوح مجاناً الآن، بلا وعود ربح.">
+<meta name="theme-color" content="#052419">
+<link rel="canonical" href="https://crypto-live-xi.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_OM">
+<meta property="og:site_name" content="غرفة التداول — Ayman Al-Balushi">
+<meta property="og:title" content="غرفة التداول — Ayman Al-Balushi">
+<meta property="og:description" content="ذهب وأزواج دولار وبيتكوين وإيثيريوم وأسهم أمريكية: أسعار حية ومحلل محرك فني حتمي لا نموذج لغوي ومراقبة تجريبية مشددة — مفتوح مجاناً الآن، بلا وعود ربح.">
+<meta property="og:url" content="https://crypto-live-xi.vercel.app/">
+<meta property="og:image" content="https://crypto-live-xi.vercel.app/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="غرفة التداول">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css?v=gt-v33">
+</head>
+<body>
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+
+<div class="tape" id="tape" aria-label="شريط الأسعار اللحظي">
+  <div class="tape-track" id="tapeTrack"><span class="tape-loading">جارٍ الاتصال بالسوق…</span></div>
+  <button class="tape-pause" id="tapePause" type="button" aria-pressed="false" aria-label="إيقاف حركة شريط الأسعار">⏸</button>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <img class="brand-logo" src="icons/favicon.svg" alt="" width="42" height="42">
+    <div class="brand-text">
+      <strong>غرفة التداول</strong>
+      <span>Ayman Al-Balushi</span>
+    </div>
+  </div>
+  <div class="topbar-status">
+    <span class="conn" id="connPill" role="status"><i class="dot"></i><span id="connText">جارٍ الاتصال…</span></span>
+    <span class="clock num" id="clock" title="بتوقيت مسقط"></span>
+    <button class="btn btn-gold btn-small install-btn" id="installBtn" type="button" aria-label="ثبّت التطبيق">📲 <span class="install-btn-long">ثبّت التطبيق</span><span class="install-btn-short" aria-hidden="true">ثبّت</span></button>
+    <button class="icon-btn" id="settingsBtn" aria-label="الإعدادات" title="الإعدادات">⚙</button>
+  </div>
+</header>
+
+
+<nav class="tabs" aria-label="أقسام التطبيق">
+  <button class="tab active" data-view="home" aria-current="page"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg> الرئيسية</button>
+  <button class="tab" data-view="gold"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11h10l2 6H5z"/><path d="M9 11l1.5-4h3L15 11"/><path d="M4 21h16"/></svg> الذهب</button>
+  <button class="tab" data-view="fx"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="2"/><circle cx="12" cy="12.5" r="2.6"/><path d="M6.5 10.5h.01M17.5 15h.01"/></svg> أزواج الدولار</button>
+  <button class="tab" data-view="stocks"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-7"/><path d="M15 6h4v4"/></svg> أسهم أمريكية</button>
+  <button class="tab" data-view="analyst"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="8" width="12" height="10" rx="3"/><path d="M12 8V4M9 4h6"/><circle cx="10" cy="13" r=".6"/><circle cx="14" cy="13" r=".6"/><path d="M10 16h4"/></svg> المحلل الذكي</button>
+  <button class="tab" data-view="signals"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg> جاهزة تجريبية مراقبة</button>
+  <button class="tab" data-view="coins"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14.5 5.5A6 6 0 1 1 9 15"/></svg> العملات</button>
+  <button class="tab" data-view="news"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="14" height="15" rx="2"/><path d="M18 9h2v9a2 2 0 0 1-2 2"/><path d="M7 9h8M7 13h8M7 17h5"/></svg> الأخبار</button>
+  <button class="tab" data-view="tools"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg> الأدوات</button>
+  <button class="tab" data-view="pricing"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10"/><path d="M12 10v10M4 14h16"/><path d="M12 10a3 3 0 1 1 3-3c0 2-3 3-3 3zm0 0a3 3 0 1 0-3-3c0 2 3 3 3 3z"/></svg> مجاناً الآن</button>
+</nav>
+
+<main id="main" tabindex="-1">
+  <div class="signal-alert card" id="signalAlertBanner" role="alert" hidden>
+    <div id="signalAlertText"></div>
+    <div class="signal-alert-actions">
+      <button class="btn btn-gold btn-small" id="signalAlertOpen" type="button">افتح الإشارة</button>
+      <button class="btn btn-ghost btn-small" id="signalAlertDismiss" type="button">إغلاق</button>
+    </div>
+  </div>
+  <!-- ═══════════ الرئيسية ═══════════ -->
+  <section class="view active" id="view-home">
+    <div class="hero card">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="design-badge">✦ تصميم جديد</span><span class="num">gt-v33</span></p>
+        <h1>الذهب والدولار والكريبتو والأسهم في <span class="gold">غرفة وحدة</span></h1>
+        <p>بيانات للذهب وأزواج الدولار وبيتكوين وإيثيريوم والأسهم الأمريكية بمصادرها وقدمها موسومين، ومحلل فني يحسب الاتجاه والزخم والدعم والمقاومة — ومراقبة تجريبية مشددة الشروط بأرقام اختبارها ظاهرة — بلا وعود ربح.</p>
+        <ul class="scope-chips" aria-label="نطاق الأسواق">
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11h10l2 6H5z"/><path d="M9 11l1.5-4h3L15 11"/><path d="M4 21h16"/></svg> ذهب</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="2"/><circle cx="12" cy="12.5" r="2.6"/><path d="M6.5 10.5h.01M17.5 15h.01"/></svg> أزواج دولار</li><li class="num">₿ BTC / ETH</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-7"/><path d="M15 6h4v4"/></svg> أسهم أمريكية</li>
+        </ul>
+        <div class="hero-cta">
+          <button class="btn btn-gold" data-goto="analyst"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="8" width="12" height="10" rx="3"/><path d="M12 8V4M9 4h6"/><circle cx="10" cy="13" r=".6"/><circle cx="14" cy="13" r=".6"/><path d="M10 16h4"/></svg> افتح المحلل الذكي</button>
+          <button class="btn btn-ghost" data-goto="signals"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg> التجريبي المراقب الآن</button>
+        </div>
+        <p class="hero-note" id="heroUpdated">جارٍ تحميل بيانات السوق…</p>
+      </div>
+      <div class="hero-btc" id="heroBtc"></div>
+    </div>
+
+    <article class="card quick-search-card">
+      <header class="card-head wrap"><h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg> بحث سريع عن أصل</h2><span class="src">ذهب · أزواج دولار · BTC/ETH · أسهم أمريكية</span></header>
+      <label class="field"><span>ابحث بالرمز أو الاسم</span>
+        <input id="quickSearch" type="search" inputmode="search" autocomplete="off" placeholder="مثال: ذهب، EURUSD، إنفيديا، BTC" aria-label="بحث سريع عن أصل" aria-controls="quickSearchResults">
+      </label>
+      <div class="quick-search-results" id="quickSearchResults" role="listbox" aria-label="نتائج البحث السريع"></div>
+      <p class="muted small">🔔 <b>تنبيه إشارة BOS داخل التطبيق:</b> <span id="signalAlertStatus">جارٍ فحص السجل العام…</span> يعمل عند فتح التطبيق ويفحص السجل العام كل ٥ دقائق تقريبًا، وقد تتأخر قراءة السجل حتى نحو ١٠ دقائق؛ ليس إشعارًا خلفيًا ولا واتساب، ولا يصلك والتطبيق مغلق. أول فحص على جهازك خط أساس بلا تنبيه عن إشارات قديمة، وكل إشارة جديدة تُنبَّه مرة واحدة فقط.</p>
+    </article>
+
+    <nav class="quick-tiles" aria-label="وصول سريع للأسواق">
+      <button class="quick-tile" data-goto="gold" type="button"><span class="qt-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11h10l2 6H5z"/><path d="M9 11l1.5-4h3L15 11"/><path d="M4 21h16"/></svg></span><b>الذهب</b><small>BOS جاهزة تجريبية مراقبة</small></button>
+      <button class="quick-tile" data-goto="fx" type="button"><span class="qt-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="2"/><circle cx="12" cy="12.5" r="2.6"/><path d="M6.5 10.5h.01M17.5 15h.01"/></svg></span><b>أزواج الدولار</b><small>تحليل فقط</small></button>
+      <button class="quick-tile" data-goto="stocks" type="button"><span class="qt-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-7"/><path d="M15 6h4v4"/></svg></span><b>أسهم أمريكية</b><small>تحليل فقط</small></button>
+      <button class="quick-tile" data-goto="analyst" type="button"><span class="qt-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="8" width="12" height="10" rx="3"/><path d="M12 8V4M9 4h6"/><circle cx="10" cy="13" r=".6"/><circle cx="14" cy="13" r=".6"/><path d="M10 16h4"/></svg></span><b>المحلل الذكي</b><small class="num">BTC / ETH</small></button>
+      <button class="quick-tile" data-goto="signals" type="button"><span class="qt-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><b>BTC/ETH</b><small>BOS جاهزة تجريبية مراقبة</small></button>
+      <button class="quick-tile" data-goto="news" type="button"><span class="qt-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="14" height="15" rx="2"/><path d="M18 9h2v9a2 2 0 0 1-2 2"/><path d="M7 9h8M7 13h8M7 17h5"/></svg></span><b>الأخبار</b><small>مصادر حية</small></button>
+    </nav>
+
+    <article class="card">
+      <header class="card-head"><h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11h10l2 6H5z"/><path d="M9 11l1.5-4h3L15 11"/><path d="M4 21h16"/></svg> الذهب الآن</h2><button class="btn btn-small btn-ghost" data-goto="gold">التحليل ←</button></header>
+      <div id="goldHome"><p class="muted">جارٍ التحميل…</p></div>
+    </article>
+
+    <div class="grid two">
+      <article class="card">
+        <header class="card-head"><h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="2"/><circle cx="12" cy="12.5" r="2.6"/><path d="M6.5 10.5h.01M17.5 15h.01"/></svg> أزواج الدولار الآن</h2><button class="btn btn-small btn-ghost" data-goto="fx">كل الأزواج ←</button></header>
+        <div id="fxHome"><p class="muted">جارٍ التحميل…</p></div>
+      </article>
+      <article class="card">
+        <header class="card-head"><h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-7"/><path d="M15 6h4v4"/></svg> الأسهم الأمريكية الآن</h2><button class="btn btn-small btn-ghost" data-goto="stocks">كل الأسهم ←</button></header>
+        <div id="stocksHome"><p class="muted">جارٍ التحميل…</p></div>
+      </article>
+    </div>
+
+    <div class="grid stats-grid" id="marketStats" aria-label="نظرة عامة على السوق"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+
+    <div class="grid">
+      <article class="card">
+        <header class="card-head"><h2>😱 مؤشر الخوف والطمع</h2><span class="src" data-age="fng"></span></header>
+        <div id="fngBox" class="fng-box"><p class="muted">جارٍ التحميل…</p></div>
+      </article>
+    </div>
+
+    <div class="grid two">
+      <article class="card">
+        <header class="card-head"><h2>🌍 جلسات السيولة العالمية وتأثيرها على الكريبتو</h2><span class="src">بتوقيت مسقط · مع منطق عطلة نهاية الأسبوع</span></header>
+        <div id="sessionsBox"><p class="muted">جارٍ الحساب…</p></div>
+      </article>
+      <article class="card">
+        <header class="card-head"><h2>⚖️ المشتقات والسيولة — BTC</h2><span class="src" data-age="derivs"></span></header>
+        <div id="derivsBox"><p class="muted">جارٍ جلب بيانات المشتقات…</p></div>
+      </article>
+    </div>
+
+    <article class="card">
+      <header class="card-head"><h2>🌡️ خريطة حرارة BTC/ETH (24 ساعة)</h2><span class="src" data-age="markets"></span></header>
+      <div class="heatmap" id="heatmap"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    </article>
+
+    <article class="card">
+      <header class="card-head">
+        <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="14" height="15" rx="2"/><path d="M18 9h2v9a2 2 0 0 1-2 2"/><path d="M7 9h8M7 13h8M7 17h5"/></svg> آخر أخبار الكريبتو</h2>
+        <button class="btn btn-small btn-ghost" data-goto="news">كل الأخبار ←</button>
+      </header>
+      <div id="homeNews"><p class="muted">جارٍ جلب الأخبار…</p></div>
+    </article>
+
+    <article class="card">
+      <header class="card-head">
+        <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg> إشارات BTC/ETH BOS — جاهزة تجريبية مراقبة</h2>
+        <button class="btn btn-small btn-ghost" data-goto="signals">كل التجريبي المراقب ←</button>
+      </header>
+      <div id="homeSignals"><p class="muted">المحلل يمسح السوق…</p></div>
+    </article>
+  </section>
+
+
+  <section class="view" id="view-gold" hidden>
+    <article class="card">
+      <header class="card-head wrap"><h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11h10l2 6H5z"/><path d="M9 11l1.5-4h3L15 11"/><path d="M4 21h16"/></svg> الذهب — السعر الحي</h2><button class="btn btn-small btn-ghost" id="goldRefresh" type="button">↻ تحديث</button></header>
+      <div id="goldPrice"><p class="muted">جارٍ التحميل…</p></div>
+      <p class="muted small">السعر الفوري من مزود أسعار (Swissquote أو بديله الموسوم) وليس من وسيطك؛ ممكن يختلف عن XAU/USD عند وسيطك بعدة دولارات أو أكثر. اعتمد المسافات (الوقف والهدف) على سعر وسيطك، وقارن بالرسم تحت.</p>
+    </article>
+    <article class="card">
+      <header class="card-head wrap"><h2>🧪 ذهب BOS ساعة — جاهزة تجريبية مراقبة</h2><span class="src">GC=F · كسر بنية · وقف 1×ATR · هدف 3R</span></header>
+      <div id="goldSetup"><p class="muted">المحلل يقرأ الذهب…</p></div>
+      <p class="disclaimer">⚠️ «جاهزة تجريبية مراقبة» تعني أن القاعدة اجتازت اختبارًا تاريخيًا صارمًا على عينة صغيرة من عقود GC=F (تحقق 45 صفقة في فحص متانة v2)، لا أنها مضمونة أو نهائية. بيانات Yahoo للعقد المستمر تُراجَع/تُرحَّل فتتغير الإشارات التاريخية، ونصف التحقق الثاني هشّ — التفاصيل تحت القاعدة. منهج الذهب التعليمي: برايس أكشن مع دعم ومقاومة ومتابعة أخبار، واتجاه من اليومي/4 ساعات؛ ودخول 15 دقيقة منهج تعليمي لا يغيّر قاعدة BOS المختبرة على الساعة. لا دخول وقت الفائدة والتضخم والوظائف الأمريكية — التقويم الآلي يغطي CPI وNFP وFOMC فقط، لا PPI ولا PCE ولا مطالبات البطالة الأسبوعية — ولا ضمان ربح. السجل الخادمي العام يوثّق إنشاء قاعدة BOS كما اختُبرت بغض النظر عن نافذة خبر أو انضباط شخصي، بينما وسم العرض والتسجيل المحلي محجوبان بتلك البوابات؛ وقراءته العامة قد تتأخر حتى نحو 10 دقائق.</p>
+    </article>
+    <article class="card">
+      <header class="card-head"><h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="8" width="12" height="10" rx="3"/><path d="M12 8V4M9 4h6"/><circle cx="10" cy="13" r=".6"/><circle cx="14" cy="13" r=".6"/><path d="M10 16h4"/></svg> المحلل الذكي — الذهب</h2><span class="src analyst-def">محرك فني حتمي لا نموذج لغوي</span></header>
+      <div id="goldAnalyst"><p class="muted">جارٍ التحليل…</p></div>
+    </article>
+    <article class="card">
+      <header class="card-head"><h2>🏦 التحليل الأساسي — الذهب</h2><span class="src">Yahoo · احتياطيات رسمية يومية</span></header>
+      <div id="goldFund"><p class="muted">جارٍ التحميل…</p></div>
+      <p class="muted small">الذهب يتأثر عادةً عكسيًا بقوة الدولار وعوائد السندات وقرارات الفيدرالي، لكن العلاقة ليست قانونًا ثابتًا ولا تنبؤًا مؤكدًا. راجع التقويم الاقتصادي في الأدوات قبل أي قرار.</p>
+    </article>
+    <article class="card">
+      <header class="card-head"><h2>📊 XAU/USD الفوري</h2><span class="src">TradingView · OANDA</span></header>
+      <div class="tv-box" id="goldChart"><p class="muted pad">جارٍ التحميل…</p></div>
+    </article>
+  </section>
+
+  <section class="view" id="view-fx" hidden>
+    <article class="card">
+      <header class="card-head wrap"><h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="2"/><circle cx="12" cy="12.5" r="2.6"/><path d="M6.5 10.5h.01M17.5 15h.01"/></svg> أزواج الدولار — أسعار فورية</h2><span class="src">Swissquote · بيع/شراء</span></header>
+      <div id="fxTable"><p class="muted">جارٍ التحميل…</p></div>
+      <p class="muted small">العروض من مزود أسعار فوري وقد تختلف عن وسيطك بفروق بسيطة. اضغط «حلّل» لأي زوج لقراءة المحلل الفني.</p>
+    </article>
+    <article class="card">
+      <header class="card-head"><h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="8" width="12" height="10" rx="3"/><path d="M12 8V4M9 4h6"/><circle cx="10" cy="13" r=".6"/><circle cx="14" cy="13" r=".6"/><path d="M10 16h4"/></svg> المحلل الفني — أزواج الدولار</h2><span class="src analyst-def">محرك فني حتمي لا نموذج لغوي</span></header>
+      <div id="fxScanner"><p class="muted">الماسح التحليلي يفحص الأزواج…</p></div><div id="fxAnalyst"><p class="muted">اختر زوجاً…</p></div>
+      <p class="disclaimer">⚠️ تحليل فقط: جولة قواعد جديدة v3 لأزواج الدولار: كل الإعدادات الـ16 سالبة على التدريب نفسه، فلم يُقيَّم التحقق حفاظًا عليه؛ وقبلها v2 في التحقق ‎−0.044R‎ (75 صفقة) — لم تجتز الحكم الصارم، فلا لقب «جاهزة» هنا. تحليل فني تعليمي، ليس توصية، ولا ضمان ربح. انتبه لأخبار الفيدرالي والتضخم والوظائف.</p>
+    </article>
+    <article class="card">
+      <header class="card-head"><h2>🏦 التحليل الأساسي — الدولار</h2><span class="src">Yahoo · احتياطيات رسمية يومية</span></header>
+      <div id="fxFund"><p class="muted">جارٍ التحميل…</p></div>
+      <p class="muted small">أزواج الدولار تحركها فروق الفائدة والتضخم وبيانات الوظائف وقرارات البنوك المركزية. راجع التقويم الاقتصادي في الأدوات، ولا تقدّم الأساسي كتنبؤ مؤكد.</p>
+    </article>
+    <article class="card">
+      <header class="card-head"><h2>📊 رسم الزوج</h2><span class="src">TradingView</span></header>
+      <div class="tv-box" id="fxChart"><p class="muted pad">يُحمَّل عند اختيار زوج…</p></div>
+    </article>
+  </section>
+
+  <section class="view" id="view-stocks" hidden>
+    <article class="card">
+      <header class="card-head wrap"><h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-7"/><path d="M15 6h4v4"/></svg> الأسهم الأمريكية — المؤشرات والكبار</h2><span class="src">Yahoo Finance · احتياطي Cboe يومي</span></header>
+      <div id="stocksTable"><p class="muted">جارٍ التحميل…</p></div>
+      <p class="muted small">الأسعار قد تتأخر عن السوق، والمصدر وقدم البيانات موسومان فوق الجدول. اضغط «حلّل» لأي سهم لقراءة المحلل الفني.</p>
+    </article>
+    <article class="card">
+      <header class="card-head"><h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="8" width="12" height="10" rx="3"/><path d="M12 8V4M9 4h6"/><circle cx="10" cy="13" r=".6"/><circle cx="14" cy="13" r=".6"/><path d="M10 16h4"/></svg> المحلل الفني — الأسهم الأمريكية</h2><span class="src analyst-def">محرك فني حتمي لا نموذج لغوي</span></header>
+      <div id="stocksScanner"><p class="muted">الماسح التحليلي يفحص الأسهم…</p></div><div id="stocksAnalyst"><p class="muted">اختر سهماً…</p></div>
+      <p class="disclaimer">⚠️ تحليل فقط: قاعدة v3 للأسهم (كسر خط القوة النسبية) تدريبها ‎+0.323R‎ لكن تحققها ‎−0.027R‎ (91 صفقة، عامل ربح 0.96) — انهارت خارج العينة ودون الحكم الصارم، فلا لقب «جاهزة» هنا. تحليل فني تعليمي، ليس توصية، ولا ضمان ربح. انتبه لمواسم الأرباح والأخبار.</p>
+    </article>
+    <article class="card">
+      <header class="card-head wrap"><h2>📅 مواعيد أرباح الأسهم الأمريكية</h2><span class="src">Alpha Vantage</span></header>
+      <div id="earningsBox"><p class="muted">جارٍ التحميل…</p></div>
+    </article>
+    <article class="card">
+      <header class="card-head"><h2>🏦 التحليل الأساسي — الأسهم الأمريكية</h2><span class="src">Yahoo · احتياطيات رسمية يومية</span></header>
+      <div id="stocksFund"><p class="muted">جارٍ التحميل…</p></div>
+      <p class="muted small">الأسهم تحركها الأرباح والتوجيهات والقطاع واتجاه المؤشرات وعوائد السندات. قبل أي سهم راجع موعد أرباحه وأخباره؛ الأساسي سياق لا تنبؤ مؤكد.</p>
+    </article>
+    <article class="card">
+      <header class="card-head"><h2>📊 رسم السهم</h2><span class="src">TradingView</span></header>
+      <div class="tv-box" id="stocksChart"><p class="muted pad">يُحمَّل عند اختيار سهم…</p></div>
+    </article>
+  </section>
+
+  <!-- ═══════════ المحلل الذكي ═══════════ -->
+  <section class="view" id="view-analyst" hidden>
+    <article class="card analyst-hero">
+      <header class="card-head wrap">
+        <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="8" width="12" height="10" rx="3"/><path d="M12 8V4M9 4h6"/><circle cx="10" cy="13" r=".6"/><circle cx="14" cy="13" r=".6"/><path d="M10 16h4"/></svg> المحلل الذكي</h2>
+        <span class="src analyst-def">محرك فني حتمي لا نموذج لغوي — يحسب لحظياً من شموع Binance الحية — اتجاه، RSI، MACD، بولينجر، ATR، دعم ومقاومة، وحجم</span>
+      </header>
+      <div class="analyst-controls">
+        <label class="field grow"><span>العملة</span>
+          <select id="analystSymbol" aria-label="اختر العملة للتحليل"></select>
+        </label>
+        <button class="btn btn-ghost" data-goto="gold" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11h10l2 6H5z"/><path d="M9 11l1.5-4h3L15 11"/><path d="M4 21h16"/></svg> الذهب</button>
+        <button class="btn btn-ghost" data-goto="fx" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="2"/><circle cx="12" cy="12.5" r="2.6"/><path d="M6.5 10.5h.01M17.5 15h.01"/></svg> أزواج الدولار</button>
+        <button class="btn btn-ghost" data-goto="stocks" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-7"/><path d="M15 6h4v4"/></svg> أسهم أمريكية</button>
+        <div class="tf-chips" id="analystTfChips" role="group" aria-label="الإطار الزمني الرئيسي"></div>
+        <button class="btn btn-gold" id="analystRefresh">↻ حدّث التحليل</button>
+      </div>
+      <div id="analystMain"><p class="muted">جارٍ تحليل السوق…</p></div>
+    </article>
+
+    <div class="grid two">
+      <article class="card">
+        <header class="card-head"><h2>📊 الرسم البياني الاحترافي</h2><span class="src">TradingView</span></header>
+        <div class="tv-box" id="tvChart" data-lazy="chart"><p class="muted pad">يُحمَّل عند الاقتراب منه…</p></div>
+      </article>
+      <article class="card">
+        <header class="card-head"><h2>🧭 مقياس TradingView الفني</h2><span class="src">للمقارنة مع محللنا</span></header>
+        <div class="tv-box small" id="tvGauge" data-lazy="gauge"><p class="muted pad">يُحمَّل عند الاقتراب منه…</p></div>
+        <header class="card-head sub"><h2>📚 دفتر الأوامر (لقطة حية)</h2><span class="src" id="depthAge"></span></header>
+        <div id="depthBox"><p class="muted">جارٍ التحميل…</p></div>
+      </article>
+    </div>
+
+    <article class="card">
+      <header class="card-head wrap">
+        <h2>🛰️ ماسح السوق — ترتيب BTC/ETH بدرجة المحلل (تحليل فقط)</h2><span class="src analyst-def">محرك فني حتمي لا نموذج لغوي</span>
+        <span class="src" id="scannerAge"></span>
+      </header>
+      <div id="scannerBox"><p class="muted">الماسح يفحص BTC/ETH على فريم الساعة…</p></div>
+    </article>
+      <article class="card method-card">
+      <header class="card-head wrap"><h2>🛡️ منهج أيمن المعتمد — حماية رأس المال أولًا</h2><span class="src">الأساس أولًا، ثم مدرسة واحدة متقنة</span></header>
+      <div class="method-grid">
+        <div class="method-item"><b>١ · مخاطرة محسوبة</b><p>1–2% بالكثير من رأس المال في الصفقة الواحدة، والوقف محدد قبل الدخول دائمًا — لا صفقة بلا وقف.</p></div>
+        <div class="method-item"><b>٢ · عائد يستحق</b><p>أول هدف ضعف المخاطرة على الأقل (RR أول هدف ≥2)؛ ما دون ذلك يُرفض ولو كان هدف لاحق أبعد، مهما بدت الإشارة قوية.</p></div>
+        <div class="method-item"><b>٣ · اتجاه ثم دخول</b><p>الاتجاه من اليومي أو 4 ساعات، والدخول التعليمي من 15 دقيقة عند مستوى واضح — لا عكس الاتجاه الكبير.</p></div>
+        <div class="method-item"><b>٤ · فلتر الأخبار</b><p>لا دخول وقت أخبار الفائدة والتضخم والوظائف الأمريكية عالية الأثر؛ التقويم الرسمي الآلي يغطي CPI وNFP وقرار FOMC فقط — لا يشمل PPI ولا PCE ولا مطالبات البطالة الأسبوعية، فراجعها يدويًا قبل أي قرار.</p></div>
+        <div class="method-item"><b>٥ · انضباط نفسي</b><p>لا انتقام بعد خسارة ولا مطاردة سعر؛ حد خسارة يومي، وتوقف عند بلوغه.</p></div>
+        <div class="method-item"><b>٦ · سجل ومراجعة</b><p>كل صفقة تُسجل بوحدة R في دفتر الأدوات، ومراجعة أسبوعية بالأرقام لا بالانطباع؛ تاريخ آخر مراجعة مجهول أو مستحق يحجب قرار الدخول انتظارًا حتى تأكيد «راجعت الآن».</p></div>
+      </div>
+      <h3 class="method-sub">🧭 بوابة القرار الموحدة — الكل يشتغل مع بعض</h3>
+      <p class="muted small">قرار واحد يجمع المخاطرة والوقف وRR والاتجاه اليومي/4 ساعات ودخول 15 دقيقة وفلتر أخبار الفائدة والتضخم والوظائف من تقويم رسمي (BLS + Federal Reserve) وانضباط دفترك ومراجعتك الأسبوعية والمدرسة المستخدمة. أي بوابة ترفض أو تجهل = لا دخول أو انتظار. دخول 15 دقيقة اختُبر بالمنظومة مجتمعة ولم يثبت (تحقق ‎-0.208R‎)، فيبقى تأكيدًا تعليميًا لا لقب جاهزة.</p>
+      <form class="tool-form" id="methodForm">
+        <label class="field"><span>الاتجاه</span><select id="mDir"><option value="long">شراء</option><option value="short">بيع</option></select></label>
+        <label class="field"><span>رأس المال ($)</span><input type="number" id="mCapital" value="1000" step="any"></label>
+        <label class="field"><span>المخاطرة % (1–2 بالكثير)</span><input type="number" id="mRisk" value="1" step="any"></label>
+        <label class="field"><span>الدخول</span><input type="number" id="mEntry" step="any"></label>
+        <label class="field"><span>الوقف (قبل الدخول)</span><input type="number" id="mStop" step="any"></label>
+        <label class="field"><span>الهدف (ضعف المخاطرة على الأقل)</span><input type="number" id="mTarget" step="any"></label>
+        <label class="check"><input type="checkbox" id="mStopSet"> الوقف محدد قبل الدخول (أكّد بنفسك)</label>
+        <label class="check"><input type="checkbox" id="mManualAck"> راجعت PPI/PCE/مطالبات البطالة/الأرباح يدويًا (التقويم الآلي لا يغطيها)</label>
+        <label class="field"><span>اتجاه اليومي</span><select id="mDaily"><option value="">غير معروف</option><option value="long">صاعد</option><option value="short">هابط</option><option value="neutral">محايد</option></select></label>
+        <label class="field"><span>اتجاه 4 ساعات</span><select id="m4h"><option value="">غير معروف</option><option value="long">صاعد</option><option value="short">هابط</option><option value="neutral">محايد</option></select></label>
+        <label class="field"><span>تأكيد دخول 15 دقيقة</span><select id="m15"><option value="">غير معروف</option><option value="long">صاعد</option><option value="short">هابط</option><option value="neutral">محايد</option></select></label>
+        <label class="field"><span>المدرسة</span><select id="mSchool"><option value="dow-classical">كلاسيكية داو</option><option value="price-action">برايس أكشن</option><option value="wyckoff">وايكوف (تعليم فقط)</option><option value="smc-ict">SMC/ICT (BOS فقط)</option><option value="elliott-harmonic">إليوت/هارمونيك (تعليم فقط)</option><option value="fundamental">أساسية (سياق/فلتر)</option><option value="quantitative-tested">كمية مختبرة</option></select></label>
+        <button class="btn btn-gold" type="submit">قيّم القرار الموحد</button>
+        <button class="btn btn-ghost weekly-review-now" type="button">راجعت الآن</button>
+        <p class="muted small" data-weekly-review-status>آخر مراجعة أسبوعية: غير مؤكدة بعد (مجهولة) — قرار الدخول انتظار حتى تراجع وتضغط «راجعت الآن».</p>
+        <div class="tool-out" id="methodOut" aria-live="polite">جارٍ جلب التقويم الرسمي…</div>
+      </form>
+      <h3 class="method-sub">المدارس المعروضة — وما يستخدمه التطبيق فعلًا</h3>
+      <div class="method-grid">
+        <div class="method-item"><b>كلاسيكية داو</b><p>اتجاه وقمم/قيعان ودعم/مقاومة — مستخدمة في المحلل وبوابات المراقبة.</p></div>
+        <div class="method-item"><b>برايس أكشن</b><p>شموع ورفض وابتلاع عند مستوى — تأكيد في المحلل، ونصيحة الذهب الأساسية مع الدعم والمقاومة ومتابعة الأخبار.</p></div>
+        <div class="method-item"><b>وايكوف</b><p>تجميع/تصريف وحجم — تعليم وسياق فقط، لا إشارة آلية هنا.</p></div>
+        <div class="method-item"><b>SMC / ICT</b><p>بنية وسيولة ومناطق — كسر البنية BOS وحده مختبر (ذهب ساعة، وBTC/ETH شراء فقط 4 ساعات/يومي)؛ بقية مفاهيمها تعليم فقط.</p></div>
+        <div class="method-item"><b>إليوت / هارمونيك</b><p>موجات ونسب — تعليم فقط، لا إشارة آلية هنا.</p></div>
+        <div class="method-item"><b>أساسية</b><p>فيدرالي ودولار وعوائد وأرباح — سياق وفلتر أخبار في كل سوق، لا تنبؤ مؤكد.</p></div>
+        <div class="method-item"><b>كمية مختبرة</b><p>قواعد بباكتيست بعد التكاليف وسجل مراقبة — وحدها تحمل وسوم «جاهزة تجريبية مراقبة» بأرقامها وحدودها.</p></div>
+        <div class="method-item warn"><b>قاعدة ذهبية</b><p>لا مدرسة تضمن الربح. ما لا يثبت بالاختبار والسجل الحي يبقى تحليلًا وتعليمًا، لا صفقة جاهزة.</p></div>
+      </div>
+      <p class="muted">المحلل يجمع مدارس راسخة في قراءة واحدة بدرجة وأسباب: <b>الاتجاه</b> (EMA 9/21/50/200 وهيكل قمم وقيعان)،
+      <b>الدعم والمقاومة</b> من نقاط التأرجح، <b>الزخم</b> (RSI وMACD)، <b>التذبذب</b> (بولينجر وATR)،
+      <b>الحجم</b> وضغط الشراء/البيع، <b>أنماط الشموع</b> كتأكيد مع الاتجاه والمستوى فقط،
+      و<b>توافق الفريمات</b> قبل أي حكم. فوقها سياق <b>أساسي</b> لكل سوق.</p>
+      <p class="muted small">شرح AI معطّل تمامًا حاليًا (لا نقطة نهاية ولا مفتاح)؛ تفعيله لاحقًا بخطوات صاحب التطبيق في قسم الأدوات — متغيرات خادمية بأسماء AI_EXPLAIN_API_KEY وAI_EXPLAIN_PROVIDER وAI_EXPLAIN_MODEL وAI_EXPLAIN_ENABLED فقط — وسيكون للشرح والتلخيص فقط لا للتنبؤ بالسوق.</p>
+    </article>
+  </section>
+
+
+  <!-- ═══════════ BTC/ETH BOS جاهزة تجريبية مراقبة ═══════════ -->
+  <section class="view" id="view-signals" hidden>
+    <article class="card">
+      <header class="card-head wrap">
+        <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg> BTC/ETH — كسر بنية BOS جاهزة تجريبية مراقبة</h2>
+        <span class="src" id="signalsAge"></span>
+      </header>
+      <p class="muted">قاعدة واحدة فقط تحمل هذا اللقب، كما اختُبرت حرفيًا: كسر بنية BOS <b>شراء فقط</b> على 4 ساعات/يومي، اتجاه الفريمات الأعلى صاعد، وقف 2.2×ATR وهدف 3R، إشارة عند إغلاق شمعة مغلقة ودخول افتتاح التالية بلا ملاحقة فوق 0.5R. اجتازت التحقق المجمّع (+0.218R على 57 صفقة) لكن ETH وحده سالب وآخر صفقة مختبرة 2025-10-05 — فهي «تجريبية مراقبة» حتى سجل حي، لا لقب نهائي. بوابات المحلل العامة وفريم الساعة والأسبوعي والبيع: تحليل فقط بلا لقب. ⚠️ فلتر أخبار: لا دخول وقت الفائدة والتضخم والوظائف الأمريكية — بوابة أخبار آلية من تقويم BLS وFederal Reserve تحجب الوسم والتسجيل وقت الخبر أو عند تعذر التقويم. اختر الفريم:</p>
+      <div id="backtestBox" class="muted small"></div>
+      <div class="tf-groups" id="signalTfGroups"></div>
+      <div id="signalsBox"><div class="skel-grid"><div class="skel tall"></div><div class="skel tall"></div><div class="skel tall"></div></div></div>
+      <header class="card-head sub wrap"><h2>🧾 سجل الإشارات القابل للتحقق</h2><span class="src">أحداث ببصمة على جهازك · تقييم بشموع مغلقة</span></header>
+      <p class="muted small">كل إشارة BOS تظهر لك في نافذة دخولها تُسجَّل حدثًا ببصمة سلسلة لا يُعدَّل، وتُقيَّم بشموع Binance المغلقة (دخول افتتاح التالية، وقف قبل هدف، مهلة قصوى، R بعد تكاليف 0.24%) مع تصدير JSON/CSV. هذا سجل جهازك المحلي. ويوجد سجل خادمي عام منفصل يفحص قاعدتي BOS كل ساعة ويسجل إنشاء الإشارة، وتُعاد حساب نتائجها من الشموع المغلقة بعد التكاليف في خطة الإثبات الحي تحت، عبر /api/signal-log؛ قد تحدث فجوة عند فشل مصدر أو جدولة، وقد تتأخر قراءته العامة حتى نحو 10 دقائق عن آخر كتابة بسبب كاش القراءة. نطاقه بصراحة: السجل العام يوثّق إنشاء قاعدة BOS كما اختُبرت بغض النظر عن نافذة خبر أو انضباط شخصي، بينما وسم العرض «جاهزة تجريبية مراقبة» والتسجيل المحلي على جهازك محجوبان وقت الخبر/كسر الانضباط — فحدث في السجل العام لا يعني أن الدخول كان مسموحًا بمنهج أيمن.</p>
+      <p class="muted small" id="serverLogStatus">حالة السجل الخادمي العام: تُقرأ عند فتح هذا القسم — آخر كتابة (uploadedAt) لا نبض فحص.</p>
+      <div id="signalLogBox"><p class="muted">لا إشارات مسجلة بعد على هذا الجهاز.</p></div>
+      <header class="card-head sub wrap"><h2>🧪 خطة الإثبات الحي — بروتوكول مجمّد</h2><span class="src">live-proof-v1 · جُمّد 2026-12-31 قبل أول إشارة</span></header>
+      <p class="muted small">الفوج يبدأ من أول حدث في السجل الخادمي العام، بلا إشارات بأثر رجعي أو يدوية وبلا فرض صفقة لتسريع العينة. الخادم يفحص قاعدتي BOS كل ساعة ويسجل الإنشاء ببصمة سلسلة وعدم تداخل؛ والنتائج تُعاد حسابها من الشموع المغلقة: دخول افتتاح التالية، وقف قبل هدف، فجوة عند الافتتاح، مهلة قصوى، وR بعد التكاليف (كريبتو 0.24%، ذهب $0.60/أونصة) وعند ضعفها. غير القابلة للتحقق مستبعدة من مقام الأداء ومحسوبة في نسبتها، وفجوات المصدر/الجدولة تُسجل كما هي ولا تُعبأ رجعيًا.</p>
+      <div class="method-grid">
+        <div class="method-item"><b>مراحل بلا ترقية</b><p>٠–٩ مغلقة موثقة: جمع أولي. ١٠: مراجعة أولية. ٢٠: مراجعة وسيطة. لا ترقية قبل ٤٠ مغلقة موثقة و١٨٠ يومًا على الأقل لكل عائلة قاعدة.</p></div>
+        <div class="method-item"><b>عتبات الترقية المعلنة</b><p>متوسط ‎+0.10R‎ على الأقل بعد التكاليف، عامل ربح 1.25 على الأقل، ‎+0.05R‎ على الأقل عند ضعف التكاليف، أقصى تراجع 8R، غير قابلة للتحقق ١٠٪ بالكثير، وحارس رمز: أي رمز بلغ ١٥ مغلقة لا يكون متوسطه أسوأ من ‎-0.05R‎.</p></div>
+        <div class="method-item warn"><b>تعليق الوسم</b><p>بعد ١٠ مغلقة: متوسط آخر ٢٠ عند ‎-0.20R‎ أو أسوأ، أو مجموع ‎-6R‎، أو تراجع 8R، أو غير قابلة للتحقق فوق ٢٥٪، أو سلسلة غير سليمة — حكم تعليق للمراجعة الأسبوعية يُنفَّذ بقرار موثق ولا يُخفى السجل؛ لا تغيير وسم آلي داخل التطبيق.</p></div>
+        <div class="method-item"><b>قرار وتمديد واحد</b><p>عند ٤٠: إن فشلت العتبات والمتوسط موجب، تمديد واحد فقط إلى ٦٠ ثم قرار نهائي؛ وإن كان المتوسط غير موجب فحكم تعليق للمراجعة. فشل المدة وحده انتظار حتى ١٨٠ يومًا لا تعليق. أي تغيير قاعدة يبدأ نسخة وفوجًا جديدين.</p></div>
+        <div class="method-item"><b>مراجعة أسبوعية</b><p>عدد الأحداث ورأس البصمة والفجوات، المفتوحة والمغلقة وغير الموثقة منفصلة، الأداء بعد التكاليف وضعفها لكل عائلة ورمز، ودفتر الانضباط: مخاطرة ١–٢٪ ووقف قبل الدخول ولا أخبار ولا انتقام.</p></div>
+        <div class="method-item warn"><b>حدود صريحة</b><p>اجتياز العتبات يسمح بمراجعة ترقية فقط، لا يضمن ربحًا. السجل العام يوثق القاعدة كما اختُبرت، لا أن دخولك الشخصي كان مسموحًا ببوابات الأخبار والانضباط.</p></div>
+      </div>
+      <p class="muted small" id="liveProofProgress">تقدّم الإثبات الحي: يُقرأ من السجل العام عند فتح هذا القسم.</p>
+      <p class="disclaimer">⚠️ «جاهزة تجريبية مراقبة» تحليل فني آلي لأغراض تعليمية ومراقبة، وليس توصية استثمارية ولا ضماناً للربح — هشاشة الأدلة فوق لا تبرر المخاطرة برأس مال حقيقي بثقة. حماية رأس المال أولًا: مخاطرة 1–2% بالكثير، وقف قبل الدخول، ولا انتقام بعد خسارة.</p>
+    </article>
+  </section>
+
+  <!-- ═══════════ العملات ═══════════ -->
+  <section class="view" id="view-coins" hidden>
+    <article class="card">
+      <header class="card-head wrap">
+        <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14.5 5.5A6 6 0 1 1 9 15"/></svg> العملات الرقمية — BTC/ETH فقط</h2>
+        <span class="src" data-age="markets"></span>
+      </header>
+      <div class="coins-controls">
+        <label class="field grow"><span>ابحث</span>
+          <input type="search" id="coinSearch" placeholder="BTC أو ETH…" autocomplete="off">
+        </label>
+        <label class="check"><input type="checkbox" id="favOnly"> ⭐ المفضلة فقط</label>
+      </div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="جدول العملات الرقمية — قابل للتمرير">
+        <table class="coins-table" id="coinsTable">
+          <thead><tr>
+            <th aria-sort="ascending"><button class="th-sort" data-sort="rank">#</button></th>
+            <th>العملة</th>
+            <th><button class="th-sort" data-sort="price">السعر $</button></th>
+            <th><button class="th-sort" data-sort="change24">24 ساعة</button></th>
+            <th class="hide-sm"><button class="th-sort" data-sort="mcap">القيمة السوقية</button></th>
+            <th class="hide-sm"><button class="th-sort" data-sort="volume">الحجم 24س</button></th>
+            <th class="hide-sm">7 أيام</th>
+            <th>إجراء</th>
+          </tr></thead>
+          <tbody id="coinsBody"><tr><td colspan="8" class="muted">جارٍ التحميل…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="muted small">الأسعار تتحدث لحظياً عبر Binance، والقيمة السوقية والرسم المصغر من CoinGecko. اضغط «حلّل» لبيتكوين أو إيثيريوم ليفتحها المحلل الذكي؛ لا عملات أخرى في نطاق التطبيق.</p>
+    </article>
+  </section>
+
+  <!-- ═══════════ الأخبار ═══════════ -->
+  <section class="view" id="view-news" hidden>
+    <article class="card">
+      <header class="card-head wrap">
+        <h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="14" height="15" rx="2"/><path d="M18 9h2v9a2 2 0 0 1-2 2"/><path d="M7 9h8M7 13h8M7 17h5"/></svg> أخبار الكريبتو</h2>
+        <span class="src" data-age="news"></span><span class="src" id="newsSourceCount">مصادر متاحة —/4 عبر rss2json</span>
+      </header>
+      <div class="news-controls">
+        <div class="tf-chips" id="newsFilters" role="group" aria-label="تصفية الأخبار">
+          <button class="chip active" data-news-filter="all" aria-pressed="true">الكل</button>
+          <button class="chip" data-news-filter="btc" aria-pressed="false">بيتكوين</button>
+          <button class="chip" data-news-filter="eth" aria-pressed="false">إيثيريوم</button>
+          <button class="chip" data-news-filter="market" aria-pressed="false">الأسواق</button>
+          <button class="chip" data-news-filter="regulation" aria-pressed="false">تنظيم وقوانين</button>
+          <button class="chip" data-news-filter="defi" aria-pressed="false">DeFi</button>
+          <button class="chip" data-news-filter="breaking" aria-pressed="false">🔴 عاجل/مؤثر</button>
+        </div>
+        <label class="check"><input type="checkbox" id="newsTranslate"> ترجم العناوين للعربية</label>
+        <button class="btn btn-small btn-ghost" id="newsRefresh">↻ تحديث</button>
+      </div>
+      <div class="news-grid" id="newsBox"><div class="skel tall"></div><div class="skel tall"></div><div class="skel tall"></div></div>
+      <p class="muted small">مصادر حية متعددة تتحدث تلقائياً: CoinDesk · Cointelegraph · Decrypt · The Block، وتُجلب خلاصاتها عبر وسيط rss2json (وسم «مصادر متاحة X/4» فوق يبين ما نجح فعلًا). تاريخ تالف أو مستقبلي يظهر «تاريخ غير مؤكد» ولا يُعامل كخبر الآن أو مؤثر. الأوقات المؤكدة بتوقيت مسقط، والضغط يفتح الخبر في مصدره. الترجمة العربية آلية (MyMemory) والأصل الإنجليزي متاح دائماً تحت كل عنوان مترجم.</p>
+    </article>
+  </section>
+
+  <!-- ═══════════ الأدوات ═══════════ -->
+  <section class="view" id="view-tools" hidden>
+    <article class="card">
+      <header class="card-head wrap"><h2>📋 لوحة المراجعة الأسبوعية</h2><span class="src">سجل عام + دفترك منفصلًا · live-proof-v1 مجمّدة</span></header>
+      <p class="muted small">كل ما تحتاجه المراجعة في مكان واحد: إشارات السجل العام ونتائجها بعد التكاليف لكل عائلة ورمز، عتبات خطة الإثبات الحي ومراحلها، ودفتر انضباطك الشخصي منفصلًا عن فوج القاعدة. راجع بالأرقام ثم أكّد؛ المراجعة المجهولة أو المستحقة تحجب قرار الدخول ووسم BOS انتظارًا.</p>
+      <p><button class="btn btn-gold weekly-review-now" type="button">راجعت الآن</button></p>
+      <p class="muted small" data-weekly-review-status>آخر مراجعة أسبوعية: غير مؤكدة بعد (مجهولة) — قرار الدخول انتظار حتى تراجع وتضغط «راجعت الآن».</p>
+      <div id="weeklyReviewBoard"><p class="muted">تُقرأ حالة السجل العام عند فتح هذا القسم…</p></div>
+    </article>
+    <div class="grid two">
+      <article class="card">
+        <header class="card-head wrap"><h2>🛡️ حاسبة حجم الصفقة والمخاطرة</h2><span class="src">منهج حماية رأس المال: 1% افتراضيًا · سقف 2%</span></header>
+        <form class="tool-form" id="riskForm">
+          <label class="field"><span>رأس المال ($)</span><input type="number" id="riskCapital" value="1000" min="0" step="any" inputmode="decimal"></label>
+          <label class="field"><span>المخاطرة لكل صفقة (%) — 1 إلى 2 بالكثير</span><input type="number" id="riskPct" value="1" min="0" max="100" step="any" inputmode="decimal"></label>
+          <label class="field"><span>سعر الدخول ($)</span><input type="number" id="riskEntry" step="any" inputmode="decimal" placeholder="مثال: 46500"></label>
+          <label class="field"><span>وقف الخسارة ($)</span><input type="number" id="riskStop" step="any" inputmode="decimal" placeholder="مثال: 45800"></label>
+          <button class="btn btn-gold" type="submit">احسب حجم الصفقة</button>
+          <div class="tool-out" id="riskOut" aria-live="polite"></div>
+        </form>
+      </article>
+
+      <article class="card">
+        <header class="card-head"><h2>💰 حاسبة الربح والخسارة</h2></header>
+        <form class="tool-form" id="pnlForm">
+          <label class="field"><span>الاتجاه</span>
+            <select id="pnlDir"><option value="long">شراء (Long)</option><option value="short">بيع (Short)</option></select></label>
+          <label class="field"><span>سعر الدخول ($)</span><input type="number" id="pnlEntry" step="any" inputmode="decimal"></label>
+          <label class="field"><span>سعر الخروج ($)</span><input type="number" id="pnlExit" step="any" inputmode="decimal"></label>
+          <label class="field"><span>الكمية (عملات)</span><input type="number" id="pnlQty" step="any" inputmode="decimal" value="1"></label>
+          <label class="field"><span>الرافعة (اختياري)</span><input type="number" id="pnlLev" step="any" inputmode="decimal" value="1" min="1"></label>
+          <button class="btn btn-gold" type="submit">احسب النتيجة</button>
+          <div class="tool-out" id="pnlOut" aria-live="polite"></div>
+        </form>
+      </article>
+
+      <article class="card">
+        <header class="card-head"><h2>🔄 محوّل العملات</h2><span class="src">الدولار/الريال العُماني بسعر الربط الرسمي</span></header>
+        <form class="tool-form" id="convForm">
+          <label class="field"><span>المبلغ</span><input type="number" id="convAmount" value="1" min="0" step="any" inputmode="decimal"></label>
+          <label class="field"><span>من</span><select id="convFrom"></select></label>
+          <label class="field"><span>إلى</span><select id="convTo"></select></label>
+          <div class="tool-out" id="convOut"></div>
+          <p class="muted small">1 ريال عُماني = 2.6008 دولار (ربط رسمي ثابت). أسعار الكريبتو لحظية من السوق.</p>
+        </form>
+      </article>
+
+      <article class="card">
+        <header class="card-head"><h2>🔔 تنبيهات الأسعار</h2><span class="src">تُحفظ على جهازك</span></header>
+        <form class="tool-form" id="alertForm">
+          <label class="field"><span>العملة</span><select id="alertSymbol"></select></label>
+          <label class="field"><span>الشرط</span>
+            <select id="alertCond"><option value="above">يرتفع فوق</option><option value="below">ينخفض تحت</option></select></label>
+          <label class="field"><span>السعر ($)</span><input type="number" id="alertPrice" step="any" inputmode="decimal"></label>
+          <button class="btn btn-gold" type="submit">أضف التنبيه</button>
+        </form>
+        <div id="alertsBox"></div>
+      </article>
+    </div>
+
+    <div class="grid two">
+      <article class="card">
+        <header class="card-head wrap"><h2>📓 دفتر صفقاتي والمراجعة الأسبوعية</h2><span class="src">يُحفظ على جهازك · سجّل كل صفقة بـR وراجع أسبوعيًا</span></header>
+        <form class="tool-form" id="journalForm">
+          <label class="field"><span>الرمز</span><input type="text" id="jSymbol" placeholder="BTCUSDT" autocomplete="off"></label>
+          <label class="field"><span>الاتجاه</span><select id="jDir"><option value="long">شراء</option><option value="short">بيع</option></select></label>
+          <label class="field"><span>النتيجة (R)</span><input type="number" id="jResult" step="any" inputmode="decimal" placeholder="مثال: 2 أو -1"></label>
+          <label class="field"><span>ملاحظة</span><input type="text" id="jNote" placeholder="سبب الدخول / الدرس المستفاد" autocomplete="off"></label>
+          <button class="btn btn-gold" type="submit">سجّل الصفقة</button>
+        </form>
+        <p><button class="btn btn-small btn-ghost weekly-review-now" type="button">راجعت الآن</button></p>
+        <div id="journalStats"></div>
+        <div id="journalBox"></div>
+        <button class="btn btn-small btn-ghost" id="journalExport">⬇ تصدير الدفتر (CSV)</button>
+      </article>
+
+      <article class="card">
+        <header class="card-head"><h2>🎲 حاسبة العائد مقابل المخاطرة R:R</h2></header>
+        <form class="tool-form" id="rrForm">
+          <label class="field"><span>سعر الدخول ($)</span><input type="number" id="rrEntry" step="any" inputmode="decimal"></label>
+          <label class="field"><span>وقف الخسارة ($)</span><input type="number" id="rrStop" step="any" inputmode="decimal"></label>
+          <label class="field"><span>الهدف ($)</span><input type="number" id="rrTarget" step="any" inputmode="decimal"></label>
+          <button class="btn btn-gold" type="submit">احسب R:R</button>
+          <div class="tool-out" id="rrOut" aria-live="polite"></div>
+          <p class="muted small">قاعدة عملية: لا تدخل صفقة عائدها أقل من ضعف مخاطرتها (1:2) إلا لسبب واضح ومدروس.</p>
+        </form>
+      </article>
+    </div>
+
+    <article class="card">
+      <header class="card-head wrap"><h2>📅 التقويم الاقتصادي — القادم عالي التأثير فقط</h2><span class="src">TradingView · بتوقيت Asia/Muscat · فلتر أهمية عالية ودول رئيسية</span><button class="btn btn-small btn-ghost" id="tvCalendarReload" type="button">↻ إعادة تحميل التقويم</button></header>
+      <div class="tv-box" id="tvCalendar" data-lazy="calendar"><p class="muted pad">يُحمَّل عند الاقتراب منه…</p></div>
+      <p class="muted small">بوابة الأخبار الآلية في التطبيق تعتمد تقويمًا رسميًا (BLS + Federal Reserve) يغطي CPI وNFP وقرار FOMC فقط؛ لا يشمل PPI ولا PCE ولا مطالبات البطالة الأسبوعية، فغياب الحجب لا يعني غيابها — راجعها يدويًا قبل أي دخول.</p>
+    </article>
+
+
+    <article class="card">
+      <header class="card-head wrap"><h2>🏦 تمركز كبار المتداولين — CFTC COT</h2><span class="src">المصدر: CFTC, Commitments of Traders · ملك عام بلا مفتاح</span></header>
+      <div id="cotBox"><p class="muted">يُحمَّل عند فتح الأدوات…</p></div>
+      <p class="muted small">صافي مركز فئة Leveraged Funds (Managed Money للذهب) في العقود المستقبلية الأمريكية المنظمة فقط — لا السوق الفوري كله، ومراكز مجمعة لفئات لا أفراد. بيانات مؤجلة بطبيعتها (تاريخ المراكز بجانب كل صف) وسياق تمركز فقط: لا تدخل في إشارات الصفقات الجاهزة ولا تضمن اتجاهًا. في USD/JPY وUSD/CHF وUSD/CAD العقد على العملة المقابلة، فصافي شرائها ضغط هبوطي على الزوج كما هو معروض — القراءة موسومة «معكوس».</p>
+    </article>
+
+    <article class="card">
+      <header class="card-head wrap"><h2>📊 نبض الاقتصاد الأمريكي — BLS</h2><span class="src">المصدر: U.S. Bureau of Labor Statistics · رسمي بلا مفتاح</span></header>
+      <div id="blsBox"><p class="muted">يُحمَّل عند فتح الأدوات…</p></div>
+      <p class="muted small">آخر إصدار شهري رسمي جُلب (فترة البيانات بجانب كل قيمة): التضخم والبطالة والوظائف — سياق أساسي للذهب والدولار والأسهم، وقابل للمراجعة. بوابة الأخبار قبل الدخول تبقى على التقويم الرسمي (CPI وNFP وFOMC) كما هي.</p>
+    </article>
+
+    <article class="card">
+      <header class="card-head wrap"><h2>🌍 سياق السوق — مصادر مجانية مضمّنة</h2><span class="src">Alternative.me · ECB · US Treasury/FiscalData · NY Fed · Federal Reserve · OFR · BIS · Bank of Canada · بلا مفاتيح</span></header>
+      <div id="marketContextBox"><p class="muted">يُحمَّل عند فتح الأدوات…</p></div>
+      <p class="muted small">سياق فقط لا يدخل في إشارات الصفقات الجاهزة ولا يغيّر وسمها: مشاعر BTC يومية، أسعار يورو مرجعية رسمية لا أسعار تنفيذ، منحنى عوائد وسيولة خزانة وفيدرالي، أسعار تمويل ليلية، ضغط أسواق OFR وECB، أسعار سياسة بنوك مركزية BIS، مرجع USD/CAD، وعناوين سياسة نقدية رسمية. كل قيمة بمصدرها وتاريخها، والمتعذر موسوم بلا أرقام مخترعة.</p>
+    </article>
+
+    <article class="card">
+      <header class="card-head wrap"><h2>🌐 مواقع وبرامج تداول مجانية مفيدة</h2><span class="src">35 رابطًا رسميًا/مجانيًا يفتح في مصدره · بلا دفع وبلا مفاتيح</span></header>
+      <p class="muted small">ما يجوز تضمينه حيًا مضمّن أعلاه (CFTC وBLS وسياق السوق). البقية 35 رابطًا فقط لأن شروطها تمنع إعادة النشر أو تشترط حسابًا/مفتاحًا/بريد تواصل أو واجهة مدفوعة — كل رابط مع فائدته وحدّه بصراحة، ولا إيحاء باعتماد أي جهة للتطبيق.</p>
+      <div id="freeSourcesBox"><p class="muted">جارٍ التحميل…</p></div>
+    </article>
+
+    <article class="card">
+      <header class="card-head wrap"><h2>🔌 التكاملات — حالاتها وخطوات التفعيل</h2><span class="src">حالات صادقة · السجل الخادمي مفعّل · بلا إرسال</span></header>
+      <p class="muted small"><strong>خطوات صاحب التطبيق فقط، وبالتسلسل المكتوب.</strong> هنا أسماء المتغيرات فقط: لا ترسل أي مفتاح أو توكن أو رقم في المحادثة، ولا تضعه في الكود أو التطبيق؛ القيم تذهب مباشرة إلى متغيرات بيئة Vercel الخادمية. توقّف قبل أي خطوة تطلب دفعًا أو إرسالًا — تلك قرارات منفصلة بموافقتك.</p>
+      <div id="integrationsBox" class="method-grid"><p class="muted">جارٍ التحميل…</p></div>
+    </article>
+  </section>
+
+  <!-- ═══════════ الاشتراك ═══════════ -->
+  <section class="view" id="view-pricing" hidden>
+    <article class="card">
+      <header class="card-head wrap"><h2><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10"/><path d="M12 10v10M4 14h16"/><path d="M12 10a3 3 0 1 1 3-3c0 2-3 3-3 3zm0 0a3 3 0 1 0-3-3c0 2 3 3 3 3z"/></svg> التطبيق مفتوح مجاناً الآن</h2><span class="src">كل الأقسام متاحة بالكامل</span></header>
+      <p class="muted">غرفة التداول <strong>مفتوحة مجاناً بالكامل</strong> في هذه المرحلة: المحلل الذكي، مراقبة تجريبية مشددة بأرقام اختبارها، الأخبار والأدوات — بدون تسجيل وبدون دفع. الخطط التالية <strong>قادمة لاحقاً</strong> ولن تُفعَّل إلا بإعلان مسبق:</p>
+      <div class="plans">
+        <div class="plan">
+          <h3>شهر واحد</h3><p class="plan-price num">5 <span>ر.ع</span></p>
+          <ul><li>المحلل الذكي كاملاً</li><li>مراقبة تجريبية مشددة بسجل قابل للتحقق</li><li>أخبار وتنبيهات وأدوات</li></ul>
+        </div>
+        <div class="plan featured">
+          <span class="plan-badge">خطة قادمة</span>
+          <h3>3 أشهر</h3><p class="plan-price num">12 <span>ر.ع</span></p>
+          <ul><li>كل مزايا الخطة الشهرية</li><li>وفّر 20% عن الشهري</li><li>أولوية في المزايا الجديدة</li></ul>
+        </div>
+        <div class="plan">
+          <h3>سنة كاملة</h3><p class="plan-price num">30 <span>ر.ع</span></p>
+          <ul><li>كل المزايا بلا حدود</li><li>وفّر 50% عن الشهري</li><li>سنة كاملة من غرفة التداول</li></ul>
+        </div>
+      </div>
+      <div class="pay-box install-box">
+        <h3>📲 ثبّت «غرفة التداول» على جهازك</h3>
+        <p>ثبّت التطبيق على شاشتك الرئيسية وافتحه بضغطة وحدة مثل أي تطبيق، بدون متجر وبدون تسجيل.</p>
+        <button class="btn btn-gold" id="installBtn2" type="button">📲 ثبّت التطبيق الآن</button>
+        <p class="muted small" id="installHelp">إذا ما ظهرت نافذة التثبيت، بنعرض لك خطوات جهازك عند الضغط على الزر.</p>
+      </div>
+      <div class="pay-box">
+        <h3>خطط قادمة — غير مفعّلة حالياً</h3>
+        <p>عند إطلاق الاشتراكات مستقبلاً سيكون الدفع عبر <strong>التحويل البنكي</strong> أو <strong>Binance Pay</strong>، وقبلها تُراجع تراخيص البيانات: ترخيص Alpha Vantage المجاني للاستخدام الشخصي/غير التجاري، فيلزم ترخيص تجاري أو مصدر بديل مرخّص قبل خطط مدفوعة تعرض مواعيد الأرباح. حتى ذلك الحين كل شي مفتوح ومجاني، استمتع بالغرفة وشاركها مع من يهمه التداول.</p>
+        <button class="btn btn-gold" data-goto="analyst"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="8" width="12" height="10" rx="3"/><path d="M12 8V4M9 4h6"/><circle cx="10" cy="13" r=".6"/><circle cx="14" cy="13" r=".6"/><path d="M10 16h4"/></svg> جرّب المحلل الذكي الآن</button>
+        <p class="muted small" id="telegramSlot">📣 <a class="touch-link" href="https://t.me/ayman_trading_om" target="_blank" rel="noopener noreferrer">تيليغرام الغرفة</a></p>
+      </div>
+      <p class="disclaimer">⚠️ أدوات التحليل والبيانات لا تضمن أي أرباح. التداول عالي المخاطرة وقد تخسر رأس مالك؛ القرار النهائي والمسؤولية عليك دائماً.</p>
+    </article>
+  </section>
+</main>
+
+<footer class="footer">
+  <p><strong>غرفة التداول — Ayman Al-Balushi</strong> · بيانات: Binance · CoinGecko · OKX · Swissquote · Yahoo Finance · CFTC COT · BLS · Alternative.me · ECB · Treasury FiscalData · NY Fed · OFR · BIS · Bank of Canada · CoinDesk · Cointelegraph · TradingView</p>
+  <p class="muted small">المحلل الذكي محرك فني حتمي لا نموذج لغوي، يحسب من البيانات الحية وليس مستشاراً مالياً. أخبار RSS تُجلب عبر وسيط rss2json. كل المحتوى تعليمي وإرشادي، والتداول ينطوي على مخاطرة عالية بخسارة رأس المال.</p>
+  <p class="muted small num" id="footerUpdated"></p>
+  <p class="muted small">التصميم المطوّر · النسخة <span class="num">gt-v33</span></p>
+</footer>
+
+<nav class="bottom-nav" aria-label="التنقل الرئيسي">
+  <button class="tab bottom-tab active" data-view="home" type="button"><span class="bn-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><span>الرئيسية</span></button>
+  <button class="tab bottom-tab" data-view="gold" type="button"><span class="bn-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11h10l2 6H5z"/><path d="M9 11l1.5-4h3L15 11"/><path d="M4 21h16"/></svg></span><span>الذهب</span></button>
+  <button class="tab bottom-tab bn-center" data-view="analyst" type="button"><span class="bn-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="8" width="12" height="10" rx="3"/><path d="M12 8V4M9 4h6"/><circle cx="10" cy="13" r=".6"/><circle cx="14" cy="13" r=".6"/><path d="M10 16h4"/></svg></span><span>المحلل</span></button>
+  <button class="tab bottom-tab" data-view="signals" type="button"><span class="bn-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span>المراقبة</span></button>
+  <button class="bottom-more" id="moreBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="moreSheet"><span class="bn-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span>المزيد</span></button>
+</nav>
+
+<div class="more-backdrop" id="moreSheet" hidden>
+  <div class="more-sheet" role="dialog" aria-modal="true" aria-labelledby="moreTitle" tabindex="-1">
+    <div class="more-head"><h2 id="moreTitle">كل الأقسام</h2>
+      <button class="install-dismiss" id="moreClose" type="button" aria-label="إغلاق قائمة الأقسام">✕</button></div>
+    <div class="more-grid">
+      <button class="tab sheet-tab" data-view="fx" type="button"><span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="2"/><circle cx="12" cy="12.5" r="2.6"/><path d="M6.5 10.5h.01M17.5 15h.01"/></svg></span> أزواج الدولار</button>
+      <button class="tab sheet-tab" data-view="stocks" type="button"><span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-7"/><path d="M15 6h4v4"/></svg></span> أسهم أمريكية</button>
+      <button class="tab sheet-tab" data-view="coins" type="button"><span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14.5 5.5A6 6 0 1 1 9 15"/></svg></span> العملات</button>
+      <button class="tab sheet-tab" data-view="news" type="button"><span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="14" height="15" rx="2"/><path d="M18 9h2v9a2 2 0 0 1-2 2"/><path d="M7 9h8M7 13h8M7 17h5"/></svg></span> الأخبار</button>
+      <button class="tab sheet-tab" data-view="tools" type="button"><span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg></span> الأدوات</button>
+      <button class="tab sheet-tab" data-view="pricing" type="button"><span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10"/><path d="M12 10v10M4 14h16"/><path d="M12 10a3 3 0 1 1 3-3c0 2-3 3-3 3zm0 0a3 3 0 1 0-3-3c0 2 3 3 3 3z"/></svg></span> مجاناً الآن</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-backdrop" id="settingsModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="settingsTitle">
+    <h2 id="settingsTitle">⚙ الإعدادات</h2>
+    <label class="field"><span>العملة الافتراضية للمحلل</span><select id="setSymbol"></select></label>
+    <label class="field"><span>سرعة تحديث البيانات</span>
+      <select id="setRefresh">
+        <option value="fast">سريعة (لحظي + تحديث متقارب)</option>
+        <option value="normal">متوازنة (موصى بها)</option>
+        <option value="slow">موفّرة للبيانات</option>
+      </select></label>
+    <label class="check"><input type="checkbox" id="setCompact"> عرض مدمج (كثافة أعلى)</label>
+    <label class="check"><input type="checkbox" id="setNotify"> إشعارات المتصفح لتنبيهات الأسعار</label>
+    <button class="btn btn-gold btn-block" id="settingsClose">تم</button>
+  </div>
+</div>
+
+<div class="install-banner" id="installBanner" hidden role="region" aria-label="تثبيت التطبيق">
+  <span class="install-banner-text">📲 <strong>ثبّت غرفة التداول</strong> على شاشتك الرئيسية</span>
+  <button class="btn btn-gold btn-small" id="installBannerBtn" type="button">ثبّت</button>
+  <button class="install-dismiss" id="installDismiss" type="button" aria-label="إخفاء اقتراح التثبيت">✕</button>
+</div>
+
+<div class="modal-backdrop" id="installModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="installTitle">
+    <h2 id="installTitle">📲 تثبيت غرفة التداول</h2>
+    <div id="installSteps"></div>
+    <button class="btn btn-gold btn-block" id="installClose" type="button">تمام، فهمت</button>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<noscript><p class="noscript">غرفة التداول تحتاج تفعيل JavaScript لعرض الأسعار الحية والمحلل الذكي.</p></noscript>
+<script type="module" src="assets/app.js?v=gt-v33"></script>
+<script type="module" src="assets/gold.mjs?v=gt-v33"></script>
+<script type="module" src="assets/markets.mjs?v=gt-v33"></script>
+</body>
+</html>

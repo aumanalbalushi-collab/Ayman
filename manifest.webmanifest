@@ -1,0 +1,37 @@
+{
+  "background_color": "#eef2ec",
+  "categories": [
+    "finance",
+    "productivity"
+  ],
+  "description": "غرفة تداول عربية: ذهب وأزواج دولار وبيتكوين وإيثيريوم وأسهم أمريكية، محلل محرك فني حتمي لا نموذج لغوي ومراقبة تجريبية مشددة وبيانات وأخبار بمصادر موسومة — مفتوح مجاناً الآن، بلا وعود ربح.",
+  "dir": "rtl",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icons/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icons/icon-maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "id": "./",
+  "lang": "ar",
+  "name": "غرفة التداول — Ayman Al-Balushi",
+  "scope": ".",
+  "short_name": "غرفة التداول",
+  "start_url": ".",
+  "theme_color": "#06231a"
+}
