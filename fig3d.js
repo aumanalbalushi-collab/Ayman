@@ -1693,6 +1693,59 @@
     L.say("النقطة ل تتحرك على دائرة الوحدة، وإحداثياتها (جتا س، جا س). أدرها وراقب كيف يرتسم منحنى ص = جا س.");
     ctl();
   }
+  /* رياضيات متقدمة ١٢) ص ٩٧–٩٨: نهاية الدالة عند نقطة */
+  function labLimit() {
+    var L = shell("جرّب بنفسك: نهاية الدالة عند نقطة", "نهاية الدالة عند نقطة واستكشف ١ · الرياضيات المتقدمة ١٢ ف١ · ص ٩٧–٩٨");
+    var R = ["٤٫١", "٤٫٠١", "٤٫٠٠١", "٤٫٠٠٠١"], RV = ["١٢٫٣", "١٢٫٠٣", "١٢٫٠٠٣", "١٢٫٠٠٠٣"], Lx = ["٣٫٩", "٣٫٩٩", "٣٫٩٩٩", "٣٫٩٩٩٩"], LV = ["١١٫٧", "١١٫٩٧", "١١٫٩٩٧", "١١٫٩٩٩٧"];
+    var XR = [4.1, 4.01, 4.001, 4.0001], XL = [3.9, 3.99, 3.999, 3.9999], nr = 0, nl = 0, side = 0;
+    L.run(function () {
+      var g = L.g, W = L.W(), H = L.H(), gx = W * .12, gw = W * .76, gy = H * .4, gh = H * .3, i;
+      function X(x) { return gx + gw * (x - 3.8) / .4; } function Y(y) { return gy - gh * (y - 11.4) / 1.2; }
+      g.strokeStyle = "rgba(255,255,255,.2)"; g.lineWidth = 1; g.beginPath(); g.moveTo(X(4), Y(11.4)); g.lineTo(X(4), Y(12)); g.lineTo(X(3.8), Y(12)); g.stroke();
+      g.strokeStyle = "#B07CF0"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(X(3.8), Y(11.4)); g.lineTo(X(4.2), Y(12.6)); g.stroke();
+      txt(g, "٤", X(4), Y(11.4) + 12, 11, "#AFC2E8"); txt(g, "١٢", X(3.8) - 14, Y(12), 11, "#AFC2E8"); rtxt(g, "د(س) = ٣س", X(4.12), Y(12.6) + 4, 12, "#B07CF0");
+      for (i = 0; i < nr; i++) ball(g, X(XR[i]), Y(3 * XR[i]), 5, CO);
+      for (i = 0; i < nl; i++) ball(g, X(XL[i]), Y(3 * XL[i]), 5, CN);
+      var ty = H * .74, rh = H * .034, c1 = W * .73, c2 = W * .52, c3 = W * .33, c4 = W * .12;
+      rtxt(g, "من جهة اليمين", (c1 + c2) / 2, ty - rh, 11, "#FF8A7A"); rtxt(g, "من جهة اليسار", (c3 + c4) / 2, ty - rh, 11, "#7FB2FF");
+      [[c1, "س"], [c2, "د(س)"], [c3, "س"], [c4, "د(س)"]].forEach(function (c) { rtxt(g, c[1], c[0], ty, 11, "#DDE6FF"); });
+      for (i = 0; i < 4; i++) { var yy = ty + rh * (i + 1);
+        txt(g, R[i], c1, yy, 11, "#fff"); txt(g, i < nr ? RV[i] : "…", c2, yy, 11, "#7CFFB2"); txt(g, Lx[i], c3, yy, 11, "#fff"); txt(g, i < nl ? LV[i] : "…", c4, yy, 11, "#7CFFB2"); }
+    });
+    function ctl() {
+      if (nr < 4) { L.btns([{ t: "س تقترب من ٤ من اليمين ◀", f: function () { nr++; L.say("س = " + R[nr - 1] + " ⟵ د(س) = ٣ × " + R[nr - 1] + " = " + RV[nr - 1] + (nr === 4 ? ". قيم د(س) تقترب من ١٢ من جهة اليمين." : "."), "ok"); ctl(); } }]); return; }
+      if (nl < 4) { L.btns([{ t: "▶ س تقترب من ٤ من اليسار", f: function () { nl++; L.say("س = " + Lx[nl - 1] + " ⟵ د(س) = ٣ × " + Lx[nl - 1] + " = " + LV[nl - 1] + (nl === 4 ? ". قيم د(س) تقترب من ١٢ من جهة اليسار." : "."), "ok"); ctl(); } }]); return; }
+      L.say("النهاية من جهة اليمين = ١٢، والنهاية من جهة اليسار = ١٢. النهايتان متساويتان، إذن النهاية موجودة: نهاية د(س) عندما س تقترب من ٤ تساوي ١٢.", "ok");
+      L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ h: "سؤال من الكتاب", q: "للدالة د(س) = ٣س: عندما تقترب س من ٤ من جهة اليمين، تقترب قيمة د(س) أكثر فأكثر من:", o: ["١٢", "٤", "١٢٫٣"], a: 0, ok: "صحيح. القيم ١٢٫٣ ثم ١٢٫٠٣ ثم ١٢٫٠٠٣ تقترب أكثر فأكثر من ١٢." }); } }]); }
+    L.say("الدالة د(س) = ٣س. قرّب س من ٤ من جهة اليمين ثم من جهة اليسار، وأكمل الجدول كما في استكشف ١.");
+    ctl();
+  }
+  /* رياضيات متقدمة ١٢) ص ١٣٩–١٤٠: ميل الوتر يقترب من ميل المماس */
+  function labChord() {
+    var L = shell("جرّب بنفسك: من ميل الوتر إلى ميل المماس", "المشتقة وعلاقتها بالميل واستكشف ١ · الرياضيات المتقدمة ١٢ ف١ · ص ١٣٩–١٤٠");
+    var P = [["أ", 1.8, "١٫٨", "٣٫٨"], ["ب", 1.9, "١٫٩", "٣٫٩"], ["ج", 1.99, "١٫٩٩", "٣٫٩٩"], ["د", 1.999, "١٫٩٩٩", "٣٫٩٩٩"], ["هـ", 2.2, "٢٫٢", "٤٫٢"], ["و", 2.1, "٢٫١", "٤٫١"], ["ن", 2.01, "٢٫٠١", "٤٫٠١"], ["ع", 2.001, "٢٫٠٠١", "٤٫٠٠١"]], k = -1;
+    L.run(function () {
+      var g = L.g, W = L.W(), H = L.H(), gx = W * .1, gw = W * .8, gy = H * .62, gh = H * .5, i, x;
+      function X(v) { return gx + gw * (v - 1.6) / .8; } function Y(v) { return gy - gh * (v - 2.5) / 3.5; }
+      g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx + gw, gy); g.stroke();
+      [1.8, 2, 2.2].forEach(function (v) { txt(g, ar(v), X(v), gy + 14, 10, "#AFC2E8"); });
+      g.strokeStyle = "#B07CF0"; g.lineWidth = 2.5; g.beginPath(); for (x = 1.6; x <= 2.35; x += .01) { x < 1.605 ? g.moveTo(X(x), Y(x * x)) : g.lineTo(X(x), Y(x * x)); } g.stroke();
+      rtxt(g, "ص = س²", X(2.3), Y(5.29) - 10, 12, "#B07CF0");
+      if (k >= 0) { var p = P[k], px = p[1], m = (4 - px * px) / (2 - px);
+        g.strokeStyle = "rgba(255,212,90,.35)"; g.setLineDash([5, 5]); g.beginPath(); g.moveTo(X(1.65), Y(4 + 4 * (1.65 - 2))); g.lineTo(X(2.3), Y(4 + 4 * .3)); g.stroke(); g.setLineDash([]);
+        g.strokeStyle = "#FF8A7A"; g.lineWidth = 2; g.beginPath(); g.moveTo(X(1.62), Y(4 + m * (1.62 - 2))); g.lineTo(X(2.3), Y(4 + m * .3)); g.stroke();
+        ball(g, X(px), Y(px * px), 5, CN); rtxt(g, p[0], X(px) + (px < 2 ? -10 : 10), Y(px * px) - 12, 13, "#7FB2FF");
+        meter(g, W * .04, H * .04, p[3], "ميل الوتر ل" + p[0]); }
+      ball(g, X(2), Y(4), 6, CO); rtxt(g, "ل(٢، ٤)", X(2) - 30, Y(4) - 12, 12, "#fff");
+    });
+    function step() { if (k >= 7) { L.say("من الجهتين يقترب ميل الوتر من ٤. إذن ميل المماس (ميل المنحنى) عند النقطة ل(٢، ٤) يساوي ٤.", "ok");
+        L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ h: "سؤال من الكتاب", q: "احسب نهاية ميل المنحنى ص = س² عند النقطة ن(−٣، ٩)، أي عند س = −٣:", o: ["−٦", "٦", "٩"], a: 0, ok: "صحيح. ميل المنحنى ص = س² عند أي نقطة يساوي ٢س، أي ٢ × (−٣) = −٦." }); } }]); return; }
+      var lab = k < 3 ? "النقطة التالية من اليسار ▶" : "النقطة التالية من اليمين ◀";
+      L.btns([{ t: k === 3 ? "ابدأ من جهة اليمين ◀" : lab, f: function () { k++; var p = P[k];
+        L.say("ميل الوتر ل" + p[0] + " = (٤ − " + ar(Math.round(p[1] * p[1] * 1e6) / 1e6) + ") ÷ (٢ − " + p[2] + ") = " + p[3] + ".", "ok"); step(); } }]); }
+    L.say("منحنى الدالة ص = س² والنقطة ل(٢، ٤). قرّب نقطة على المنحنى من ل من جهة اليسار ثم من جهة اليمين، وراقب ميل الوتر الواصل بينهما.");
+    step();
+  }
   /* رياضيات تطبيقية ١٢) ص ٢٢ و٢٥: الدالة الأسية الطبيعية */
   function labExpE() {
     var L = shell("جرّب بنفسك: الدالة الأسية للأساس الطبيعي هـ", "الدالة الأسية الطبيعية · الرياضيات التطبيقية ١٢ ف١ · ص ٢٢ و٢٥");
@@ -1716,7 +1769,7 @@
     L.say("الدالة الأسية الطبيعية د(س) = هـ⟨س⟩، حيث هـ عدد أويلر. حرّك النقطة وشاهد قيمة الدالة.");
     show();
   }
-  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul, res: labRes, kir: labKir, emf: labEmf, div: labDiv, capq: labCapQ, capw: labCapW, capc: labCapC, capd: labCapD, magf: labMagF, motor: labMotor, flux: labFlux, fara: labFaraday, cross: labCross, pcr: labPCR, gel: labGel, glu: labGlu, wpot: labWaterPot, kup: labKUptake, chrom: labChrom, engel: labEngel, mag: labMag, sav: labSAV, photom: labPhotoM, aciddep: labAcidDep, pair: labPair, trans: labTrans, axon: labAxon, brake: labBrake, gtimer: labGTimer, throwup: labThrow, fma: labFma, tangent: labTangent, expe: labExpE, radian: labRadian, arc: labArc, sector: labSector, sincos: labSinCos };
+  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul, res: labRes, kir: labKir, emf: labEmf, div: labDiv, capq: labCapQ, capw: labCapW, capc: labCapC, capd: labCapD, magf: labMagF, motor: labMotor, flux: labFlux, fara: labFaraday, cross: labCross, pcr: labPCR, gel: labGel, glu: labGlu, wpot: labWaterPot, kup: labKUptake, chrom: labChrom, engel: labEngel, mag: labMag, sav: labSAV, photom: labPhotoM, aciddep: labAcidDep, pair: labPair, trans: labTrans, axon: labAxon, brake: labBrake, gtimer: labGTimer, throwup: labThrow, fma: labFma, tangent: labTangent, expe: labExpE, radian: labRadian, arc: labArc, sector: labSector, sincos: labSinCos, limit: labLimit, chord: labChord };
 
   /* ===== الواجهة: الطالب يسحب الماء ويختار الطرف، ثم سؤال، ثم العودة ===== */
   function open(id) {
