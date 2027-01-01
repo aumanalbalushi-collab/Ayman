@@ -1746,6 +1746,68 @@
     L.say("منحنى الدالة ص = س² والنقطة ل(٢، ٤). قرّب نقطة على المنحنى من ل من جهة اليسار ثم من جهة اليمين، وراقب ميل الوتر الواصل بينهما.");
     step();
   }
+  /* رياضيات متقدمة ١٢) ص ١٥٩: المماس والعمودي */
+  function labTN() {
+    var L = shell("جرّب بنفسك: المماس والعمودي", "المماس والعمودي والمثال ١٤ · الرياضيات المتقدمة ١٢ ف١ · ص ١٥٩");
+    function f(x) { return 2 * x * x + 8 / (x * x) - 9; } function d(x) { return 4 * x - 16 / (x * x * x); }
+    var X0 = [1, 1.5, 2, 2.5], x0 = 0, seen = {};
+    function r2(v) { return ar(Math.round(v * 100) / 100); }
+    L.run(function () {
+      var g = L.g, W = L.W(), H = L.H(), gx = W * .08, gw = W * .84, gy = H * .1, gh = H * .58, cxp = gx + gw / 2, cyp = gy + gh / 2;
+      if (!x0) { rtxt(g, "اختر قيمة س", cxp, cyp, 14, "#AFC2E8"); return; }
+      var y0 = f(x0), m = d(x0), u = Math.min(gw / 3.2, gh / 4.4), x;
+      function X(v) { return cxp + (v - x0) * u; } function Y(v) { return cyp - (v - y0) * u; }
+      g.save(); g.beginPath(); g.rect(gx, gy, gw, gh); g.clip();
+      g.strokeStyle = "#B07CF0"; g.lineWidth = 2.5; g.beginPath(); var st = 0;
+      for (x = x0 - 1.8; x <= x0 + 1.8; x += .01) { if (x < .5) continue; var py = Y(f(x)); st ? g.lineTo(X(x), py) : g.moveTo(X(x), py); st = 1; } g.stroke();
+      g.strokeStyle = "#4CC27A"; g.lineWidth = 2; g.beginPath(); g.moveTo(X(x0 - 3), Y(y0 - 3 * m)); g.lineTo(X(x0 + 3), Y(y0 + 3 * m)); g.stroke();
+      if (Math.abs(m) > 1e-9) { g.strokeStyle = "#FFD45A"; g.beginPath(); g.moveTo(X(x0 - 3), Y(y0 + 3 / m)); g.lineTo(X(x0 + 3), Y(y0 - 3 / m)); g.stroke(); }
+      g.restore();
+      ball(g, X(x0), Y(y0), 6, CO);
+      rtxt(g, "المماس", gx + 40, gy + gh + 16, 12, "#4CC27A"); rtxt(g, "العمودي", gx + 110, gy + gh + 16, 12, "#FFD45A"); rtxt(g, "ص = ٢س² + ⁸⁄س² − ٩", gx + gw - 70, gy + gh + 16, 12, "#B07CF0");
+      meter(g, W * .04, H * .76, r2(m), "ميل المماس (م)"); meter(g, W * .96 - 96, H * .76, r2(-1 / m), "ميل العمودي");
+    });
+    function btns() { L.btns(X0.map(function (v) { return { t: "س = " + ar(v), f: function () { x0 = v; seen[v] = 1; var m = d(v), y = f(v);
+        var t = "عند س = " + ar(v) + ": ص = " + r2(y) + "، وميل المماس م = ٤س − ١٦س⁻³ = " + r2(m) + "، وميل العمودي = −١ ÷ م = " + r2(-1 / m) + ". حاصل ضرب الميلين = −١.";
+        if (v === 2) t = "المثال ١٤: عند س = ٢ النقطة (٢، ١)، وميل المماس ٦، فمعادلة المماس ص − ١ = ٦(س − ٢) أي ص = ٦س − ١١، وميل العمودي −⟪١|٦⟫، فمعادلته س + ٦ص = ٨.";
+        L.say(t, "ok"); if (Object.keys(seen).length === 4) L.btns(X0.map(function (w) { return { t: "س = " + ar(w), f: function () { x0 = w; } }; }).concat([{ t: "إلى السؤال", cls: "pri", f: q }])); } }; })); }
+    function q() { L.quiz({ q: "إذا كان ميل المماس لمنحنى عند نقطة يساوي ٦، فإن ميل العمودي عند النقطة نفسها:", o: ["−⟪١|٦⟫", "٦", "⟪١|٦⟫"], a: 0, ok: "صحيح. حاصل ضرب ميلي المستقيمين المتعامدين = −١، فميل العمودي = −⟪١|م⟫ = −⟪١|٦⟫." }); }
+    L.say("منحنى الدالة ص = ٢س² + ⟪٨|س²⟫ − ٩ من المثال ١٤. اختر قيمة س وراقب المماس والعمودي عند النقطة وميل كل منهما.");
+    btns();
+  }
+  /* رياضيات متقدمة ١٢) ص ١٦٨–١٦٩: النقاط الحرجة واختبار المشتقة الأولى */
+  function labStat() {
+    var L = shell("جرّب بنفسك: النقاط الحرجة", "النقاط الحرجة والمثال ١٩ · الرياضيات المتقدمة ١٢ ف١ · ص ١٦٨–١٦٩");
+    function f(x) { return x * x * x - 12 * x + 5; } function d(x) { return 3 * x * x - 12; }
+    var x0 = null, k = 0, T = [], mk = {};
+    L.run(function () {
+      var g = L.g, W = L.W(), H = L.H(), gx = W * .08, gw = W * .84, gy = H * .08, gh = H * .56, x;
+      function X(v) { return gx + gw * (v + 3.5) / 7; } function Y(v) { return gy + gh * (24 - v) / 38; }
+      g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(gx, Y(0)); g.lineTo(gx + gw, Y(0)); g.moveTo(X(0), gy); g.lineTo(X(0), gy + gh); g.stroke();
+      [-3, -2, -1, 1, 2, 3].forEach(function (v) { txt(g, ar(v), X(v), Y(0) + 12, 10, "#AFC2E8"); });
+      g.strokeStyle = "#B07CF0"; g.lineWidth = 2.5; g.beginPath(); for (x = -3.5; x <= 3.5; x += .02) { x < -3.49 ? g.moveTo(X(x), Y(f(x))) : g.lineTo(X(x), Y(f(x))); } g.stroke();
+      rtxt(g, "ص = س³ − ١٢س + ٥", X(2.3), Y(22), 12, "#B07CF0");
+      if (mk[-2]) { ball(g, X(-2), Y(21), 6, CB); rtxt(g, "عظمى (−٢، ٢١)", X(-2), Y(21) - 16, 11, "#7CFFB2"); }
+      if (mk[2]) { ball(g, X(2), Y(-11), 6, CN); rtxt(g, "صغرى (٢، −١١)", X(2), Y(-11) + 18, 11, "#7FB2FF"); }
+      if (x0 !== null) { var m = d(x0), y0 = f(x0), sc = (gh / 38) / (gw / 7);
+        g.strokeStyle = m > 0 ? "#4CC27A" : m < 0 ? "#E5484D" : "#FFD45A"; g.lineWidth = 2; g.beginPath();
+        var dx = .6 / Math.sqrt(1 + m * m * sc * sc); g.moveTo(X(x0 - dx), Y(y0 - m * dx)); g.lineTo(X(x0 + dx), Y(y0 + m * dx)); g.stroke();
+        ball(g, X(x0), Y(y0), 6, CO);
+        meter(g, W * .04, H * .72, ar(Math.round(x0 * 10) / 10), "س"); meter(g, W * .96 - 96, H * .72, ar(Math.round(m * 100) / 100), "الميل"); }
+    });
+    var XS = [-3, -2, -1, 0, 1, 2, 3], ix = -1;
+    function walk() { L.btns([{ t: "حرّك النقطة ▶", f: function () { ix++; x0 = XS[ix]; var m = d(x0);
+        L.say("عند س = " + ar(x0) + ": الميل = ٣س² − ١٢ = " + ar(m) + (m === 0 ? "، الميل صفر، فهذه نقطة حرجة." : m > 0 ? "، موجب: الدالة متزايدة." : "، سالب: الدالة متناقصة."), "ok");
+        if (ix === XS.length - 1) L.btns([{ t: "اختبار المشتقة الأولى", cls: "pri", f: test1 }]); else walk(); } }]); }
+    function test1() { x0 = -2.1; L.say("عند س = −٢٫١: الميل = ٣(−٢٫١)² − ١٢ = ١٫٢٣ موجب. وعند س = −١٫٩: الميل = ٣(−١٫٩)² − ١٢ = −١٫١٧ سالب.");
+      L.btns([{ t: "ما نوع النقطة (−٢، ٢١)؟", f: function () { mk[-2] = 1; x0 = -2; L.say("الميل يتغير من موجب إلى صفر إلى سالب، إذن (−٢، ٢١) نقطة عظمى.", "ok");
+        L.btns([{ t: "النقطة الثانية", f: test2 }]); } }]); }
+    function test2() { x0 = 1.9; L.say("عند س = ١٫٩: الميل = ٣(١٫٩)² − ١٢ = −١٫١٧ سالب. وعند س = ٢٫١: الميل = ٣(٢٫١)² − ١٢ = ١٫٢٣ موجب.");
+      L.btns([{ t: "ما نوع النقطة (٢، −١١)؟", f: function () { mk[2] = 1; x0 = 2; L.say("الميل يتغير من سالب إلى صفر إلى موجب، إذن (٢، −١١) نقطة صغرى.", "ok");
+        L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "عند النقطة العظمى يتغير ميل المماس للمنحنى:", o: ["من موجب إلى صفر إلى سالب", "من سالب إلى صفر إلى موجب", "من موجب إلى صفر إلى موجب"], a: 0, ok: "صحيح. يكون الميل موجبًا يسارها وسالبًا يمينها، أي أن الدالة متزايدة يسار النقطة ومتناقصة يمينها." }); } }]); } }]); }
+    L.say("منحنى الدالة ص = س³ − ١٢س + ٥ من المثال ١٩. حرّك النقطة على المنحنى وراقب إشارة الميل = ٣س² − ١٢، ثم حدّد نوع كل نقطة حرجة.");
+    walk();
+  }
   /* رياضيات تطبيقية ١٢) ص ٢٢ و٢٥: الدالة الأسية الطبيعية */
   function labExpE() {
     var L = shell("جرّب بنفسك: الدالة الأسية للأساس الطبيعي هـ", "الدالة الأسية الطبيعية · الرياضيات التطبيقية ١٢ ف١ · ص ٢٢ و٢٥");
@@ -1769,7 +1831,7 @@
     L.say("الدالة الأسية الطبيعية د(س) = هـ⟨س⟩، حيث هـ عدد أويلر. حرّك النقطة وشاهد قيمة الدالة.");
     show();
   }
-  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul, res: labRes, kir: labKir, emf: labEmf, div: labDiv, capq: labCapQ, capw: labCapW, capc: labCapC, capd: labCapD, magf: labMagF, motor: labMotor, flux: labFlux, fara: labFaraday, cross: labCross, pcr: labPCR, gel: labGel, glu: labGlu, wpot: labWaterPot, kup: labKUptake, chrom: labChrom, engel: labEngel, mag: labMag, sav: labSAV, photom: labPhotoM, aciddep: labAcidDep, pair: labPair, trans: labTrans, axon: labAxon, brake: labBrake, gtimer: labGTimer, throwup: labThrow, fma: labFma, tangent: labTangent, expe: labExpE, radian: labRadian, arc: labArc, sector: labSector, sincos: labSinCos, limit: labLimit, chord: labChord };
+  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul, res: labRes, kir: labKir, emf: labEmf, div: labDiv, capq: labCapQ, capw: labCapW, capc: labCapC, capd: labCapD, magf: labMagF, motor: labMotor, flux: labFlux, fara: labFaraday, cross: labCross, pcr: labPCR, gel: labGel, glu: labGlu, wpot: labWaterPot, kup: labKUptake, chrom: labChrom, engel: labEngel, mag: labMag, sav: labSAV, photom: labPhotoM, aciddep: labAcidDep, pair: labPair, trans: labTrans, axon: labAxon, brake: labBrake, gtimer: labGTimer, throwup: labThrow, fma: labFma, tangent: labTangent, expe: labExpE, radian: labRadian, arc: labArc, sector: labSector, sincos: labSinCos, limit: labLimit, chord: labChord, tn: labTN, stat: labStat };
 
   /* ===== الواجهة: الطالب يسحب الماء ويختار الطرف، ثم سؤال، ثم العودة ===== */
   function open(id) {
