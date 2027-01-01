@@ -7,3 +7,5 @@ a.btn{text-decoration:none}
 .lab-link{flex:0 0 auto;display:flex;align-items:center;gap:6px;min-height:46px;padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);font-weight:700;text-decoration:none}
 .lab-link.sheet-tab{min-height:58px;border-radius:16px}
 p.eyebrow:has(.design-badge){display:none}
+:root{--font-ar:"IBM Plex Sans Arabic",system-ui,sans-serif;--fs-body:15px}
+body{font-family:var(--font-ar);font-size:15px}
