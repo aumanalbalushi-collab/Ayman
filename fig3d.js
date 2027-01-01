@@ -208,8 +208,8 @@
   }
   function meter(g, x, y, val, unit) {
     g.fillStyle = "#11203F"; g.strokeStyle = "#D7A649"; g.lineWidth = 2; g.beginPath(); g.roundRect ? g.roundRect(x, y, 96, 44, 8) : g.rect(x, y, 96, 44); g.fill(); g.stroke();
-    var fm = /^\u27EA([^|]*)\|(.*)\u27EB$/.exec(String(val));
-    if (fm) { g.direction = "rtl"; txt(g, fm[1], x + 48, y + 10, 13, "#7CFFB2"); txt(g, fm[2], x + 48, y + 27, 13, "#7CFFB2"); g.direction = "ltr";
+    var fm = /^(\u2212?)\u27EA([^|]*)\|(.*)\u27EB$/.exec(String(val));
+    if (fm) { fm = [fm[0], fm[2], fm[3], fm[1]]; if (fm[3]) txt(g, "−", x + 48 + 22, y + 18, 16, "#7CFFB2"); g.direction = "rtl"; txt(g, fm[1], x + 48, y + 10, 13, "#7CFFB2"); txt(g, fm[2], x + 48, y + 27, 13, "#7CFFB2"); g.direction = "ltr";
       g.strokeStyle = "#7CFFB2"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + 34, y + 18.5); g.lineTo(x + 62, y + 18.5); g.stroke(); txt(g, unit, x + 48, y + 38, 9, "#AFC2E8"); return; }
     if (/π/.test(val)) rtxt(g, val, x + 48, y + 20, 20, "#7CFFB2"); else txt(g, val, x + 48, y + 20, 20, "#7CFFB2"); txt(g, unit, x + 48, y + 37, 10, "#AFC2E8");
   }
@@ -1820,7 +1820,7 @@
     L.run(function (t) { now = t;
       var g = L.g, W = L.W(), H = L.H(), cx = W / 2, cy = H * .36, R = Math.min(W * .34, H * .26), i;
       g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx - R - 20, cy); g.lineTo(cx + R + 20, cy); g.moveTo(cx, cy - R - 20); g.lineTo(cx, cy + R + 20); g.stroke();
-      rtxt(g, "الربع الأول", cx + R * .6, cy - R * .75, 11, "#AFC2E8"); rtxt(g, "الربع الثاني", cx - R * .6, cy - R * .75, 11, "#AFC2E8"); rtxt(g, "الربع الثالث", cx - R * .6, cy + R * .8, 11, "#AFC2E8"); rtxt(g, "الربع الرابع", cx + R * .6, cy + R * .8, 11, "#AFC2E8");
+      rtxt(g, "الربع الأول", cx + R * .95, cy - R - 10, 11, "#AFC2E8"); rtxt(g, "الربع الثاني", cx - R * .95, cy - R - 10, 11, "#AFC2E8"); rtxt(g, "الربع الثالث", cx - R * .95, cy + R + 14, 11, "#AFC2E8"); rtxt(g, "الربع الرابع", cx + R * .95, cy + R + 14, 11, "#AFC2E8");
       if (k < 0) return;
       var a = A[k][0], e = Math.min(1, (t - t0) / 1.6), cur = a * e * Math.PI / 180, s = a < 0 ? -1 : 1;
       g.strokeStyle = a < 0 ? "#7FB2FF" : "#FFD45A"; g.lineWidth = 2; g.beginPath();
@@ -1858,7 +1858,7 @@
     function walk() { L.btns([{ t: "حرّك النقطة ▶", f: function () { ix++; x0 = XS[ix]; var m = d(x0);
         L.say("عند س = " + ar(x0) + ": الميل = −٣ − ٢س = " + ar(m) + (m > 0 ? "، موجب: الدالة متزايدة." : m < 0 ? "، سالب: الدالة متناقصة." : "، صفر: الدالة غير متزايدة وغير متناقصة عند هذه النقطة."), "ok");
         if (ix === XS.length - 1) L.btns([{ t: "حلّ المثال ١٦", cls: "pri", f: sol }]); else walk(); } }]); }
-    function sol() { done = true; L.say("تكون الدالة متناقصة عندما الميل < ٠: −٣ − ٢س < ٠، أي ٢س > −٣، إذن س > −⟪٣|٢⟫. وتكون متزايدة عندما س < −⟪٣|٢⟫.", "ok");
+    function sol() { done = true; L.say("تكون الدالة متناقصة عندما يكون الميل سالبًا: −٣ − ٢س أصغر من الصفر، أي أن ٢س أكبر من −٣، إذن س أكبر من −⟪٣|٢⟫. وتكون متزايدة عندما تكون س أصغر من −⟪٣|٢⟫.", "ok");
       L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "تكون الدالة ص = د(س) متزايدة عندما تكون ⟪ءص|ءس⟫:".replace(/ء/g, "د"), o: ["أكبر من الصفر", "أصغر من الصفر", "تساوي الصفر"], a: 0, ok: "صحيح. إذا كان ميل المماس موجبًا تكون الدالة متزايدة، وإذا كان سالبًا تكون متناقصة." }); } }]); }
     L.say("منحنى الدالة ص = ٨ − ٣س − س² من المثال ١٦. حرّك النقطة وراقب إشارة ميل المماس = −٣ − ٢س.");
     walk();
