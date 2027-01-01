@@ -1,5 +1,5 @@
 import { suggestPlan, validatePlan, positionSize, riskCheck, simulate, scanSetup, replaySetup, ticketText, SETUPS } from "./lab-core.mjs";
-import { ASSETS, candles } from "./data.mjs";
+import { ASSETS, candles, quote } from "./data.mjs";
 
 const $ = (id) => document.getElementById(id);
 
@@ -17,8 +17,12 @@ async function suggest() {
   $("result").hidden = true;
   const c = await candles(asset(), $("tf").value);
   const p = suggestPlan(c, $("side").value);
+  // الخطة تُبنى حول السعر اللحظي إن توفر، والمسافات من تذبذب الشموع المغلقة
+  const now = await quote(asset()).catch(() => null);
+  const live = now && !now.stale && !now.note === !c.note ? now.price : null;
+  if (live) { const shift = live - p.entry; for (const k of ["entry", "stop", "target"]) p[k] += shift; }
   for (const k of ["entry", "stop", "target"]) $(k).value = round(p[k]);
-  say(`خطة مقترحة (وقف 1.5×ATR، هدف ضعف المخاطرة) من إغلاق شمعة ${when(c)}.`);
+  say(`خطة مقترحة (وقف 1.5×ATR، هدف ضعف المخاطرة) ${live ? "حول السعر اللحظي؛ التذبذب من شموع حتى" : "من إغلاق شمعة"} ${when(c)}.`);
 }
 
 function bar(cls, label, v) {

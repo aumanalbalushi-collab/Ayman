@@ -73,3 +73,41 @@ export async function candles(asset, tf) {
   // رسائل المتصفح الإنجليزية لا تُعرض
   throw new Error(/[\u0600-\u06FF]/.test(failure?.message) ? failure.message : "تعذر الوصول إلى مصادر الأسعار؛ تأكد من الإنترنت وحاول بعد قليل.");
 }
+
+// ── السعر اللحظي ───────────────────────────────────────────────
+const round2 = (v) => Math.round(v * 100) / 100;
+const binanceQuote = async (symbol) => {
+  const j = await getJSON(`https://data-api.binance.vision/api/v3/ticker/24hr?symbol=${symbol}`);
+  return { price: +j.lastPrice, change: round2(+j.priceChangePercent), at: +j.closeTime };
+};
+const okxQuote = async (symbol) => {
+  const d = (await getJSON(`https://www.okx.com/api/v5/market/ticker?instId=${symbol}`)).data[0];
+  return { price: +d.last, change: round2((d.last / d.open24h - 1) * 100), at: +d.ts };
+};
+const serverQuote = async (symbol) => {
+  const m = (await getJSON(`/api/market?kind=chart&symbol=${symbol}&range=1mo&interval=60m`)).meta;
+  return { price: m.regularMarketPrice, change: round2(m.regularMarketChangePercent), at: m.regularMarketTime * 1000 };
+};
+function quoteSources({ source, symbol }) {
+  if (source === "binance") {
+    const pair = symbol.replace("USDT", "");
+    return [[binanceQuote, symbol], [okxQuote, `${pair}-USDT`], [serverQuote, `${pair}-USD`]];
+  }
+  if (source === "okx") return [[okxQuote, symbol], [binanceQuote, "PAXGUSDT", "رمز الذهب PAXG"]];
+  return [[serverQuote, symbol]];
+}
+export async function quote(asset) {
+  const key = `quote:${asset.symbol}`;
+  for (const [load, symbol, note] of quoteSources(asset)) {
+    try {
+      const q = await load(symbol);
+      if (!(q.price > 0)) continue;
+      if (note) q.note = note;
+      disk.set(key, { ...q, saved: Date.now() });
+      return q;
+    } catch { /* المصدر التالي */ }
+  }
+  const old = disk.get(key);
+  if (old?.price > 0) return { ...old, stale: old.saved };
+  throw new Error("تعذر جلب السعر اللحظي.");
+}

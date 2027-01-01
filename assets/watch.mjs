@@ -1,4 +1,4 @@
-import { ASSETS, candles } from "./data.mjs";
+import { ASSETS, candles, quote } from "./data.mjs";
 import { analyzeTimeframe, formatPrice } from "./analyst.mjs?v=gt-v33";
 import { filterAssets, toggleFav, sortByFav, changePct, linePath, tvUrl, aiPrompt, tradeLinks } from "./watch-core.mjs";
 
@@ -12,21 +12,26 @@ const saved = store.get("watch:favs", []);
 let prompt = "";
 const trade = el("div", "", "actions links"), tradeNote = el("p", "", "note");
 $("linknote").before(trade, tradeNote);
+const live = el("p");
+$("price").before(live);
 let favs = Array.isArray(saved) ? saved : [], group = "all", open = null;
-const quotes = new Map(); // id → {price, change} أو {error}
+const quotes = new Map(); // id → {price, change, at} أو {error}
+const cells = new Map(); // id → خانتا السعر والتغير، تُحدَّثان دون إعادة بناء القائمة
 
 const signed = (v) => (v == null ? "—" : `${v > 0 ? "+" : ""}${v.toFixed(2)}%`);
 const tone = (v) => (v > 0 ? "pass" : v < 0 ? "block" : "");
 
 function render() {
   const rows = sortByFav(filterAssets(ASSETS, $("search").value, group), favs).map((a) => {
-    const li = el("li"), star = el("button", favs.includes(a.id) ? "★" : "☆", "star"), btn = el("button", "", "asset"), q = quotes.get(a.id);
+    const li = el("li"), star = el("button", favs.includes(a.id) ? "★" : "☆", "star"), btn = el("button", "", "asset");
     star.type = btn.type = "button";
     star.setAttribute("aria-label", `تثبيت ${a.name}`);
     star.setAttribute("aria-pressed", favs.includes(a.id));
     star.onclick = () => { favs = toggleFav(favs, a.id); store.set("watch:favs", favs); render(); };
-    const change = el("bdi", q?.error ? "" : signed(q?.change ?? null), tone(q?.change));
-    btn.append(el("span", a.name), el("bdi", q ? (q.error ? "تعذر" : formatPrice(q.price) + (q.stale ? " 🕓" : "")) : "…"), change);
+    const price = el("bdi"), change = el("bdi");
+    cells.set(a.id, [price, change]);
+    paint(a.id);
+    btn.append(el("span", a.name), price, change);
     btn.onclick = () => { location.hash = a.id; };
     li.append(star, btn);
     return li;
@@ -34,15 +39,33 @@ function render() {
   $("list").replaceChildren(...(rows.length ? rows : [el("li", "لا نتائج.")]));
 }
 
-function loadQuotes() {
-  for (const a of ASSETS) {
-    candles(a, "1d").then(
-      // إغلاقات يومية مكتملة: السعر هو آخر إغلاق
-      (c) => quotes.set(a.id, { price: c.at(-1).c, change: changePct(c), stale: c.stale }),
-      () => quotes.set(a.id, { error: true }),
-    ).then(render);
+function paint(id) {
+  const q = quotes.get(id), [price, change] = cells.get(id) ?? [];
+  if (price) {
+    price.textContent = !q ? "…" : q.error ? "تعذر" : formatPrice(q.price) + (q.stale ? " 🕓" : "");
+    change.textContent = q && !q.error ? signed(q.change) : "";
+    change.className = tone(q?.change);
+  }
+  if (open?.id !== id) return;
+  const at = (t) => new Date(t).toLocaleString("ar-OM", { dateStyle: "short", timeStyle: "medium" });
+  if (!q || q.error) return void (live.textContent = q ? "السعر اللحظي متعذر الآن." : "السعر اللحظي…");
+  live.replaceChildren(
+    "السعر الآن ", el("strong", formatPrice(q.price)), " ", el("bdi", signed(q.change), tone(q.change)),
+    el("span", ` · ${at(q.at)}${q.note ? ` · ${q.note}` : ""}${q.stale ? " · 🕓 سعر محفوظ لتعذر المصدر" : ""}`, q.stale ? "block" : "note"),
+  );
+}
+
+const busy = new Set();
+function loadQuotes(list = ASSETS) {
+  for (const a of list) {
+    if (busy.has(a.id)) continue;
+    busy.add(a.id);
+    quote(a).then((q) => quotes.set(a.id, q), () => quotes.set(a.id, { error: true }))
+      .then(() => { busy.delete(a.id); paint(a.id); });
   }
 }
+// الكريبتو والذهب كل 5 ثوانٍ، والأسهم كل دقيقة (خادم التطبيق)
+const due = (stocks) => (open ? [open] : ASSETS).filter((a) => (a.group === "stocks") === stocks);
 
 async function show() {
   const id = decodeURIComponent(location.hash.slice(1));
@@ -52,6 +75,8 @@ async function show() {
   if (!open) return;
   const a = open, tf = $("tf").value;
   $("title").textContent = `${a.name} (${a.id})`;
+  paint(a.id);
+  loadQuotes([a]);
   $("price").textContent = "جارٍ التحميل…";
   $("analysis").replaceChildren();
   $("chart").querySelector("path").setAttribute("d", "");
@@ -66,7 +91,7 @@ async function show() {
     const c = await candles(a, tf);
     if (a !== open || tf !== $("tf").value) return; // اختار المستخدم غيره أثناء التحميل
     const when = new Date(c.at(-1).t).toLocaleDateString("ar-OM", { dateStyle: "medium" });
-    $("price").replaceChildren(el("strong", formatPrice(c.at(-1).c)), " ", el("bdi", signed(changePct(c)), tone(changePct(c))), ` · إغلاق ${when}`, c.stale ? el("span", ` · 🕓 محفوظ منذ ${new Date(c.stale).toLocaleString("ar-OM")} لتعذر المصدر`, "block") : "", c.note ? el("span", ` · ${c.note}`, "block") : "");
+    $("price").replaceChildren("آخر شمعة مغلقة ", el("strong", formatPrice(c.at(-1).c)), ` · ${when}`, c.stale ? el("span", ` · 🕓 محفوظ منذ ${new Date(c.stale).toLocaleString("ar-OM")} لتعذر المصدر`, "block") : "", c.note ? el("span", ` · ${c.note}`, "block") : "");
     $("chart").querySelector("path").setAttribute("d", linePath(c.slice(-120).map((k) => k.c), 600, 220));
     const r = analyzeTimeframe(c);
     if (!r) return void $("analysis").append(el("p", "الشموع المتاحة أقل من 60، فلا تحليل."));
@@ -116,7 +141,8 @@ $("share").onclick = () => {
 addEventListener("hashchange", show);
 // يعيد المحاولة من نفسه: كل دقيقة، وعند رجوع الإنترنت أو العودة للصفحة
 const refresh = () => { if (document.hidden) return; loadQuotes(); show(); };
-setInterval(() => { if (!document.hidden) loadQuotes(); }, 60000);
+setInterval(() => { if (!document.hidden) loadQuotes(due(false)); }, 5000);
+setInterval(() => { if (!document.hidden) loadQuotes(due(true)); }, 60000);
 addEventListener("online", refresh);
 document.addEventListener("visibilitychange", refresh);
 render();

@@ -47,3 +47,27 @@ test("gold falls back to the PAXG token and says so", async () => {
   assert.match(c.note, /PAXG/);
   assert.ok(calls.some((u) => u.includes("symbol=PAXGUSDT")));
 });
+
+const { quote } = await import("../assets/data.mjs");
+const reply = (body) => async () => ({ ok: true, json: async () => body });
+const route = (table) => { globalThis.fetch = async (url) => { const hit = Object.keys(table).find((k) => url.includes(k)); if (!hit) throw new TypeError("Failed to fetch"); return reply(table[hit])(); }; };
+
+test("live quote reads each source's shape", async () => {
+  mem.clear();
+  route({ "ticker/24hr?symbol=BTCUSDT": { lastPrice: "101.5", priceChangePercent: "2.5", closeTime: 1000 } });
+  assert.deepEqual(await quote(asset("BTC")), { price: 101.5, change: 2.5, at: 1000 });
+  route({ "market/ticker?instId=XAU-USDT-SWAP": { data: [{ last: "110", open24h: "100", ts: "2000" }] } });
+  assert.deepEqual(await quote(asset("XAU")), { price: 110, change: 10, at: 2000 });
+  route({ "symbol=AAPL": { candles: [], meta: { regularMarketPrice: 337.33, regularMarketChangePercent: -0.779, regularMarketTime: 3 } } });
+  assert.deepEqual(await quote(asset("AAPL")), { price: 337.33, change: -0.78, at: 3000 });
+});
+test("quote falls back, then returns the last one marked stale, then fails in Arabic", async () => {
+  mem.clear();
+  route({ "market/ticker?instId=BTC-USDT": { data: [{ last: "90", open24h: "100", ts: "5" }] } });
+  assert.equal((await quote(asset("BTC"))).price, 90);
+  route({});
+  const old = await quote(asset("BTC"));
+  assert.equal(old.price, 90);
+  assert.ok(old.stale > 0);
+  await assert.rejects(quote(asset("ETH")), /تعذر/);
+});
