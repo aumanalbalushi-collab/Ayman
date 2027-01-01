@@ -1,4 +1,4 @@
-// pure math 12 b4 v2
+// math quiz screens
 const {chromium,devices}=require('playwright');const B='http://localhost:8080';
 (async()=>{const b=await chromium.launch();const c=await b.newContext({...devices['iPhone 13'],hasTouch:false,isMobile:false,recordVideo:{dir:'vid',size:{width:390,height:844}}});
 await c.route(/manhaj-books\.aumanalbalushi\.workers\.dev/,async r=>{const h={...r.request().headers(),origin:'https://manhaj-sigma.vercel.app',referer:'https://manhaj-sigma.vercel.app/'};const res=await r.fetch({headers:h});await r.fulfill({response:res,headers:{...res.headers(),'access-control-allow-origin':'*','access-control-expose-headers':'*'}});});
@@ -10,6 +10,14 @@ const back=async()=>{await p.locator('.f3-back').click();await W(800);};
 const lab=async i=>{const bt=p.locator('#sublabs button').nth(i);await bt.scrollIntoViewIfNeeded();await W(600);await bt.click();await W(1500);};
 await p.goto(B+'/');await W(3000);await p.getByText('الثاني عشر').first().click();await W(2500);
 await p.getByText(/الرياضيات (البحتة|المتقدمة)/).first().click();await W(4000);await p.locator('#sublabs').scrollIntoViewIfNeeded();await W(1500);
-await lab(6);await W(800);for(let i=0;i<4;i++){await p.locator('.lb-ctl button').nth(i).click();await W(1400);if(i==2)await S('t3');}await p.locator('.lb-ctl button').nth(2).click();await W(900);await tap('إلى السؤال');await W(600);await S('t5');await opt();await S('t6');await back();
-await lab(7);await W(800);for(let i=0;i<7;i++){await tap('حرّك النقطة');}await tap('اختبار المشتقة');await tap('ما نوع النقطة');await tap('النقطة الثانية');await tap('ما نوع النقطة');await tap('إلى السؤال');await W(600);await S('s9b');await opt();await S('s10');await back();
+await lab(0);for(let i=0;i<6;i++)await tap('أضف قوسًا');await tap('حوّل زوايا');for(let i=0;i<8;i++)await tap('الزاوية التالية');await tap('إلى السؤال');await W(500);await S('q0');await back();
+await lab(1);for(let i=0;i<3;i++){await p.locator('.lb-ctl button').nth(i).click();await W(900);}await tap('إلى المثال ٤');await tap('نق = ٨');await tap('إلى السؤال');await W(500);await S('q1');await back();
+await lab(2);for(let i=0;i<3;i++){await p.locator('.lb-ctl button').nth(i).click();await W(900);}await tap('إلى المثال ٧');await tap('مساحة القطاع');await tap('مساحة المثلث');await tap('القطعة الصغرى');await tap('القطعة الكبرى');await tap('إلى السؤال');await W(500);await S('q2');await back();
+await lab(3);for(let i=0;i<12;i++)await tap('أدر ل');await tap('ارسم ص = جتا س');for(let i=0;i<12;i++)await tap('أدر ل');await tap('إلى السؤال');await W(500);await S('q3');await back();
+await lab(4);for(let i=0;i<4;i++)await tap('من اليمين');for(let i=0;i<4;i++)await tap('من اليسار');await tap('إلى السؤال');await W(500);await S('q4');await back();
+await lab(5);for(let i=0;i<4;i++)await tap('النقطة التالية');await tap('ابدأ من جهة اليمين');for(let i=0;i<3;i++)await tap('النقطة التالية');await tap('إلى السؤال');await W(500);await S('q5');await back();
+await p.goto(B+'/');await W(2500);await p.getByText('الثاني عشر').first().click();await W(2500);
+await p.getByText('الرياضيات التطبيقية').first().click();await W(4000);await p.locator('#sublabs').scrollIntoViewIfNeeded();await W(1500);
+await lab(0);for(let i=0;i<5;i++)await tap('س أكبر');await tap('أضف منحنى');await tap('إلى السؤال');await W(500);await S('q6');await back();
+await lab(1);for(let i=0;i<6;i++)await tap('س أكبر');await tap('ما القاعدة');await tap('إلى السؤال');await W(500);await S('q7');await back();
 console.log('errs',JSON.stringify(errs));await c.close();await b.close();})();
