@@ -161,6 +161,8 @@
       return m && /[A-Za-z0-9]/.test(m) ? pre + "\u2066" + m + "\u2069" + post : pre + m + post;
     });
   }
+  function rich(el, t) { var h = bidi(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    el.innerHTML = h.replace(/\^\(([^)]*)\)/g, "<sup>$1</sup>").replace(/\u27E8([^\u27E9]*)\u27E9/g, "<sup>$1</sup>"); }
   function shell(title, ref) {
     var ov = document.createElement("div"); ov.className = "f3-ov lb"; ov.setAttribute("role", "dialog");
     ov.innerHTML = '<div class="f3-top"><button type="button" class="f3-back">العودة إلى الكتاب</button><div class="f3-tt"><b></b><small></small></div></div>' +
@@ -174,16 +176,16 @@
     if (window.ResizeObserver) new ResizeObserver(function () { if (alive) size(); }).observe(cv);
     var api = {
       g: g, W: function () { return W; }, H: function () { return H; },
-      say: function (t, k) { msg.textContent = bidi(t); msg.className = "f3-msg " + (k || ""); },
+      say: function (t, k) { rich(msg, t); msg.className = "f3-msg " + (k || ""); },
       btns: function (list) {           /* [{t, f, cls}] */
-        ctl.innerHTML = ""; list.forEach(function (b) { var e = document.createElement("button"); e.type = "button"; e.textContent = b.t; if (b.cls) e.className = b.cls; e.onclick = function () { b.f(e); }; ctl.appendChild(e); });
+        ctl.innerHTML = ""; list.forEach(function (b) { var e = document.createElement("button"); e.type = "button"; if (/[\^\u27E8]/.test(b.t)) rich(e, b.t); else e.textContent = b.t; if (b.cls) e.className = b.cls; e.onclick = function () { b.f(e); }; ctl.appendChild(e); });
       },
       quiz: function (q) {
         var cap = ov.querySelector(".f3-cap"); ctl.innerHTML = "";
-        cap.innerHTML = '<h4>سؤال من الكتاب</h4><p></p><div class="f3-opts"></div>'; cap.querySelector("p").textContent = bidi(q.q);
+        cap.innerHTML = '<h4>سؤال من الكتاب</h4><p></p><div class="f3-opts"></div>'; rich(cap.querySelector("p"), q.q);
         q.o.forEach(function (o, i) {
-          var b = document.createElement("button"); b.type = "button"; b.textContent = bidi(o);
-          b.onclick = function () { if (i === q.a) { b.className = "ok"; if (q.ok) cap.querySelector("p").textContent = bidi(q.ok); [].forEach.call(cap.querySelectorAll(".f3-opts button"), function (x) { x.disabled = true; }); } else { b.className = "no"; b.disabled = true; } };
+          var b = document.createElement("button"); b.type = "button"; rich(b, o);
+          b.onclick = function () { if (i === q.a) { b.className = "ok"; if (q.ok) rich(cap.querySelector("p"), q.ok); [].forEach.call(cap.querySelectorAll(".f3-opts button"), function (x) { x.disabled = true; }); } else { b.className = "no"; b.disabled = true; } };
           cap.querySelector(".f3-opts").appendChild(b);
         });
       },
@@ -1559,13 +1561,13 @@
       else { var v = Math.exp(a); ball(g, ox + a * sx, oy - v * sy, 7, CO); meter(g, W * .04, H * .05, ar(v.toFixed(2)), "د(س)"); }
     });
     function show() { var v = Math.exp(a); if (!seen[a]) { seen[a] = 1; n++; }
-      L.say("عند س = " + ar(a) + " تكون د(س) = هـ^" + (a < 0 ? "(" + ar(a) + ")" : ar(a)) + " ≈ " + ar(v.toFixed(2)) + "، وهي موجبة.", "ok");
+      L.say("عند س = " + ar(a) + " تكون د(س) = هـ⟨" + ar(a) + "⟩ ≈ " + ar(v.toFixed(2)) + "، وهي موجبة.", "ok");
       var b = [{ t: "◀ س أصغر", f: function () { if (a > -2) { a--; show(); } } }, { t: "س أكبر ▶", f: function () { if (a < 3) { a++; show(); } } }];
-      if (n === 6) { b.push({ t: "أضف منحنى هـ^(−س)", cls: "pri", f: function () { both = true;
-        L.say("المنحنى لا يلامس المحور السيني ولا يقطعه أبدًا، لأن قيمة د(س) أكبر من الصفر لكل قيم س. ويتقاطع منحنيا هـ^س و هـ^(−س) عند النقطة (٠، ١)، والتحويل بينهما انعكاس في المحور الصادي.", "ok");
-        L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "من منحنيي د(س) = هـ^س و ك(س) = هـ^(−س)، قيمة س التي تكون عندها القيمتان متساويتين:", o: ["س = ٠", "س = ١", "س = −١"], a: 0, ok: "صحيح. يتقاطع المنحنيان عند س = ٠، وتكون القيمتان ١." }); } }]); } }); }
+      if (n === 6) { b.push({ t: "أضف منحنى هـ⟨−س⟩", cls: "pri", f: function () { both = true;
+        L.say("المنحنى لا يلامس المحور السيني ولا يقطعه أبدًا، لأن قيمة د(س) أكبر من الصفر لكل قيم س. ويتقاطع منحنيا هـ⟨س⟩ و هـ⟨−س⟩ عند النقطة (٠، ١)، والتحويل بينهما انعكاس في المحور الصادي.", "ok");
+        L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "من منحنيي د(س) = هـ⟨س⟩ و ك(س) = هـ⟨−س⟩، قيمة س التي تكون عندها القيمتان متساويتين:", o: ["س = ٠", "س = ١", "س = −١"], a: 0, ok: "صحيح. يتقاطع المنحنيان عند س = ٠، وتكون القيمتان ١." }); } }]); } }); }
       L.btns(b); }
-    L.say("الدالة الأسية الطبيعية د(س) = هـ^س، حيث هـ عدد أويلر. حرّك النقطة وشاهد قيمة الدالة.");
+    L.say("الدالة الأسية الطبيعية د(س) = هـ⟨س⟩، حيث هـ عدد أويلر. حرّك النقطة وشاهد قيمة الدالة.");
     show();
   }
   var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul, res: labRes, kir: labKir, emf: labEmf, div: labDiv, capq: labCapQ, capw: labCapW, capc: labCapC, capd: labCapD, magf: labMagF, motor: labMotor, flux: labFlux, fara: labFaraday, cross: labCross, pcr: labPCR, gel: labGel, glu: labGlu, wpot: labWaterPot, kup: labKUptake, chrom: labChrom, engel: labEngel, mag: labMag, sav: labSAV, photom: labPhotoM, aciddep: labAcidDep, pair: labPair, trans: labTrans, axon: labAxon, brake: labBrake, gtimer: labGTimer, throwup: labThrow, fma: labFma, tangent: labTangent, expe: labExpE };
@@ -1587,10 +1589,10 @@
       count: function (c, a, n) { cnt.innerHTML = '<span class="p">+ : ' + AR(c) + '/' + AR(n) + '</span><span class="m">− : ' + AR(a) + '/' + AR(n) + '</span>'; },
       finish: function () {
         var q = F.quiz, cap = ov.querySelector(".f3-cap");
-        cap.innerHTML = '<h4>سؤال من الكتاب</h4><p></p><div class="f3-opts"></div>'; cap.querySelector("p").textContent = bidi(q.q);
+        cap.innerHTML = '<h4>سؤال من الكتاب</h4><p></p><div class="f3-opts"></div>'; rich(cap.querySelector("p"), q.q);
         ov.querySelector(".f3-tool").style.display = "none";
         q.o.forEach(function (o, i) {
-          var b = document.createElement("button"); b.type = "button"; b.textContent = bidi(o);
+          var b = document.createElement("button"); b.type = "button"; rich(b, o);
           b.onclick = function () {
             if (i === q.a) { b.className = "ok"; cap.querySelector("p").textContent = q.ok; [].forEach.call(cap.querySelectorAll(".f3-opts button"), function (x) { x.disabled = true; }); }
             else { b.className = "no"; b.disabled = true; }
