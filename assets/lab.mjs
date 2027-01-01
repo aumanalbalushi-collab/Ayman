@@ -88,7 +88,7 @@ async function scan() {
     if (id) found.push({ id, i, side: SETUPS[id].side });
   });
   // اتجاه الساعة لكل أصل ظهر فيه نمط (لا معنى له على الساعة وما فوق)
-  if (tf === "5m" || tf === "15m") {
+  if (["1m", "5m", "15m", "30m"].includes(tf)) {
     await Promise.all(found.map((h) => candles(ASSETS[h.i], "1h").then((c) => { h.trend = analyzeTimeframe(c)?.direction; }, () => {})));
   }
   const FIT = { with: " · ✓ مع اتجاه الساعة", against: " · ✗ عكس اتجاه الساعة", none: "" };
@@ -110,7 +110,7 @@ const guard = (fn) => fn().catch((e) => say(`تعذر التنفيذ: ${e.messag
 ASSETS.forEach((a, i) => $("symbol").add(new Option(a.name, i)));
 // القادم من صفحة «أسواقي»: ?symbol=BTC&tf=1d
 const q = new URLSearchParams(location.search), from = ASSETS.findIndex((a) => a.id === q.get("symbol"));
-if (["5m", "15m", "1h", "4h", "1d"].includes(q.get("tf"))) $("tf").value = q.get("tf");
+if (["1m", "5m", "15m", "30m", "1h", "4h", "1d"].includes(q.get("tf"))) $("tf").value = q.get("tf");
 chips($("tf"));
 if (from >= 0) { $("symbol").value = from; guard(suggest); }
 $("load").onclick = () => guard(suggest);

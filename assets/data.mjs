@@ -10,7 +10,7 @@ export const ASSETS = [
   stock("AMZN", "Amazon", "أمازون"), stock("GOOGL", "Google", "قوقل"), stock("META", "Meta", "ميتا"),
   stock("SPY", "S&P 500", "مؤشر"), stock("QQQ", "Nasdaq 100", "مؤشر ناسداك"),
 ];
-export const MS = { "5m": 3e5, "15m": 9e5, "1h": 36e5, "4h": 144e5, "1d": 864e5 };
+export const MS = { "1m": 6e4, "5m": 3e5, "15m": 9e5, "30m": 18e5, "1h": 36e5, "4h": 144e5, "1d": 864e5 };
 
 async function getJSON(url) {
   const r = await fetch(url, { signal: AbortSignal.timeout(12000) });
@@ -21,12 +21,12 @@ async function getJSON(url) {
 const rows = (list) => list.map((r) => ({ t: +r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4], v: +r[5] }));
 const binance = (host) => async (symbol, tf) => rows(await getJSON(`https://${host}/api/v3/klines?symbol=${symbol}&interval=${tf}&limit=1000`));
 async function okx(symbol, tf) {
-  const bar = { "5m": "5m", "15m": "15m", "1h": "1H", "4h": "4H", "1d": "1Dutc" }[tf];
+  const bar = { "1m": "1m", "5m": "5m", "15m": "15m", "30m": "30m", "1h": "1H", "4h": "4H", "1d": "1Dutc" }[tf];
   return rows((await getJSON(`https://www.okx.com/api/v5/market/candles?instId=${symbol}&bar=${bar}&limit=300`)).data).reverse();
 }
 async function server(symbol, tf) { // خادم التطبيق نفسه (ياهو)
   if (tf === "4h") throw new Error("فريم 4 ساعات غير متاح من هذا المصدر؛ اختر ساعة أو يومي.");
-  const [range, interval] = { "5m": ["5d", "5m"], "15m": ["1mo", "15m"], "1h": ["1mo", "60m"], "1d": ["1y", "1d"] }[tf];
+  const [range, interval] = { "1m": ["5d", "1m"], "5m": ["5d", "5m"], "15m": ["1mo", "15m"], "30m": ["1mo", "30m"], "1h": ["1mo", "60m"], "1d": ["1y", "1d"] }[tf];
   return (await getJSON(`/api/market?kind=chart&symbol=${symbol}&range=${range}&interval=${interval}`)).candles;
 }
 

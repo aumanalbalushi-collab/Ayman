@@ -1,6 +1,6 @@
 // غرفة التداول service worker — offline shell + last-known data resilience.
 // Bump VERSION on each deploy so clients pick up the new shell.
-const VERSION = "gt-v39"; // اسم الكاش فقط؛ أرقام ?v= للوحدات كما هي
+const VERSION = "gt-v40"; // اسم الكاش فقط؛ أرقام ?v= للوحدات كما هي
 // كل وحدة مرقّمة ?v=gt-v33 (gt-v19): لا خلط بين app ووحداته من نسخ مختلفة.
 const SHELL = [
   ".", "index.html", "assets/app.css?v=gt-v33", "assets/app.js?v=gt-v33", "assets/analyst.mjs?v=gt-v33", "assets/crypto-bos.mjs?v=gt-v33", "assets/signal-log.mjs?v=gt-v33", "assets/integrations.mjs?v=gt-v33", "assets/methodology.mjs?v=gt-v33", "assets/gold.mjs?v=gt-v33", "assets/gold-bos.mjs?v=gt-v33", "assets/markets.mjs?v=gt-v33", "assets/free-sources.mjs?v=gt-v33", "assets/market-context.mjs?v=gt-v33", "assets/live-proof.mjs?v=gt-v33", "assets/analyst-chart.mjs?v=gt-v33", "assets/quick-find.mjs?v=gt-v33", "assets/weekly-review.mjs?v=gt-v33", "assets/news-sniper.mjs?v=gt-v33", "assets/institutions-trends.mjs?v=gt-v33",

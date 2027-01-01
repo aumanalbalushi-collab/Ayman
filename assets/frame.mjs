@@ -1,10 +1,11 @@
 // «اختر لي الفريم»: قاعدة واضحة، وليست ضمان ربح.
-// يعرض كل الفريمات. للصفقة السريعة: 5 د و15 د توافقان الساعة، والساعة توافق 4 ساعات أو اليومي.
+// يعرض كل الفريمات. للصفقة السريعة: 1 د توافق 15 د، و5 و15 د توافقان الساعة، و30 د والساعة توافقان 4 ساعات أو اليومي.
 // 4 ساعات واليومي بطيئان للدخول السريع، فيظهر اتجاههما فقط.
-const ABOVE = { "5m": ["1h"], "15m": ["1h"], "1h": ["4h", "1d"] };
-const NAME = { "5m": "5 دقائق", "15m": "15 دقيقة", "1h": "ساعة", "4h": "4 ساعات", "1d": "يومي" };
+const ABOVE = { "1m": ["15m"], "5m": ["1h"], "15m": ["1h"], "30m": ["4h", "1d"], "1h": ["4h", "1d"] };
+const NAME = { "1m": "دقيقة", "30m": "30 دقيقة", "5m": "5 دقائق", "15m": "15 دقيقة", "1h": "ساعة", "4h": "4 ساعات", "1d": "يومي" };
 const TREND = { long: "صاعد", short: "هابط", neutral: "بلا اتجاه" };
-const PREFER = ["15m", "1h", "5m"]; // عند التساوي
+const PREFER = ["15m", "5m", "30m", "1h"]; // عند التساوي
+// فريم الدقيقة لا يُرشَّح إلا إذا لم يصلح غيره: السبريد فيه أثقل
 
 // آخر شمعة مغلقة أقدم من 3 فترات = السوق مغلق أو البيانات متأخرة
 export const isFresh = (candles, span, now = Date.now()) => now - candles.at(-1).t <= span * 3;
@@ -16,7 +17,7 @@ export function pickFrame(readings) {
     return { tf, why, direction: own?.direction, score: own?.score };
   });
   const best = rows.filter((x) => x.why === "ok")
-    .sort((a, b) => Math.abs(b.score) - Math.abs(a.score) || PREFER.indexOf(a.tf) - PREFER.indexOf(b.tf))[0] ?? null;
+    .sort((a, b) => (a.tf === "1m") - (b.tf === "1m") || Math.abs(b.score) - Math.abs(a.score) || PREFER.indexOf(a.tf) - PREFER.indexOf(b.tf))[0] ?? null;
   const slow = ["4h", "1d"].map((tf) => ({ tf, why: readings[tf] ? "slow" : "nodata", direction: readings[tf]?.direction }));
   return { best, rows: [...rows, ...slow] };
 }
@@ -40,7 +41,7 @@ if (typeof document !== "undefined") {
     button.disabled = true;
     out.replaceChildren(el("p", "أفحص الفريمات…", "note"));
     const readings = {};
-    await Promise.all(["5m", "15m", "1h", "4h", "1d"].map((tf) => candles(asset, tf).then((c) => {
+    await Promise.all(["1m", "5m", "15m", "30m", "1h", "4h", "1d"].map((tf) => candles(asset, tf).then((c) => {
       if (!c.stale && isFresh(c, tf === "1d" ? MS[tf] * 2 : MS[tf])) readings[tf] = analyzeTimeframe(c) ?? undefined; // البيانات القديمة لا يُبنى عليها
     }, () => {})));
     button.disabled = false;

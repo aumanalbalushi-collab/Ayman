@@ -11,7 +11,7 @@ export function linePath(values, w, h) {
     .join("");
 }
 
-const TV_FRAME = { "5m": "5", "15m": "15", "1h": "60", "4h": "240", "1d": "D" };
+const TV_FRAME = { "1m": "1", "5m": "5", "15m": "15", "30m": "30", "1h": "60", "4h": "240", "1d": "D" };
 // الصفقات الموافقة لاتجاه الساعة أولاً، والمعاكسة له آخراً
 export function rankHits(hits) {
   const fit = (h) => (h.trend === h.side ? "with" : h.trend === "long" || h.trend === "short" ? "against" : "none");
