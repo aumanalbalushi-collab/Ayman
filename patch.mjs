@@ -1,0 +1,21 @@
+// يعمل وقت البناء: يضيف روابط «أسواقي» والمختبر ويطوي الشروح الطويلة في الصفحة الرئيسية.
+import { readFileSync, writeFileSync } from "node:fs";
+const CSS = "\n/* النصوص الطويلة مطوية ويبقى عنوان التحذير ظاهراً */\ndetails.more{margin:10px 0}\ndetails.more>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--muted)}\ndetails.more>p{margin-top:4px}\na.btn{text-decoration:none}\n.lab-link{flex:0 0 auto;display:flex;align-items:center;gap:6px;min-height:46px;padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);font-weight:700;text-decoration:none}\n.lab-link.sheet-tab{min-height:58px;border-radius:16px}\n";
+let s = readFileSync("index.html", "utf8");
+if (s.includes("lab-link")) process.exit(0);
+s = s.replace(/<p\b([^>]*)>([\s\S]*?)<\/p>/g, (all, attrs, body) => {
+  const text = body.replace(/<[^>]+>/g, "").trim();
+  if ([...text].length <= 220 || !/class="(disclaimer|muted|muted small)"/.test(attrs)) return all;
+  if (attrs.includes('id="') || text.includes("تنبيه إشارة")) return all;
+  const label = attrs.includes("disclaimer") || text.includes("⚠️") ? "⚠️ ليس توصية ولا ضمان ربح — التفاصيل" : "التفاصيل";
+  return `<details class="more"><summary>${label}</summary>${all}</details>`;
+});
+const before = (re, add) => {
+  if (!re.test(s)) throw new Error("موضع الإدراج غير موجود: " + re);
+  s = s.replace(re, (m) => add + m);
+};
+before(/<button class="tab" data-view="tools">/, '<a class="lab-link" href="watch.html">★ أسواقي</a>\n  <a class="lab-link" href="lab.html"><span aria-hidden="true">⏳</span> المختبر</a>\n      ');
+before(/<button class="btn btn-gold" data-goto="analyst">/, '<a class="btn btn-gold" href="lab.html">⏳ مختبر الصفقة وآلة الزمن</a>\n          ');
+before(/<button class="tab sheet-tab" data-view="tools"/, '<a class="lab-link sheet-tab" href="watch.html">★ أسواقي</a>\n      <a class="lab-link sheet-tab" href="lab.html">⏳ مختبر الصفقة</a>\n      ');
+writeFileSync("index.html", s);
+writeFileSync("assets/app.css", readFileSync("assets/app.css", "utf8") + CSS);
