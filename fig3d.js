@@ -1514,7 +1514,61 @@
     L.say("القوة المحصلة تساوي الكتلة مضروبة في التسارع. جرّب مثالي الكتاب: دراجة تنطلق، وسيارة تتوقف عند الإشارة.");
     menu();
   }
-  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul, res: labRes, kir: labKir, emf: labEmf, div: labDiv, capq: labCapQ, capw: labCapW, capc: labCapC, capd: labCapD, magf: labMagF, motor: labMotor, flux: labFlux, fara: labFaraday, cross: labCross, pcr: labPCR, gel: labGel, glu: labGlu, wpot: labWaterPot, kup: labKUptake, chrom: labChrom, engel: labEngel, mag: labMag, sav: labSAV, photom: labPhotoM, aciddep: labAcidDep, pair: labPair, trans: labTrans, axon: labAxon, brake: labBrake, gtimer: labGTimer, throwup: labThrow, fma: labFma };
+  function ar(n) { return String(n).replace(/\./g, "٫").replace(/-/g, "−").replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
+  function axes(g, ox, oy, sx, sy, x0, x1, y0, y1, step, ystep) {
+    g.strokeStyle = "rgba(175,194,232,.25)"; g.lineWidth = 1;
+    for (var x = x0; x <= x1; x += step) { g.beginPath(); g.moveTo(ox + x * sx, oy - y0 * sy); g.lineTo(ox + x * sx, oy - y1 * sy); g.stroke(); if (x) txt(g, ar(x), ox + x * sx, oy + 12, 10, "#AFC2E8"); }
+    for (var y = y0; y <= y1; y += ystep) { g.beginPath(); g.moveTo(ox + x0 * sx, oy - y * sy); g.lineTo(ox + x1 * sx, oy - y * sy); g.stroke(); if (y) txt(g, ar(y), ox - 12, oy - y * sy, 10, "#AFC2E8"); }
+    g.strokeStyle = "#DDE6FF"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(ox + x0 * sx, oy); g.lineTo(ox + x1 * sx, oy); g.moveTo(ox, oy - y0 * sy); g.lineTo(ox, oy - y1 * sy); g.stroke();
+    rtxt(g, "س", ox + x1 * sx + 10, oy, 12, "#DDE6FF"); rtxt(g, "ص", ox, oy - y1 * sy - 10, 12, "#DDE6FF");
+  }
+  /* رياضيات تطبيقية ١٢) ص ٤٧–٤٨: ميل المماس على ص = س² */
+  function labTangent() {
+    var L = shell("جرّب بنفسك: ميل المماس على منحنى ص = س²", "المشتقة الأولى · الرياضيات التطبيقية ١٢ ف١ · ص ٤٧–٤٨");
+    var a = -3, seen = {}, n = 0;
+    L.run(function () {
+      var g = L.g, W = L.W(), H = L.H(), ox = W / 2, oy = H * .85, sx = W * .13, sy = H * .075, x;
+      axes(g, ox, oy, sx, sy, -3, 3, 0, 9, 1, 2);
+      g.strokeStyle = "#B07CF0"; g.lineWidth = 2.5; g.beginPath(); for (x = -3.2; x <= 3.2; x += .05) { var px = ox + x * sx, py = oy - x * x * sy; x < -3.15 ? g.moveTo(px, py) : g.lineTo(px, py); } g.stroke();
+      var m = 2 * a; g.strokeStyle = m > 0 ? "#4CC27A" : m < 0 ? "#E5484D" : "#FFD45A"; g.lineWidth = 2; g.beginPath();
+      [-1.4, 1.4].forEach(function (d, i) { var xx = a + d, yy = a * a + m * d; i ? g.lineTo(ox + xx * sx, oy - yy * sy) : g.moveTo(ox + xx * sx, oy - yy * sy); }); g.stroke();
+      ball(g, ox + a * sx, oy - a * a * sy, 7, CO);
+      meter(g, W * .04, H * .05, ar(m), "الميل (م)");
+    });
+    function show() { var m = 2 * a; if (!seen[a]) { seen[a] = 1; n++; }
+      L.say("عند س = " + ar(a) + " ميل المماس = " + ar(m) + "، " + (m > 0 ? "موجب لأن المماس يميل إلى الأعلى من اليسار إلى اليمين." : m < 0 ? "سالب لأن المماس يميل إلى الأسفل من اليسار إلى اليمين." : "صفر لأن المماس أفقي."), "ok");
+      var b = [{ t: "◀ س أصغر", f: function () { if (a > -3) { a--; show(); } } }, { t: "س أكبر ▶", f: function () { if (a < 3) { a++; show(); } } }];
+      if (n === 7) { b.push({ t: "ما القاعدة؟", cls: "pri", f: function () {
+        L.say("قارن الجدول: الميل يساوي الإحداثي السيني مضروبًا في ٢، أي أن ميل منحنى ص = س² عند أي نقطة يساوي ٢س.", "ok");
+        L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "ما ميل منحنى ص = س² عند النقطة التي إحداثيها السيني س = ٥؟", o: ["١٠", "٢٥", "٥"], a: 0, ok: "صحيح. الميل يساوي ٢س، أي ٢ × ٥ = ١٠." }); } }]); } }); }
+      L.btns(b); }
+    L.say("حرّك النقطة على منحنى ص = س² من س = −٣ إلى س = ٣، وشاهد المماس وميله عند كل نقطة.");
+    show();
+  }
+  /* رياضيات تطبيقية ١٢) ص ٢٢ و٢٥: الدالة الأسية الطبيعية */
+  function labExpE() {
+    var L = shell("جرّب بنفسك: الدالة الأسية للأساس الطبيعي هـ", "الدالة الأسية الطبيعية · الرياضيات التطبيقية ١٢ ف١ · ص ٢٢ و٢٥");
+    var a = -2, both = false, seen = {}, n = 0;
+    L.run(function () {
+      var g = L.g, W = L.W(), H = L.H(), ox = W * .5, oy = H * .85, sx = W * .13, sy = H * .027, x;
+      axes(g, ox, oy, sx, sy, -3, 3, 0, 25, 1, 5);
+      function cur(sg, col) { g.strokeStyle = col; g.lineWidth = 2.5; g.beginPath(); for (x = -3; x <= 3.01; x += .05) { var y = Math.min(25.5, Math.exp(sg * x)); x < -2.99 ? g.moveTo(ox + x * sx, oy - y * sy) : g.lineTo(ox + x * sx, oy - y * sy); } g.stroke(); }
+      cur(1, "#2E9E6B"); if (both) cur(-1, "#E5484D");
+      rtxt(g, "ص = هـ", ox + 2.2 * sx, oy - 24 * sy, 12, "#7CFFB2"); txt(g, "س", ox + 2.2 * sx - 26, oy - 24 * sy - 8, 9, "#7CFFB2");
+      if (both) { rtxt(g, "ص = هـ", ox - 2.2 * sx, oy - 24 * sy, 12, "#FFB4B4"); txt(g, "−س", ox - 2.2 * sx - 28, oy - 24 * sy - 8, 9, "#FFB4B4"); ball(g, ox, oy - sy, 6, CH); }
+      else { var v = Math.exp(a); ball(g, ox + a * sx, oy - v * sy, 7, CO); meter(g, W * .04, H * .05, ar(v.toFixed(2)), "د(س)"); }
+    });
+    function show() { var v = Math.exp(a); if (!seen[a]) { seen[a] = 1; n++; }
+      L.say("عند س = " + ar(a) + " تكون د(س) = هـ^" + (a < 0 ? "(" + ar(a) + ")" : ar(a)) + " ≈ " + ar(v.toFixed(2)) + "، وهي موجبة.", "ok");
+      var b = [{ t: "◀ س أصغر", f: function () { if (a > -2) { a--; show(); } } }, { t: "س أكبر ▶", f: function () { if (a < 3) { a++; show(); } } }];
+      if (n === 6) { b.push({ t: "أضف منحنى هـ^(−س)", cls: "pri", f: function () { both = true;
+        L.say("المنحنى لا يلامس المحور السيني ولا يقطعه أبدًا، لأن د(س) > ٠ لكل قيم س. ويتقاطع منحنيا هـ^س و هـ^(−س) عند النقطة (٠، ١)، والتحويل بينهما انعكاس في المحور الصادي.", "ok");
+        L.btns([{ t: "إلى السؤال", cls: "pri", f: function () { L.quiz({ q: "من منحنيي د(س) = هـ^س و ك(س) = هـ^(−س)، قيمة س التي تكون عندها القيمتان متساويتين:", o: ["س = ٠", "س = ١", "س = −١"], a: 0, ok: "صحيح. يتقاطع المنحنيان عند س = ٠، وتكون القيمتان ١." }); } }]); } }); }
+      L.btns(b); }
+    L.say("الدالة الأسية الطبيعية د(س) = هـ^س، حيث هـ عدد أويلر. حرّك النقطة وشاهد قيمة الدالة.");
+    show();
+  }
+  var FIGS = { hyd: hydLab, prot: labProton, ph: labPH, titr: labTitr, agcl: labAgCl, buf: labBuffer, galv: labGalv, she: labSHE, metal: labMetal, halo: labHalo, conc: labConc, elec: labElec, avog: labAvog, born: labBorn, cal: labCal, iodo: labIodo, ald: labAld, etoh: labEtOH, cr: labCr, dist: labDist, grav: labGrav, orbit: labOrbit, plates: labPlates, beam: labBeam, coul: labCoul, res: labRes, kir: labKir, emf: labEmf, div: labDiv, capq: labCapQ, capw: labCapW, capc: labCapC, capd: labCapD, magf: labMagF, motor: labMotor, flux: labFlux, fara: labFaraday, cross: labCross, pcr: labPCR, gel: labGel, glu: labGlu, wpot: labWaterPot, kup: labKUptake, chrom: labChrom, engel: labEngel, mag: labMag, sav: labSAV, photom: labPhotoM, aciddep: labAcidDep, pair: labPair, trans: labTrans, axon: labAxon, brake: labBrake, gtimer: labGTimer, throwup: labThrow, fma: labFma, tangent: labTangent, expe: labExpE };
 
   /* ===== الواجهة: الطالب يسحب الماء ويختار الطرف، ثم سؤال، ثم العودة ===== */
   function open(id) {
