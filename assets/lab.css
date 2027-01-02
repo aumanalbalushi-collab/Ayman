@@ -69,7 +69,8 @@ label{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
 .live .note,.live .block{display:block}
 #price{font-size:.85rem;color:var(--muted);margin:4px 0}
 #chart{display:block;width:100%;height:220px;color:var(--emerald);background:var(--soft);border-radius:16px;margin-top:8px}
-.actions.trade,.actions.links{display:grid;grid-template-columns:1fr 1fr;margin-top:8px}
+.actions.trade,.actions.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
+.actions.links>*,.actions.trade>*{min-width:0;overflow-wrap:anywhere;text-align:center}
 .actions.trade>:last-child:nth-child(odd){grid-column:1/-1}
 .links>*{display:flex;align-items:center;justify-content:center;min-height:46px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:6px 10px;text-decoration:none;font-weight:700;color:var(--text);white-space:nowrap;font-size:.92rem}
 .actions.trade>*{border-color:var(--emerald);color:var(--emerald)}

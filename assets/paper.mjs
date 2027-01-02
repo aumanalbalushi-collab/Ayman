@@ -25,6 +25,15 @@ export const todayR = (trades, now = Date.now()) => trades
   .filter((t) => Number.isFinite(t.r) && new Date(t.closed).toDateString() === new Date(now).toDateString())
   .reduce((s, t) => s + t.r, 0);
 
+// أسباب «لا تدخل» من قواعد ما قبل الصفقة؛ news=undefined يعني تعذر الفحص، وhour=null يعني لا قراءة
+export function blockers({ side, entry, stop, target }, news, hour) {
+  const out = [], risk = Math.abs(entry - stop);
+  if (news?.near) out.push(`خبر قوي قريب: ${news.title}`);
+  if (hour && hour !== "neutral" && hour !== side) out.push("عكس اتجاه فريم الساعة");
+  if (risk > 0 && Math.abs(target - entry) / risk < 1.995) out.push("الهدف أقل من ضعف الوقف");
+  return out;
+}
+
 const PART = (at) => ["بعد منتصف الليل", "الصباح", "الظهر والعصر", "المساء"][Math.floor(new Date(at).getHours() / 6)];
 export function summary(trades) {
   const done = trades.filter((t) => Number.isFinite(t.r));
@@ -44,8 +53,8 @@ export function summary(trades) {
 if (typeof document !== "undefined") {
   const { ASSETS, candles, quote } = await import("./data.mjs");
   const { suggestPlan, validatePlan } = await import("./lab-core.mjs");
-  const { goldLots } = await import("./watch-core.mjs");
-  const { formatPrice } = await import("./analyst.mjs?v=gt-v33");
+  const { goldLots, newsWarning } = await import("./watch-core.mjs");
+  const { formatPrice, analyzeTimeframe } = await import("./analyst.mjs?v=gt-v33");
   const COST = { crypto: 0.0006, stocks: 0.0004, gold: 0.0002 }; // سبريد مفترض
   const NAME = { "1m": "دقيقة", "5m": "5 دقائق", "15m": "15 دقيقة", "30m": "30 دقيقة", "1h": "ساعة", "4h": "4 ساعات", "1d": "يومي" };
   const el = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text ?? "", className: cls ?? "" });
@@ -70,7 +79,11 @@ if (typeof document !== "undefined") {
     form.replaceChildren();
     if (todayR(load()) <= -3) return void (status.textContent = "توقف لليوم: خسرت 3 صفقات بحجم المخاطرة (3% من رصيدك). ارجع غداً.");
     try {
-      const [c, q] = await Promise.all([candles(asset, tf), quote(asset)]);
+      const [c, q, hourCandles, events] = await Promise.all([
+        candles(asset, tf), quote(asset),
+        candles(asset, "1h").catch(() => null),
+        fetch("/api/market?kind=calendar").then((r) => r.json()).then((j) => j.events).catch(() => undefined),
+      ]);
       if (current() !== asset) return;
       if (c.stale || q.stale || (asset.group === "stocks" && Date.now() - q.at > 20 * 60000)) {
         status.textContent = "السعر غير حي الآن (السوق مغلق أو المصدر متعذر)، فلا تُفتح صفقة.";
@@ -102,7 +115,21 @@ if (typeof document !== "undefined") {
           ? `أصغر لوت (0.01) يخسرك ${g.loss}$ عند الوقف، وهو أكثر من 1% من رصيدك.`
           : `لمخاطرة 1%: ${g.lots} لوت ذهب، والخسارة عند الوقف ${g.loss}$.`;
       };
-      stop.oninput = capital.oninput = resize;
+      const hour = hourCandles && !hourCandles.stale ? analyzeTimeframe(hourCandles)?.direction : null;
+      const news = Array.isArray(events) ? newsWarning(events) : undefined;
+      const gate = el("p");
+      const judge = () => {
+        const why = blockers({ side, entry: q.price, stop: +stop.value, target: +target.value }, news, hour);
+        const bad = validatePlan({ side, entry: q.price, stop: +stop.value, target: +target.value });
+        const unchecked = [events === undefined && "الأخبار", !hour && "فريم الساعة"].filter(Boolean);
+        gate.className = bad || why.length ? "block" : unchecked.length ? "note" : "pass";
+        gate.textContent = bad ?? (why.length ? `لا تدخل: ${why.join("، ")}.`
+          : unchecked.length ? `تعذر فحص ${unchecked.join(" و")}، فتأكد بنفسك قبل الدخول.`
+            : "لا مانع من القواعد: لا خبر قريب، ومع اتجاه الساعة، والهدف ضعف الوقف على الأقل. هذا لا يعني أن الصفقة ستربح.");
+      };
+      stop.oninput = capital.oninput = () => { resize(); judge(); };
+      target.oninput = judge;
+      judge();
       grid.append(capitalBox);
       resize();
       status.textContent = "";
@@ -110,6 +137,7 @@ if (typeof document !== "undefined") {
         el("p", `${side === "long" ? "شراء" : "بيع"} ${asset.name} على ${formatPrice(q.price)}`),
         grid,
         size,
+        gate,
         btn("احفظ الصفقة", () => {
           const t = { id: asset.id, tf, side, entry: q.price, stop: +stop.value, target: +target.value, at: Date.now(), cost: COST[asset.group] };
           const bad = validatePlan(t);

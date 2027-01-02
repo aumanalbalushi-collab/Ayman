@@ -32,3 +32,12 @@ test("today's result adds only trades closed today", async () => {
   const now = new Date(2027, 0, 5, 15).getTime(), yesterday = now - 864e5;
   assert.equal(todayR([{ r: -1, closed: now - 6e4 }, { r: -2, closed: now - 36e5 }, { r: -1, closed: yesterday }, { at: now }], now), -3);
 });
+
+import { blockers } from "../assets/paper.mjs";
+
+test("pre-trade rules say why not to enter", () => {
+  const plan = { side: "long", entry: 100, stop: 99, target: 102 };
+  assert.deepEqual(blockers(plan, null, "long"), []);
+  assert.equal(blockers({ ...plan, target: 101 }, { near: true, title: "CPI" }, "short").length, 3);
+  assert.deepEqual(blockers(plan, { near: false, title: "CPI" }, "neutral"), []);
+});
