@@ -1,5 +1,5 @@
 {
-  "background_color": "#eef2ec",
+  "background_color": "#080d1f",
   "categories": [
     "finance",
     "productivity"
@@ -29,9 +29,9 @@
   ],
   "id": "./",
   "lang": "ar",
-  "name": "غرفة التداول — Ayman Al-Balushi",
+  "name": "Abu Alina",
   "scope": ".",
-  "short_name": "غرفة التداول",
+  "short_name": "Abu Alina",
   "start_url": ".",
-  "theme_color": "#06231a"
+  "theme_color": "#0b1128"
 }

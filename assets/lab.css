@@ -2,7 +2,7 @@
 :root{--bg:#eef2ec;--card:#fff;--soft:#f5f8f3;--line:#e1e9dd;--text:#10231a;--muted:#5a6f61;--emerald:#0a6b45;--green:#087a4b;--red:#c81e2b;--bar:#08402b;--lime:#d9f77c;--shadow:0 6px 24px rgba(16,35,26,.07)}
 [data-theme=dark]{--bg:#080d1f;--card:#111a36;--soft:#18244a;--line:#27366a;--text:#eef2ff;--muted:#9dabd6;--emerald:#7cc4ff;--green:#2fd6a0;--red:#ff6b8a;--bar:#0b1128;--lime:#7cc4ff;--shadow:none}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:13px/1.65 "Readex Pro",system-ui,sans-serif;font-variant-numeric:tabular-nums;padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.65 "IBM Plex Sans Arabic",system-ui,sans-serif;font-variant-numeric:tabular-nums;padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
 a{color:var(--emerald)}
 [hidden]{display:none!important}
 
@@ -49,7 +49,7 @@ label{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
 .asset .quote{display:grid;justify-items:end;gap:2px}
 .quote bdi:last-child{min-width:64px;text-align:center;font-size:.8rem;border-radius:8px;padding:2px 6px}
 .quote bdi.pass{background:rgba(8,122,75,.12)}.quote bdi.block{background:rgba(200,30,43,.1)}
-.icon{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font:700 .8rem/1 "Readex Pro",sans-serif;color:#fff;background:#3b5bdb}
+.icon{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font:700 .8rem/1 "IBM Plex Sans Arabic",sans-serif;color:#fff;background:#3b5bdb}
 .icon.crypto{background:#e8890c}.icon.gold{background:#b8860b}
 .spark{width:64px;height:28px;fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linejoin:round;overflow:visible}
 .spark.up{stroke:var(--green)}.spark.down{stroke:var(--red)}
@@ -143,3 +143,6 @@ main[data-tab=fav] #list:not(:has([aria-pressed=true]))::after{content:"قائم
   header h1{visibility:hidden}
   header{background:transparent;box-shadow:none}
 }
+
+/* الأرقام بخط متساوي العرض */
+bdi,#levels strong,.live strong,#price b{font-family:"IBM Plex Mono","IBM Plex Sans Arabic",monospace}
