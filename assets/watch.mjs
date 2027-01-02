@@ -4,6 +4,8 @@ import { filterAssets, toggleFav, sortByFav, changePct, linePath, tvUrl, aiPromp
 import { chips } from "./chips.mjs";
 import { fundamentals } from "./fund.mjs";
 import { drawCandles } from "./chart.mjs";
+import { goldVerdict } from "./gold-verdict.mjs";
+import { suggestPlan } from "./lab-core.mjs";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text ?? "", className: cls ?? "" });
@@ -19,7 +21,7 @@ $("linknote").before(el("h3", "الأساسي والأخبار (بالإنجلي
 const anchor = (l) => Object.assign(el("a", l.name), { href: l.url, target: "_blank", rel: "noopener" });
 const live = el("p", "", "live"), news = el("p", "", "block");
 $("price").before(news, live);
-let events = [];
+let events = [], newsRead = false, goldLast = [];
 function paintNews() {
   const w = newsWarning(events);
   news.hidden = !w;
@@ -27,7 +29,7 @@ function paintNews() {
     ? `⚠️ خبر قوي الآن أو خلال دقائق: ${w.title}. الأفضل ألا تدخل صفقة.`
     : `⚠️ خبر قوي خلال ${w.hours} ساعة تقريباً: ${w.title} (${new Date(w.at).toLocaleString("ar-OM", { dateStyle: "short", timeStyle: "short" })})`;
 }
-const loadNews = () => fetch("/api/market?kind=calendar").then((r) => r.json()).then((j) => { events = j.events; }).catch(() => {}).then(paintNews);
+const loadNews = () => fetch("/api/market?kind=calendar").then((r) => r.json()).then((j) => { events = j.events; newsRead = Array.isArray(j.events); }).catch(() => {}).then(paintNews);
 paintNews();
 loadNews();
 setInterval(loadNews, 30 * 60000);
@@ -126,6 +128,26 @@ function loadQuotes(list = ASSETS) {
 // الكريبتو والذهب كل 5 ثوانٍ، والأسهم كل دقيقة، والسهم المفتوح كل 10 ثوانٍ
 const due = (stocks) => (open ? [open] : ASSETS).filter((a) => (a.group === "stocks") === stocks);
 
+// حكم الذهب من ساعة و4 ساعات ويومي، مع وقف وهدف إن اتفقت
+function goldBox(a) {
+  const box = el("div");
+  box.append(...(goldLast.length ? goldLast : [el("h2", "حكم الذهب: أقرأ الفريمات…")])); // آخر حكم يبقى ظاهراً حتى يصل الجديد
+  Promise.all(["1h", "4h", "1d"].map((tf) => candles(a, tf).catch(() => null))).then((sets) => {
+    const [h1, h4, d1] = sets.map((c) => (c && !c.stale ? analyzeTimeframe(c)?.direction : null));
+    const v = goldVerdict({ h1, h4, d1, news: newsWarning(events) });
+    const side = { long: "شراء", short: "بيع" }[v.side];
+    const lines = [el("h2", side ? `حكم الذهب: يميل لل${side}` : `حكم الذهب: انتظر — ${v.why}`, v.side === "long" ? "pass" : v.side ? "block" : ""), el("p", v.trends)];
+    if (side) {
+      const q = quotes.get(a.id), c = sets[0];
+      if (!newsRead) lines.push(el("p", "⚠️ لم أستطع فحص الأخبار الآن؛ تأكد منها قبل الدخول.", "block"));
+      const p = suggestPlan(q?.price > 0 && !q.stale ? [...c.slice(0, -1), { ...c.at(-1), c: q.price }] : c, v.side);
+      lines.push(el("p", `دخول قرب ${formatPrice(p.entry)} · وقف ${formatPrice(p.stop)} · هدف ${formatPrice(p.target)}`), el("p", "قاعدة انضباط لم يثبت أنها تربح. اعتمد سعر منصتك.", "note"));
+    }
+    box.replaceChildren(...(goldLast = lines));
+  });
+  return box;
+}
+
 async function show() {
   const id = decodeURIComponent(location.hash.slice(1));
   open = ASSETS.find((a) => a.id === id) ?? null;
@@ -180,8 +202,8 @@ async function show() {
     ]));
     [more, rules].forEach((d, i) => { d.open = !!expanded[i]; });
     $("analysis").append(
-      el("h2", v.side ? `الخلاصة: الأدلة متفقة على ال${word[v.side]}` : `الخلاصة: انتظر — ${v.why}`, v.side === "long" ? "pass" : v.side === "short" ? "block" : ""),
-      el("p", `الاتجاه: ${dir} — ${r.strength} (${r.score}) · المدارس: ${r.strategies.bulls} صعود و${r.strategies.bears} هبوط من ${r.strategies.total}`, tone(r.score)),
+      a.group === "gold" ? goldBox(a) : el("h2", v.side ? `الخلاصة: الأدلة متفقة على ال${word[v.side]}` : `الخلاصة: انتظر — ${v.why}`, v.side === "long" ? "pass" : v.side === "short" ? "block" : ""),
+      el("p", `${a.group === "gold" ? "على الفريم المختار · " : ""}الاتجاه: ${dir} — ${r.strength} (${r.score}) · المدارس: ${r.strategies.bulls} صعود و${r.strategies.bears} هبوط من ${r.strategies.total}`, tone(r.score)),
       el("p", `الشمعة: ${r.patterns.map((x) => x.name).join("، ") || "لا نمط واضح"}`),
       el("p", `الدعم: ${levels(r.supports)} · المقاومة: ${levels(r.resistances)}`),
       more, rules,
