@@ -2,16 +2,16 @@
 :root{--bg:#eef2ec;--card:#fff;--soft:#f5f8f3;--line:#e1e9dd;--text:#10231a;--muted:#5a6f61;--emerald:#0a6b45;--green:#087a4b;--red:#c81e2b;--bar:#08402b;--lime:#d9f77c;--shadow:0 6px 24px rgba(16,35,26,.07)}
 [data-theme=dark]{--bg:#070b14;--card:#0e1626;--soft:#131d31;--line:#22324f;--text:#eef3fb;--muted:#a9bed8;--emerald:#3ddc97;--green:#22c98a;--red:#ff5d6c;--bar:#0b1a24;--shadow:none}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:13.5px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;font-variant-numeric:tabular-nums;padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.65 "Readex Pro",system-ui,sans-serif;font-variant-numeric:tabular-nums;padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
 a{color:var(--emerald)}
 [hidden]{display:none!important}
 
 header{position:sticky;top:0;z-index:5;background:var(--bar);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px max(16px,calc((100% - 728px)/2));border-radius:0 0 22px 22px;box-shadow:var(--shadow)}
-h1{font-size:1.15rem;font-weight:700;margin:0}
+h1{font-size:1.05rem;font-weight:700;margin:0}
 header button{min-width:44px;background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.2);color:#fff!important}
 main{max-width:760px;margin:auto;padding:14px}
 section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
-h2{font-size:1rem;font-weight:700;margin:16px 0 8px}
+h2{font-size:.95rem;font-weight:700;margin:16px 0 8px}
 section>h2:first-child{margin-top:0}
 h3{font-size:.9rem;color:var(--muted);margin:18px 0 0}
 .note{font-size:.82rem;color:var(--muted)}
@@ -49,7 +49,7 @@ label{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
 .asset .quote{display:grid;justify-items:end;gap:2px}
 .quote bdi:last-child{min-width:64px;text-align:center;font-size:.8rem;border-radius:8px;padding:2px 6px}
 .quote bdi.pass{background:rgba(8,122,75,.12)}.quote bdi.block{background:rgba(200,30,43,.1)}
-.icon{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font:700 .8rem/1 "IBM Plex Sans Arabic",sans-serif;color:#fff;background:#3b5bdb}
+.icon{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font:700 .8rem/1 "Readex Pro",sans-serif;color:#fff;background:#3b5bdb}
 .icon.crypto{background:#e8890c}.icon.gold{background:#b8860b}
 .spark{width:64px;height:28px;fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linejoin:round;overflow:visible}
 .spark.up{stroke:var(--green)}.spark.down{stroke:var(--red)}
@@ -65,7 +65,7 @@ label{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
 #detail>.actions:first-child{margin-top:0}
 #title{margin:14px 0 0;color:var(--muted);font-size:.95rem}
 .live{margin:0}
-.live strong{display:block;font-size:1.45rem;font-weight:700;line-height:1.3}
+.live strong{display:block;font-size:1.3rem;font-weight:700;line-height:1.3}
 .live .note,.live .block{display:block}
 #price{font-size:.85rem;color:var(--muted);margin:4px 0}
 #levels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
