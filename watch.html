@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="assets/lab.css">
 </head>
 <body>
-<header><h1>أسواقي</h1><button id="theme" type="button" aria-label="الوضع الليلي">🌓</button></header>
-<main>
+<header><h1>غرفة التداول</h1><button id="theme" type="button" aria-label="الوضع الليلي">🌓</button></header>
+<main data-tab="today">
 <section id="detail" hidden aria-live="polite">
   <div class="actions"><button id="back" type="button">← القائمة</button>
   </div>
@@ -32,6 +32,18 @@
   <p class="note" id="linknote" role="status"></p>
   <a id="tolab" class="cta">جرّب صفقة في آلة الزمن</a>
 </section>
+<div id="pagehead">
+  <p class="note">غرفة التداول ‹ <span id="crumb">اليوم</span></p>
+  <div><h2 id="pagetitle">اليوم</h2><time id="date" class="note"></time></div>
+  <nav id="pills" aria-label="أقسام اليوم">
+    <a href="#today">✦ الموجز اليومي</a><a href="#hot">🔥 الأسواق الساخنة</a><a href="#fav">🔖 قائمة المتابعة</a><a href="#news">📰 الأخبار</a>
+  </nav>
+</div>
+<div id="today">
+  <section id="brief"><p class="note">يجهّز موجزك…</p></section>
+  <section id="hotbox"><h2>🔥 الأسواق الساخنة اليوم</h2><p class="note" id="hotnote">يفحص…</p><ul id="hot"></ul><p class="note">القوة متوسط درجة المحلل من 10 على الأطر المتوافقة، وليست احتمال ربح.</p></section>
+</div>
+<section id="news"><h2>التقويم الاقتصادي (بالإنجليزية)</h2><ul id="events"></ul></section>
 <section id="listing">
   <input id="search" type="search" placeholder="ابحث بالاسم أو الرمز" aria-label="بحث">
   <div class="actions" id="groups">
@@ -44,8 +56,9 @@
   <p class="note">السعر يتحدث تلقائياً · 🕓 سعر محفوظ · ☆ للتثبيت</p>
 </section>
 </main>
-<nav class="bottom"><a href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>الرئيسية</a><a href="watch.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M7 15l4-5 3 3 5-6"/></svg>أسواقي</a><a href="lab.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/></svg>المختبر</a></nav>
+<nav class="bottom" aria-label="التنقل"><div class="brand"><img src="icons/favicon.svg" alt="" width="34" height="34"><b>غرفة التداول</b></div><span class="navhead">المنصة</span><a href="watch.html#today" data-nav="today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>اليوم</a><a href="watch.html#markets" data-nav="markets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>الأسواق</a><a href="watch.html#XAU" data-nav="analysis"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>تحليل</a><a href="watch.html#fav" data-nav="fav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>قائمتي</a><a href="watch.html#news" data-nav="news"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>الأخبار</a><a href="./?home" data-nav="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>المزيد</a><span class="navhead">كل الأقسام</span><a class="extra" href="./?home&amp;view=gold">الذهب</a><a class="extra" href="./?home&amp;view=fx">أزواج الدولار</a><a class="extra" href="./?home&amp;view=stocks">الأسهم الأمريكية</a><a class="extra" href="./?home&amp;view=coins">العملات</a><a class="extra" href="./?home&amp;view=analyst">المحلل الذكي</a><a class="extra" href="./?home&amp;view=signals">المراقبة التجريبية</a><a class="extra" href="./?home&amp;view=tools">الأدوات</a><a class="extra" href="lab.html">مختبر الصفقة</a></nav>
 <script type="module" src="assets/watch.mjs"></script>
+<script type="module" src="assets/today-ui.mjs"></script>
 <script type="module" src="assets/frame.mjs"></script>
 <script type="module" src="assets/paper.mjs"></script>
 </body>

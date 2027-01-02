@@ -1,5 +1,5 @@
 // يُحمّل قبل الرسم حتى لا يومض الوضع الفاتح
 try {
   const saved = JSON.parse(localStorage.getItem("watch:theme"));
-  document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  document.documentElement.dataset.theme = saved || "dark";
 } catch { /* التخزين محجوب: الفاتح */ }
