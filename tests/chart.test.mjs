@@ -13,10 +13,10 @@ test("trend follows the slope of the closes", () => {
 });
 
 test("zones surround each level and widen the price range to show them", () => {
-  const m = chartModel(flat, { supports: [95], resistances: [106] });
-  assert.deepEqual(m.zones.map((z) => [z.kind, z.level]), [["res", 106], ["sup", 95]]);
+  const m = chartModel(flat, { supports: [98.4], resistances: [101.6] });
+  assert.deepEqual(m.zones.map((z) => [z.kind, z.level]), [["res", 101.6], ["sup", 98.4]]);
   assert.ok(m.zones.every((z) => z.lo < z.level && z.hi > z.level));
-  assert.ok(m.top >= 106 && m.bottom <= 95);
+  assert.ok(m.top >= 101.6 && m.bottom <= 98.4);
 });
 
 test("a bounce is a touch of the zone that closes away from it", () => {
@@ -28,4 +28,10 @@ test("a bounce is a touch of the zone that closes away from it", () => {
 test("flat zero-range market stays finite", () => {
   const m = chartModel([k(5, 5, 5, 5), k(5, 5, 5, 5)]);
   assert.ok([m.top, m.bottom, m.trend.from, m.trend.to].every(Number.isFinite) && m.top > m.bottom);
+});
+
+test("a far level keeps its value but does not squash the candles", () => {
+  const m = chartModel(flat, { supports: [99, 60], resistances: [101] });
+  assert.deepEqual(m.zones.map((z) => z.show), [true, true, false]);
+  assert.ok(m.bottom > 97);
 });

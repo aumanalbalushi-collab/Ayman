@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 const HIDE = "\n/* بلا تكرار: دعوة تثبيت واحدة، والأقسام من الشريط فقط */\n#installBanner,.scope-chips,.hero-copy>h1+p,.hero-cta [data-goto=\"analyst\"],.hero-cta .btn-ghost,nav.quick-tiles{display:none!important}\n";
 const CSS = "\n/* النصوص الطويلة مطوية ويبقى عنوان التحذير ظاهراً */\ndetails.more{margin:10px 0}\ndetails.more>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--muted)}\ndetails.more>p{margin-top:4px}\na.btn{text-decoration:none}\n.lab-link{flex:0 0 auto;display:flex;align-items:center;gap:6px;min-height:46px;padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);font-weight:700;text-decoration:none}\n.lab-link.sheet-tab{min-height:58px;border-radius:16px}\np.eyebrow:has(.design-badge){display:none}\n:root{--font-ar:\"Readex Pro\",system-ui,sans-serif;--fs-body:13.5px}\nbody{font-family:var(--font-ar);font-size:13.5px}\n";
+const TIDY = "\n/* ترتيب الرئيسية: أحجام أصغر، والشرح الطويل سطران ويُفتح بالضغط */\n#heroBtc:empty{display:none!important}\nbody .card h2{font-size:14.5px!important}\nbody .card-head>span{font-size:11.5px!important}\nbody .btn{font-size:13px!important}\nbody .btn-small{font-size:12px!important;min-height:40px}\nbody .muted.small,body .field>span,body #institutionsHomeBox p,body .deriv-row p{font-size:12px!important}\nbody .hero-note{font-size:12.5px!important;line-height:1.7}\n.card p.muted:not([hidden]),.footer p:not([hidden]),#institutionsHomeBox p:not([hidden]){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;cursor:pointer}\n.card p.open,.footer p.open,#institutionsHomeBox p.open{-webkit-line-clamp:unset!important}\n";
 let s = readFileSync("index.html", "utf8");
 if (s.includes("lab-link")) process.exit(0);
 s = s.replace(/<p\b([^>]*)>([\s\S]*?)<\/p>/g, (all, attrs, body) => {
@@ -24,4 +25,4 @@ const font = /family=Tajawal:wght@[0-9;]+/;
 if (!font.test(s)) throw new Error("رابط الخط غير موجود");
 s = s.replace(font, "family=Readex+Pro:wght@400;500;600;700");
 writeFileSync("index.html", s);
-writeFileSync("assets/app.css", readFileSync("assets/app.css", "utf8") + CSS + HIDE);
+writeFileSync("assets/app.css", readFileSync("assets/app.css", "utf8") + CSS + HIDE + TIDY);

@@ -7,7 +7,10 @@ export function chartModel(candles, { supports = [], resistances = [] } = {}) {
   const range = candles.reduce((s, k) => s + (k.h - k.l), 0) / n;
   const pad = range * 0.25;
   const zone = (kind) => (level) => ({ kind, level, lo: level - pad, hi: level + pad });
-  const zones = [...resistances.slice(0, 2).map(zone("res")), ...supports.slice(0, 2).map(zone("sup"))];
+  // المستوى البعيد عن الشموع المعروضة يبقى رقمه ولا يُرسم، حتى لا تنضغط الشموع
+  const high = Math.max(...candles.map((k) => k.h)), low = Math.min(...candles.map((k) => k.l)), reach = (high - low || 1) * 0.35;
+  const zones = [...resistances.slice(0, 2).map(zone("res")), ...supports.slice(0, 2).map(zone("sup"))]
+    .map((z) => ({ ...z, show: z.level <= high + reach && z.level >= low - reach }));
   // خط الاتجاه: أفضل خط مستقيم يمر بالإغلاقات
   const mx = (n - 1) / 2, my = candles.reduce((s, k) => s + k.c, 0) / n;
   const slope = candles.reduce((s, k, i) => s + (i - mx) * (k.c - my), 0) / (candles.reduce((s, _, i) => s + (i - mx) ** 2, 0) || 1);
@@ -19,8 +22,9 @@ export function chartModel(candles, { supports = [], resistances = [] } = {}) {
     // لمسات متتالية للمنطقة ارتداد واحد
     if (hit && !bounces.some((b) => b.kind === hit.kind && i - b.i < 5)) bounces.push({ i, kind: hit.kind });
   });
-  let top = Math.max(...candles.map((k) => k.h), ...zones.map((z) => z.hi));
-  let bottom = Math.min(...candles.map((k) => k.l), ...zones.map((z) => z.lo));
+  const shown = zones.filter((z) => z.show);
+  let top = Math.max(high, ...shown.map((z) => z.hi));
+  let bottom = Math.min(low, ...shown.map((z) => z.lo));
   if (top === bottom) { top += 1; bottom -= 1; }
   return { zones, trend: { from, to, dir }, bounces, top, bottom };
 }
@@ -42,7 +46,8 @@ export function drawCandles(svg, candles, levels, format = String) {
   const color = { res: "var(--red)", sup: "var(--green)" };
   const out = [];
   for (const f of [0.25, 0.5, 0.75]) out.push(node("path", { d: `M0 ${round(height * f)}H${plot}`, style: "stroke:var(--line);fill:none" }));
-  for (const z of m.zones) out.push(node("rect", { x: 0, y: y(z.hi), width: plot, height: Math.max(3, round(y(z.lo) - y(z.hi))), style: `fill:${color[z.kind]};opacity:.16` }));
+  const shown = m.zones.filter((z) => z.show);
+  for (const z of shown) out.push(node("rect", { x: 0, y: y(z.hi), width: plot, height: Math.max(3, round(y(z.lo) - y(z.hi))), style: `fill:${color[z.kind]};opacity:.16` }));
   candles.forEach((k, i) => {
     const c = k.c >= k.o ? "var(--green)" : "var(--red)", yo = y(k.o), yc = y(k.c);
     out.push(node("path", { d: `M${x(i)} ${y(k.h)}V${y(k.l)}`, style: `stroke:${c};stroke-width:1` }));
@@ -55,7 +60,7 @@ export function drawCandles(svg, candles, levels, format = String) {
   }
   // بطاقات الأسعار على المحور، متباعدة حتى لا تتراكب
   const last = candles.at(-1).c;
-  const tags = [...m.zones.map((z) => ({ v: z.level, fill: color[z.kind] })), { v: last, fill: "var(--text)" }].sort((a, b) => b.v - a.v);
+  const tags = [...shown.map((z) => ({ v: z.level, fill: color[z.kind] })), { v: last, fill: "var(--text)" }].sort((a, b) => b.v - a.v);
   let floor = 0;
   for (const t of tags) { t.y = Math.max(y(t.v), floor + 9); floor = t.y + 9; }
   out.push(node("path", { d: `M0 ${y(last)}H${plot}`, style: "stroke:var(--muted);stroke-dasharray:3 4;fill:none" }));

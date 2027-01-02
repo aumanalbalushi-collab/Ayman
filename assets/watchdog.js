@@ -9,3 +9,6 @@ setInterval(() => {
     }
   }
 }, 25000);
+
+// الفقرات الطويلة تظهر سطرين، والضغط عليها يفتحها كاملة
+document.addEventListener("click", (e) => e.target.closest(".card p.muted, .footer p, #institutionsHomeBox p")?.classList.toggle("open"));
