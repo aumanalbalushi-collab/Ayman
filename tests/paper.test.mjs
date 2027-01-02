@@ -52,3 +52,17 @@ test("no paper trade while the market is shut", async () => {
   assert.equal(marketShut({ group: "crypto" }, fresh(saturday), saturday), false);
   assert.equal(marketShut({ group: "crypto" }, { price: 1, at: monday, stale: 1 }, monday), true);
 });
+
+test("restore merges a backup without losing what is on the phone", async () => {
+  const { backupText, restoreData } = await import("../assets/backup.mjs");
+  const t = (at, extra) => ({ id: "XAU", at, side: "long", entry: 10, stop: 9, target: 12, ...extra });
+  const file = backupText([t(1, { r: 2 }), t(2)], ["BTC"], 500);
+  const out = restoreData(file, [t(2, { r: -1 }), t(3)], ["XAU"]);
+  assert.deepEqual(out.trades.map((x) => x.at), [1, 2, 3]);
+  assert.equal(out.trades[1].r, -1); // ما على الجهاز يبقى
+  assert.deepEqual(out.favs, ["XAU", "BTC"]);
+  assert.equal(out.capital, 500);
+  assert.equal(out.added, 1);
+  for (const bad of ["x", "{}", '{"app":"abu-alina","trades":5}']) assert.throws(() => restoreData(bad, [], []), /ليس نسخة/);
+  assert.equal(restoreData('{"app":"abu-alina","trades":[null,{"at":"x"}],"favs":[3]}', [], []).trades.length, 0);
+});
