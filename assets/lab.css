@@ -2,7 +2,7 @@
 :root{--bg:#eef2ec;--card:#fff;--soft:#f5f8f3;--line:#e1e9dd;--text:#10231a;--muted:#5a6f61;--emerald:#0a6b45;--green:#087a4b;--red:#c81e2b;--bar:#08402b;--lime:#d9f77c;--shadow:0 6px 24px rgba(16,35,26,.07)}
 [data-theme=dark]{--bg:#070b14;--card:#0e1626;--soft:#131d31;--line:#22324f;--text:#eef3fb;--muted:#a9bed8;--emerald:#3ddc97;--green:#22c98a;--red:#ff5d6c;--bar:#0b1a24;--shadow:none}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:14.5px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;font-variant-numeric:tabular-nums;padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font:13.5px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;font-variant-numeric:tabular-nums;padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
 a{color:var(--emerald)}
 [hidden]{display:none!important}
 
@@ -65,10 +65,16 @@ label{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
 #detail>.actions:first-child{margin-top:0}
 #title{margin:14px 0 0;color:var(--muted);font-size:.95rem}
 .live{margin:0}
-.live strong{display:block;font-size:1.75rem;font-weight:700;line-height:1.3}
+.live strong{display:block;font-size:1.45rem;font-weight:700;line-height:1.3}
 .live .note,.live .block{display:block}
 #price{font-size:.85rem;color:var(--muted);margin:4px 0}
-#chart{display:block;width:100%;height:220px;color:var(--emerald);background:var(--soft);border-radius:16px;margin-top:8px}
+#levels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+#levels>div{background:var(--soft);border-radius:12px;padding:6px 8px;text-align:center}
+#levels>div:last-child{grid-column:1/-1}
+#levels span{display:block;font-size:.72rem;color:var(--muted)}
+#levels strong{font-size:.92rem}
+:root{--trend:#2563eb}
+#chart{display:block;width:100%;height:340px;color:var(--emerald);background:var(--soft);border-radius:16px;margin-top:8px}
 .actions.trade,.actions.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
 .actions.links>*,.actions.trade>*{min-width:0;overflow-wrap:anywhere;text-align:center}
 .actions.trade>:last-child:nth-child(odd){grid-column:1/-1}

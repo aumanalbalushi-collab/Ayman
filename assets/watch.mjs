@@ -162,7 +162,8 @@ async function show() {
     loadQuotes([a]);
     $("price").textContent = "جارٍ التحميل…";
     $("analysis").replaceChildren();
-    for (const p of $("chart").children) p.setAttribute("d", "");
+    $("chart").replaceChildren();
+    $("levels").replaceChildren();
     $("tolab").href = `lab.html?symbol=${a.id}&tf=${tf}`;
     $("tv").href = tvUrl(a, tf);
     $("gpt").hidden = $("claude").hidden = $("share").hidden = true;
@@ -181,7 +182,16 @@ async function show() {
     $("analysis").replaceChildren();
     $("price").replaceChildren("آخر شمعة مغلقة ", el("strong", formatPrice(c.at(-1).c)), ` · ${when}`, c.stale ? el("span", ` · 🕓 محفوظ منذ ${new Date(c.stale).toLocaleString("ar-OM")} لتعذر المصدر`, "block") : "", c.note && quotes.get(a.id)?.note !== c.note ? el("span", ` · ${c.note}`, "block") : "");
     const r = analyzeTimeframe(c);
-    drawCandles($("chart"), c.slice(-60), r ? [r.supports[0], r.resistances[0]].filter(Boolean).map((v) => v.level) : []);
+    const drawn = drawCandles($("chart"), c.slice(-60), { supports: r?.supports.map((v) => v.level), resistances: r?.resistances.map((v) => v.level) }, formatPrice);
+    const near = (kind) => { const z = drawn.zones.find((x) => x.kind === kind); return z ? formatPrice(z.level) : "—"; };
+    const bounce = drawn.bounces.at(-1);
+    const tile = (name, value, cls) => { const t = el("div"); t.append(el("span", name), el("strong", value, cls)); return t; };
+    $("levels").replaceChildren(
+      tile("المقاومة", near("res"), "block"),
+      tile("الترند", { up: "صاعد ↗", down: "هابط ↘", side: "عرضي ↔" }[drawn.trend.dir], drawn.trend.dir === "up" ? "pass" : drawn.trend.dir === "down" ? "block" : ""),
+      tile("الدعم", near("sup"), "pass"),
+      tile("آخر ارتداد", bounce ? `${bounce.kind === "sup" ? "من الدعم" : "من المقاومة"} · قبل ${Math.min(c.length, 60) - 1 - bounce.i} شمعة` : "لا يوجد", ""),
+    );
     if (!r) return void $("analysis").append(el("p", "الشموع المتاحة أقل من 60، فلا تحليل."));
     const dir = { long: "يميل للصعود", short: "يميل للهبوط", neutral: "محايد" }[r.direction];
     const levels = (list) => list.slice(0, 2).map((v) => formatPrice(v.level)).join(" · ") || "—";
@@ -205,7 +215,6 @@ async function show() {
       a.group === "gold" ? goldBox(a) : el("h2", v.side ? `الخلاصة: الأدلة متفقة على ال${word[v.side]}` : `الخلاصة: انتظر — ${v.why}`, v.side === "long" ? "pass" : v.side === "short" ? "block" : ""),
       el("p", `${a.group === "gold" ? "على الفريم المختار · " : ""}الاتجاه: ${dir} — ${r.strength} (${r.score}) · المدارس: ${r.strategies.bulls} صعود و${r.strategies.bears} هبوط من ${r.strategies.total}`, tone(r.score)),
       el("p", `الشمعة: ${r.patterns.map((x) => x.name).join("، ") || "لا نمط واضح"}`),
-      el("p", `الدعم: ${levels(r.supports)} · المقاومة: ${levels(r.resistances)}`),
       more, rules,
     );
     const basics = fundamentals(a, c.at(-1).c);

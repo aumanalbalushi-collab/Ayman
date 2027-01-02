@@ -1,18 +1,31 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { candleShapes } from "../assets/chart.mjs";
+import { chartModel } from "../assets/chart.mjs";
 
 const k = (o, h, l, c) => ({ o, h, l, c });
+const flat = Array.from({ length: 20 }, () => k(100, 101, 99, 100));
 
-test("candles split by direction and stay inside the box", () => {
-  const s = candleShapes([k(1, 3, 0, 2), k(2, 4, 1, 1)], 100, 108, [2, 99]);
-  assert.match(s.up, /^M25 /);
-  assert.match(s.down, /^M75 /);
-  assert.equal(s.lines, "M0 54H100"); // المستوى خارج المدى لا يُرسم
-  const numbers = (s.up + s.down).match(/-?\d+(\.\d+)?/g).map(Number);
-  assert.ok(numbers.every(Number.isFinite));
+test("trend follows the slope of the closes", () => {
+  const rise = Array.from({ length: 20 }, (_, i) => k(100 + i, 101 + i, 99 + i, 100 + i));
+  assert.equal(chartModel(rise).trend.dir, "up");
+  assert.equal(chartModel([...rise].reverse()).trend.dir, "down");
+  assert.equal(chartModel(flat).trend.dir, "side");
 });
 
-test("flat market does not divide by zero", () => {
-  assert.ok(!/NaN|Infinity/.test(candleShapes([k(5, 5, 5, 5)], 10, 20).up));
+test("zones surround each level and widen the price range to show them", () => {
+  const m = chartModel(flat, { supports: [95], resistances: [106] });
+  assert.deepEqual(m.zones.map((z) => [z.kind, z.level]), [["res", 106], ["sup", 95]]);
+  assert.ok(m.zones.every((z) => z.lo < z.level && z.hi > z.level));
+  assert.ok(m.top >= 106 && m.bottom <= 95);
+});
+
+test("a bounce is a touch of the zone that closes away from it", () => {
+  const candles = [...flat, k(96, 98, 95, 97.5), k(104, 106, 103, 103.5), k(96, 96.5, 95, 95.2)];
+  const m = chartModel(candles, { supports: [95], resistances: [106] });
+  assert.deepEqual(m.bounces, [{ i: 20, kind: "sup" }, { i: 21, kind: "res" }]);
+});
+
+test("flat zero-range market stays finite", () => {
+  const m = chartModel([k(5, 5, 5, 5), k(5, 5, 5, 5)]);
+  assert.ok([m.top, m.bottom, m.trend.from, m.trend.to].every(Number.isFinite) && m.top > m.bottom);
 });
