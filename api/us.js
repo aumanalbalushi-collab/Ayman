@@ -25,7 +25,9 @@ export default async function handler(req, res) {
   const { symbol, range = "1mo", interval = "60m" } = req.query;
   if (!SYMBOLS.has(symbol) || !RANGES.has(range) || !INTERVALS.has(interval)) return res.status(400).json({ error: "bad request" });
   try {
-    const [data, daily] = await Promise.all([yahoo(symbol, range, interval), yahoo(symbol, "5d", "1d")]);
+    // ياهو يرجع «5d» فارغة لعقود الذهب، فنطلب شهراً (الدقيقة لا تقبل أكثر من 5 أيام)
+    const span = symbol === "GC=F" && range === "5d" && interval !== "1m" ? "1mo" : range;
+    const [data, daily] = await Promise.all([yahoo(symbol, span, interval), yahoo(symbol, "1mo", "1d")]);
     const prev = daily?.candles.at(-2)?.c;
     if (!data) throw new Error("empty");
     if (prev) data.meta.regularMarketChangePercent = (data.meta.regularMarketPrice / prev - 1) * 100;
