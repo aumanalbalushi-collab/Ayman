@@ -28,8 +28,8 @@ async function okx(symbol, tf) {
   return rows((await getJSON(`https://www.okx.com/api/v5/market/candles?instId=${symbol}&bar=${bar}&limit=300`)).data).reverse();
 }
 // رموز يخدمها /api/us؛ البقية من /api/market
-const EXTRA = new Set(["AMD", "NFLX", "AVGO", "PLTR", "INTC", "COIN", "JPM", "V", "DIS", "BA"]);
-const path = (symbol) => (EXTRA.has(symbol) ? "/api/us?" : "/api/market?kind=chart&") + `symbol=${symbol}`;
+const EXTRA = new Set(["AMD", "NFLX", "AVGO", "PLTR", "INTC", "COIN", "JPM", "V", "DIS", "BA", "GC=F"]);
+const path = (symbol) => (EXTRA.has(symbol) ? "/api/us?" : "/api/market?kind=chart&") + `symbol=${encodeURIComponent(symbol)}`;
 
 // ياهو بلا فريم 4 ساعات: تُجمع كل 4 شموع ساعة من اليوم نفسه
 export function fourHours(hourly) {
@@ -50,6 +50,8 @@ async function server(symbol, tf) { // خادم التطبيق نفسه (ياه�
   return tf === "4h" ? fourHours(list) : list;
 }
 
+const FUTURES = "مصدر بديل: عقود الذهب الآجلة، وسعرها يختلف قليلاً عن الفوري";
+
 // مصادر كل أصل بالترتيب: إن تعطل أحدها جُرّب التالي.
 function sources({ source, symbol }) {
   if (source === "binance") {
@@ -62,7 +64,7 @@ function sources({ source, symbol }) {
   if (source !== "okx") return [[server, symbol]];
   // بديل الذهب رمز رقمي مغطى بالذهب، فسعره يختلف قليلاً ويُعلن ذلك
   const note = "مصدر بديل: رمز الذهب PAXG، وسعره يختلف قليلاً عن الذهب";
-  return [[okx, symbol], [binance("data-api.binance.vision"), "PAXGUSDT", note]];
+  return [[okx, symbol], [binance("data-api.binance.vision"), "PAXGUSDT", note], [server, "GC=F", FUTURES]];
 }
 
 const cache = new Map();
@@ -113,7 +115,7 @@ function quoteSources({ source, symbol }) {
     const pair = symbol.replace("USDT", "");
     return [[binanceQuote, symbol], [okxQuote, `${pair}-USDT`], [serverQuote, `${pair}-USD`]];
   }
-  if (source === "okx") return [[okxQuote, symbol], [binanceQuote, "PAXGUSDT", "رمز الذهب PAXG"]];
+  if (source === "okx") return [[okxQuote, symbol], [binanceQuote, "PAXGUSDT", "رمز الذهب PAXG"], [serverQuote, "GC=F", FUTURES]];
   return [[serverQuote, symbol]];
 }
 export async function quote(asset) {

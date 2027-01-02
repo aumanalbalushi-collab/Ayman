@@ -1,5 +1,5 @@
 // أسهم أمريكية إضافية من Yahoo Finance، بنفس شكل رد /api/market. قائمة مغلقة، بلا مفتاح.
-const SYMBOLS = new Set(["AMD", "NFLX", "AVGO", "PLTR", "INTC", "COIN", "JPM", "V", "DIS", "BA"]);
+const SYMBOLS = new Set(["AMD", "NFLX", "AVGO", "PLTR", "INTC", "COIN", "JPM", "V", "DIS", "BA", "GC=F"]);
 const RANGES = new Set(["5d", "1mo", "6mo", "1y"]);
 const INTERVALS = new Set(["1m", "5m", "15m", "30m", "60m", "1d"]);
 
@@ -13,7 +13,7 @@ export function parse(json) {
 }
 
 const yahoo = async (symbol, range, interval) => {
-  const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?range=${range}&interval=${interval}`, {
+  const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${range}&interval=${interval}`, {
     headers: { "user-agent": "Mozilla/5.0 (compatible; TradingRoom/1.0)" },
     signal: AbortSignal.timeout(9000),
   });
