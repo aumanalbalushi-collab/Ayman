@@ -15,7 +15,7 @@ const saved = store.get("watch:favs", []);
 let prompt = "";
 const trade = el("div", "", "actions links trade"), tradeNote = el("p", "", "note"), tradeTitle = el("h3", "تداول في");
 const study = el("div", "", "actions links trade");
-$("linknote").before(el("h3", "تحليل فني وأساسي (مواقع مجانية، بالإنجليزية)"), study, tradeTitle, trade, tradeNote);
+$("linknote").before(el("h3", "الأساسي والأخبار (بالإنجليزية)"), study, tradeTitle, trade, tradeNote);
 const anchor = (l) => Object.assign(el("a", l.name), { href: l.url, target: "_blank", rel: "noopener" });
 const live = el("p", "", "live"), news = el("p", "", "block");
 $("price").before(news, live);
@@ -157,7 +157,7 @@ async function show() {
     const when = new Date(c.at(-1).t).toLocaleString("ar-OM", tf === "1d" ? { dateStyle: "medium" } : { dateStyle: "short", timeStyle: "short" });
     const expanded = [...$("analysis").querySelectorAll("details")].map((d) => d.open);
     $("analysis").replaceChildren();
-    $("price").replaceChildren("آخر شمعة مغلقة ", el("strong", formatPrice(c.at(-1).c)), ` · ${when}`, c.stale ? el("span", ` · 🕓 محفوظ منذ ${new Date(c.stale).toLocaleString("ar-OM")} لتعذر المصدر`, "block") : "", c.note ? el("span", ` · ${c.note}`, "block") : "");
+    $("price").replaceChildren("آخر شمعة مغلقة ", el("strong", formatPrice(c.at(-1).c)), ` · ${when}`, c.stale ? el("span", ` · 🕓 محفوظ منذ ${new Date(c.stale).toLocaleString("ar-OM")} لتعذر المصدر`, "block") : "", c.note && quotes.get(a.id)?.note !== c.note ? el("span", ` · ${c.note}`, "block") : "");
     const r = analyzeTimeframe(c);
     drawCandles($("chart"), c.slice(-60), r ? [r.supports[0], r.resistances[0]].filter(Boolean).map((v) => v.level) : []);
     if (!r) return void $("analysis").append(el("p", "الشموع المتاحة أقل من 60، فلا تحليل."));

@@ -54,15 +54,11 @@ export function tradeLinks({ source, symbol }) {
   return source === "okx" ? [...brokers("XAUUSD"), { name: "OKX", url: `https://www.okx.com/trade-swap/${symbol.toLowerCase()}` }] : [];
 }
 
-// مواقع تحليل مجانية: روابط فقط، بلا مفاتيح ولا ذكاء اصطناعي
-const NYSE = new Set(["JPM", "V", "DIS", "BA"]), ARCA = new Set(["SPY", "DIA"]);
-export function analysisLinks({ id, group, symbol }) {
-  const exchange = NYSE.has(id) ? "NYSE" : ARCA.has(id) ? "AMEX" : "NASDAQ";
-  const tv = group === "crypto" ? `BINANCE-${symbol}` : group === "gold" ? "XAUUSD" : `${exchange}-${id}`;
-  const links = [{ name: "فني · TradingView", url: `https://www.tradingview.com/symbols/${tv}/technicals/` }];
+// مواقع مجانية للأساسي والأخبار: روابط فقط؛ الفني له زر TradingView مع الشارت
+export function analysisLinks({ id, group }) {
+  const links = [];
   if (group === "stocks") {
     links.push({ name: "أساسي · StockAnalysis", url: `https://stockanalysis.com/${FUNDS.has(id) ? "etf" : "stocks"}/${id.toLowerCase()}/` });
-    links.push({ name: "أساسي · Finviz", url: `https://finviz.com/quote.ashx?t=${id}` });
   } else if (group === "crypto") {
     links.push({ name: "أساسي · CoinGecko", url: `https://www.coingecko.com/en/coins/${id === "BTC" ? "bitcoin" : "ethereum"}` });
   }

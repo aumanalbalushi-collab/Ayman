@@ -82,10 +82,11 @@ test("verdict agrees only when technical, schools and candle do not conflict and
 
 import { analysisLinks } from "../assets/watch-core.mjs";
 
-test("analysis links match the asset type", () => {
+test("analysis links match the asset type without repeats", () => {
   const urls = (a) => analysisLinks(a).map((l) => l.url).join(" ");
-  assert.match(urls({ id: "JPM", group: "stocks", symbol: "JPM" }), /NYSE-JPM.*stocks\/jpm.*t=JPM/);
-  assert.match(urls({ id: "SPY", group: "stocks", symbol: "SPY" }), /AMEX-SPY.*etf\/spy/);
-  assert.match(urls({ id: "BTC", group: "crypto", symbol: "BTCUSDT" }), /BINANCE-BTCUSDT.*coins\/bitcoin/);
-  assert.equal(analysisLinks({ id: "XAU", group: "gold", symbol: "XAU-USDT-SWAP" }).length, 2);
+  assert.match(urls({ id: "JPM", group: "stocks" }), /stocks\/jpm.*forexfactory/);
+  assert.match(urls({ id: "SPY", group: "stocks" }), /etf\/spy/);
+  assert.match(urls({ id: "BTC", group: "crypto" }), /coins\/bitcoin/);
+  assert.equal(analysisLinks({ id: "XAU", group: "gold" }).length, 1);
+  assert.doesNotMatch(urls({ id: "AAPL", group: "stocks" }), /tradingview|finviz/);
 });
