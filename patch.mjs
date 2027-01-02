@@ -1,6 +1,15 @@
 // يعمل وقت البناء: يضيف روابط «أسواقي» والمختبر ويطوي الشروح الطويلة في الصفحة الرئيسية.
 import { readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { navy } from "./navy.mjs";
+// أيقونة التطبيق تُجلب وقت البناء من المستودع (نسخة محددة) وتُطابق ببصمتها
+const ICONS = {"favicon.svg": "29430953f16ffc264eaa013a6439408e26dd1654", "icon-192.png": "04a14cae8dcf217dda78cb704f26181f65bc7596", "icon-512.png": "d0baf0ce46e743b5eb03bb972043099a77be3e33", "icon-maskable-512.png": "20ffbe7894e7fb1b1b42df1da1492cbe46125a5f"};
+for (const [name, sha] of Object.entries(ICONS)) {
+  const r = await fetch(`https://raw.githubusercontent.com/aumanalbalushi-collab/Ayman/48c507367c5a4c356c9d912c3a6ad0f8e14b106d/icons/${name}`);
+  const data = Buffer.from(await r.arrayBuffer());
+  if (!r.ok || createHash("sha1").update(data).digest("hex") !== sha) throw new Error("أيقونة غير مطابقة: " + name);
+  writeFileSync(`icons/${name}`, data);
+}
 const HIDE = "\n/* بلا تكرار: دعوة تثبيت واحدة، والأقسام من الشريط فقط */\n#installBanner,.scope-chips,.hero-copy>h1+p,.hero-cta [data-goto=\"analyst\"],.hero-cta .btn-ghost,nav.quick-tiles{display:none!important}\n";
 const CSS = "\n/* النصوص الطويلة مطوية ويبقى عنوان التحذير ظاهراً */\ndetails.more{margin:10px 0}\ndetails.more>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--muted)}\ndetails.more>p{margin-top:4px}\na.btn{text-decoration:none}\n.lab-link{flex:0 0 auto;display:flex;align-items:center;gap:6px;min-height:46px;padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);font-weight:700;text-decoration:none}\n.lab-link.sheet-tab{min-height:58px;border-radius:16px}\np.eyebrow:has(.design-badge){display:none}\n:root{--font-ar:\"IBM Plex Sans Arabic\",system-ui,sans-serif;--fs-body:13.5px}\nbody{font-family:var(--font-ar);font-size:13.5px}\n";
 const TIDY = "\n/* ترتيب الرئيسية: أحجام أصغر، والشرح الطويل سطران ويُفتح بالضغط */\n#heroBtc:empty{display:none!important}\nbody .card h2{font-size:14.5px!important}\nbody .card-head>span{font-size:11.5px!important}\nbody .btn{font-size:13px!important}\nbody .btn-small{font-size:12px!important;min-height:40px}\nbody .muted.small,body .field>span,body #institutionsHomeBox p,body .deriv-row p{font-size:12px!important}\nbody .hero-note{font-size:12.5px!important;line-height:1.7}\n.card p.muted:not([hidden]),.footer p:not([hidden]),#institutionsHomeBox p:not([hidden]){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;cursor:pointer}\n.card p.open,.footer p.open,#institutionsHomeBox p.open{-webkit-line-clamp:unset!important}\n";
