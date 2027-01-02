@@ -3,6 +3,7 @@ import { analyzeTimeframe, formatPrice } from "./analyst.mjs?v=gt-v33";
 import { filterAssets, toggleFav, sortByFav, changePct, linePath, tvUrl, aiPrompt, tradeLinks, newsWarning, verdict } from "./watch-core.mjs";
 import { chips } from "./chips.mjs";
 import { fundamentals } from "./fund.mjs";
+import { drawCandles } from "./chart.mjs";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text ?? "", className: cls ?? "" });
@@ -154,10 +155,8 @@ async function show() {
     const expanded = [...$("analysis").querySelectorAll("details")].map((d) => d.open);
     $("analysis").replaceChildren();
     $("price").replaceChildren("آخر شمعة مغلقة ", el("strong", formatPrice(c.at(-1).c)), ` · ${when}`, c.stale ? el("span", ` · 🕓 محفوظ منذ ${new Date(c.stale).toLocaleString("ar-OM")} لتعذر المصدر`, "block") : "", c.note ? el("span", ` · ${c.note}`, "block") : "");
-    const line = linePath(c.slice(-120).map((k) => k.c), 600, 220);
-    $("chart").children[0].setAttribute("d", line);
-    $("chart").children[1].setAttribute("d", `${line}L600 220L0 220Z`);
     const r = analyzeTimeframe(c);
+    drawCandles($("chart"), c.slice(-60), r ? [r.supports[0], r.resistances[0]].filter(Boolean).map((v) => v.level) : []);
     if (!r) return void $("analysis").append(el("p", "الشموع المتاحة أقل من 60، فلا تحليل."));
     const dir = { long: "يميل للصعود", short: "يميل للهبوط", neutral: "محايد" }[r.direction];
     const levels = (list) => list.slice(0, 2).map((v) => formatPrice(v.level)).join(" · ") || "—";
