@@ -41,3 +41,14 @@ test("pre-trade rules say why not to enter", () => {
   assert.equal(blockers({ ...plan, target: 101 }, { near: true, title: "CPI" }, "short").length, 3);
   assert.deepEqual(blockers(plan, { near: false, title: "CPI" }, "neutral"), []);
 });
+
+test("no paper trade while the market is shut", async () => {
+  const { marketShut } = await import("../assets/paper.mjs");
+  const saturday = Date.UTC(2027, 0, 2, 12), monday = Date.UTC(2027, 0, 4, 12);
+  const fresh = (now) => ({ price: 1, at: now });
+  assert.equal(marketShut({ group: "gold" }, fresh(saturday), saturday), true);
+  assert.equal(marketShut({ group: "gold" }, fresh(monday), monday), false);
+  assert.equal(marketShut({ group: "stocks" }, { price: 1, at: monday - 3600000 }, monday), true);
+  assert.equal(marketShut({ group: "crypto" }, fresh(saturday), saturday), false);
+  assert.equal(marketShut({ group: "crypto" }, { price: 1, at: monday, stale: 1 }, monday), true);
+});

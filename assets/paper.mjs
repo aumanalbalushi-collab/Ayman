@@ -1,4 +1,6 @@
 // «صفقة تجريبية»: بلا مال. تُحفظ على الجهاز، وتُحسب نتيجتها من الشموع عند العودة.
+import { goldClosed } from "./gold-verdict.mjs";
+
 const round = (v) => Math.round(v * 1000) / 1000;
 const sign = (t) => (t.side === "long" ? 1 : -1);
 
@@ -24,6 +26,13 @@ export function resolve(t, candles) {
 export const todayR = (trades, now = Date.now()) => trades
   .filter((t) => Number.isFinite(t.r) && new Date(t.closed).toDateString() === new Date(now).toDateString())
   .reduce((s, t) => s + t.r, 0);
+
+// السوق مغلق أو السعر قديم. الذهب يُفحص بالتقويم لأن مصدره رمز يتداول في العطلة أيضاً
+export function marketShut(asset, q, now = Date.now()) {
+  if (q.stale) return true;
+  if (asset.group === "crypto") return false;
+  return (asset.group === "gold" && goldClosed(now)) || now - q.at > 20 * 60000;
+}
 
 // أسباب «لا تدخل» من قواعد ما قبل الصفقة؛ news=undefined يعني تعذر الفحص، وhour=null يعني لا قراءة
 export function blockers({ side, entry, stop, target }, news, hour) {
@@ -85,7 +94,7 @@ if (typeof document !== "undefined") {
         fetch("/api/market?kind=calendar").then((r) => r.json()).then((j) => j.events).catch(() => undefined),
       ]);
       if (current() !== asset) return;
-      if (c.stale || q.stale || (asset.group === "stocks" && Date.now() - q.at > 20 * 60000)) {
+      if (c.stale || marketShut(asset, q)) {
         status.textContent = "السعر غير حي الآن (السوق مغلق أو المصدر متعذر)، فلا تُفتح صفقة.";
         return;
       }
@@ -184,7 +193,7 @@ if (typeof document !== "undefined") {
       await check(); // ربما ضربت الوقف أو الهدف قبل الآن
       if (Number.isFinite(load().find((x) => x.at === at).r)) return;
       const q = await quote(asset);
-      if (q.stale) return void (status.textContent = "السعر غير حي الآن، حاول لاحقاً.");
+      if (marketShut(asset, q)) return void (status.textContent = "السوق مغلق أو السعر غير حي، حاول لاحقاً.");
       update(at, closeAt(t, q.price));
     } catch (e) {
       status.textContent = e.message;
