@@ -34,6 +34,37 @@ let shown = ""; // الأصل والفريم المعروضان، للتحديث
 let favs = Array.isArray(saved) ? saved : [], group = "all", open = null;
 const quotes = new Map(); // id → {price, change, at} أو {error}
 const cells = new Map(); // id → خانتا السعر والتغير، تُحدَّثان دون إعادة بناء القائمة
+const sparks = new Map(); // id → مسار رسم آخر 30 يوماً
+const SVG = "http://www.w3.org/2000/svg";
+const movers = el("div", "", "movers");
+$("search").before(movers);
+
+function spark(a) {
+  const svg = document.createElementNS(SVG, "svg"), path = document.createElementNS(SVG, "path");
+  svg.setAttribute("viewBox", "0 0 64 28");
+  svg.setAttribute("class", "spark");
+  svg.setAttribute("aria-hidden", "true");
+  svg.append(path);
+  if (!sparks.has(a.id)) sparks.set(a.id, candles(a, "1d").then((c) => {
+    const closes = c.slice(-30).map((k) => k.c);
+    return { d: linePath(closes, 64, 28), up: closes.at(-1) >= closes[0] };
+  }).catch(() => null));
+  sparks.get(a.id).then((r) => { if (r) { path.setAttribute("d", r.d); svg.classList.add(r.up ? "up" : "down"); } });
+  return svg;
+}
+
+// أكثر ثلاثة أصول حركة الآن
+function paintMovers() {
+  const top = ASSETS.map((a) => [a, quotes.get(a.id)]).filter(([, q]) => q && !q.error && q.change != null)
+    .sort((x, y) => Math.abs(y[1].change) - Math.abs(x[1].change)).slice(0, 3);
+  movers.replaceChildren(...top.map(([a, q]) => {
+    const b = el("button", "", "mover");
+    b.type = "button";
+    b.append(el("span", a.id), el("bdi", signed(q.change), tone(q.change)));
+    b.onclick = () => { location.hash = a.id; };
+    return b;
+  }));
+}
 
 const signed = (v) => (v == null ? "—" : `${v > 0 ? "+" : ""}${v.toFixed(2)}%`);
 const tone = (v) => (v > 0 ? "pass" : v < 0 ? "block" : "");
@@ -49,8 +80,13 @@ function render() {
     cells.set(a.id, [price, change]);
     paint(a.id);
     const name = el("span", a.name);
+    name.dir = "auto";
     name.append(el("small", a.id));
-    btn.append(name, price, change);
+    const quoteBox = el("span", "", "quote");
+    quoteBox.append(price, change);
+    const icon = el("i", a.id === "XAU" ? "Au" : a.id.slice(0, a.group === "stocks" ? 2 : 1), `icon ${a.group}`);
+    icon.setAttribute("aria-hidden", "true");
+    btn.append(icon, name, spark(a), quoteBox);
     btn.onclick = () => { location.hash = a.id; };
     li.append(star, btn);
     return li;
@@ -81,7 +117,7 @@ function loadQuotes(list = ASSETS) {
     if (busy.has(a.id)) continue;
     busy.add(a.id);
     quote(a).then((q) => quotes.set(a.id, q), () => quotes.set(a.id, { error: true }))
-      .then(() => { busy.delete(a.id); paint(a.id); });
+      .then(() => { busy.delete(a.id); paint(a.id); paintMovers(); });
   }
 }
 // الكريبتو والذهب كل 5 ثوانٍ، والأسهم كل دقيقة، والسهم المفتوح كل 10 ثوانٍ
