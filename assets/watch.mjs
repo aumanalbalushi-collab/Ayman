@@ -1,6 +1,6 @@
 import { ASSETS, candles, quote } from "./data.mjs";
 import { analyzeTimeframe, formatPrice } from "./analyst.mjs?v=gt-v33";
-import { filterAssets, toggleFav, sortByFav, changePct, linePath, tvUrl, aiPrompt, tradeLinks, newsWarning, verdict } from "./watch-core.mjs";
+import { filterAssets, toggleFav, sortByFav, changePct, linePath, tvUrl, aiPrompt, tradeLinks, analysisLinks, newsWarning, verdict } from "./watch-core.mjs";
 import { chips } from "./chips.mjs";
 import { fundamentals } from "./fund.mjs";
 import { drawCandles } from "./chart.mjs";
@@ -14,7 +14,9 @@ const store = {
 const saved = store.get("watch:favs", []);
 let prompt = "";
 const trade = el("div", "", "actions links trade"), tradeNote = el("p", "", "note"), tradeTitle = el("h3", "تداول في");
-$("linknote").before(tradeTitle, trade, tradeNote);
+const study = el("div", "", "actions links trade");
+$("linknote").before(el("h3", "تحليل فني وأساسي (مواقع مجانية، بالإنجليزية)"), study, tradeTitle, trade, tradeNote);
+const anchor = (l) => Object.assign(el("a", l.name), { href: l.url, target: "_blank", rel: "noopener" });
 const live = el("p", "", "live"), news = el("p", "", "block");
 $("price").before(news, live);
 let events = [];
@@ -144,7 +146,8 @@ async function show() {
     $("gpt").hidden = $("claude").hidden = $("share").hidden = true;
     $("linknote").textContent = "";
     const links = tradeLinks(a);
-    trade.replaceChildren(...links.map((l) => Object.assign(el("a", l.name), { href: l.url, target: "_blank", rel: "noopener" })));
+    trade.replaceChildren(...links.map(anchor));
+    study.replaceChildren(...analysisLinks(a).map(anchor));
     tradeTitle.hidden = !links.length;
     tradeNote.textContent = links.length ? "المنصة تفتح وأنت تنفذ هناك. الرافعة قد تخسرك رأس مالك بسرعة." : "";
   }

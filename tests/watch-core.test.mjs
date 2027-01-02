@@ -79,3 +79,13 @@ test("verdict agrees only when technical, schools and candle do not conflict and
   assert.equal(verdict({ ...base, patterns: [{ bias: "short" }] }).side, null);
   assert.equal(verdict({ ...base, news: { near: true } }).side, null);
 });
+
+import { analysisLinks } from "../assets/watch-core.mjs";
+
+test("analysis links match the asset type", () => {
+  const urls = (a) => analysisLinks(a).map((l) => l.url).join(" ");
+  assert.match(urls({ id: "JPM", group: "stocks", symbol: "JPM" }), /NYSE-JPM.*stocks\/jpm.*t=JPM/);
+  assert.match(urls({ id: "SPY", group: "stocks", symbol: "SPY" }), /AMEX-SPY.*etf\/spy/);
+  assert.match(urls({ id: "BTC", group: "crypto", symbol: "BTCUSDT" }), /BINANCE-BTCUSDT.*coins\/bitcoin/);
+  assert.equal(analysisLinks({ id: "XAU", group: "gold", symbol: "XAU-USDT-SWAP" }).length, 2);
+});
