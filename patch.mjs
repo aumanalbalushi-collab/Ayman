@@ -30,6 +30,6 @@ s = s.replace('name="theme-color" content="#052419"', 'name="theme-color" conten
 // اسم التطبيق: Abu Alina
 const rename = (t) => t.replace(/غرفة التداول( — Ayman Al-Balushi)?/g, "Abu Alina");
 s = rename(s).replace("<span>Ayman Al-Balushi</span>", "");
-writeFileSync("assets/app.js", rename(readFileSync("assets/app.js", "utf8")));
+for (const f of ["app.js", "integrations.mjs", "market-context.mjs"]) writeFileSync(`assets/${f}`, rename(readFileSync(`assets/${f}`, "utf8")));
 writeFileSync("index.html", s);
 writeFileSync("assets/app.css", navy(readFileSync("assets/app.css", "utf8") + CSS + HIDE + TIDY) + NAVY);
